@@ -1,4 +1,4 @@
-# Welcome pur Project KrushiRaah
+# Welcome our Project KrushiRaah
 
 ## Project info
 
