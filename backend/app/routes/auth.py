@@ -1,16 +1,15 @@
 import hashlib
 import hmac
-import json
 import secrets
-import threading
-from pathlib import Path
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.models import User
 
 router = APIRouter()
-USERS_FILE = Path(__file__).resolve().parents[2] / "users.json"
-USERS_LOCK = threading.Lock()
 
 
 class AuthRequest(BaseModel):
@@ -25,27 +24,6 @@ class UserResponse(BaseModel):
 class AuthResponse(BaseModel):
     token: str
     user: UserResponse
-
-
-def load_users() -> dict[str, dict[str, str]]:
-    if not USERS_FILE.exists():
-        return {}
-
-    try:
-        with USERS_FILE.open("r", encoding="utf-8") as file:
-            data = json.load(file)
-            if isinstance(data, dict):
-                return data
-    except (json.JSONDecodeError, OSError):
-        pass
-
-    return {}
-
-
-def save_users(users: dict[str, dict[str, str]]) -> None:
-    USERS_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with USERS_FILE.open("w", encoding="utf-8") as file:
-        json.dump(users, file, indent=2)
 
 
 def normalize_email(email: str) -> str:
@@ -74,7 +52,7 @@ def build_auth_response(email: str) -> AuthResponse:
 
 
 @router.post("/login", response_model=AuthResponse)
-def login(data: AuthRequest):
+def login(data: AuthRequest, db: Session = Depends(get_db)):
     email = normalize_email(data.email)
     password = data.password.strip()
 
@@ -84,9 +62,7 @@ def login(data: AuthRequest):
             detail="Email and password are required.",
         )
 
-    with USERS_LOCK:
-        users = load_users()
-        stored_user = users.get(email)
+    stored_user = db.query(User).filter(User.email == email).first()
 
     if not stored_user:
         raise HTTPException(
@@ -94,17 +70,17 @@ def login(data: AuthRequest):
             detail="No account found with this email.",
         )
 
-    if not verify_password(password, stored_user["salt"], stored_user["password_hash"]):
+    if not verify_password(password, stored_user.salt, stored_user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect password.",
         )
 
-    return build_auth_response(stored_user["email"])
+    return build_auth_response(stored_user.email)
 
 
 @router.post("/signup", response_model=AuthResponse)
-def signup(data: AuthRequest):
+def signup(data: AuthRequest, db: Session = Depends(get_db)):
     email = normalize_email(data.email)
     password = data.password.strip()
 
@@ -120,20 +96,20 @@ def signup(data: AuthRequest):
             detail="Password must be at least 6 characters.",
         )
 
-    with USERS_LOCK:
-        users = load_users()
-        if email in users:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="An account with this email already exists.",
-            )
+    existing = db.query(User).filter(User.email == email).first()
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists.",
+        )
 
-        salt = secrets.token_hex(16)
-        users[email] = {
-            "email": email,
-            "salt": salt,
-            "password_hash": hash_password(password, salt),
-        }
-        save_users(users)
+    salt = secrets.token_hex(16)
+    new_user = User(
+        email=email,
+        salt=salt,
+        password_hash=hash_password(password, salt),
+    )
+    db.add(new_user)
+    db.commit()
 
     return build_auth_response(email)

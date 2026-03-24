@@ -64,8 +64,8 @@ export interface ChatHistoryMessage {
 }
 
 export const chatService = {
-  sendMessage: (message: string, history: ChatHistoryMessage[], language: string) =>
-    api.post<{ reply: string }>("/chat/message", { message, history, language }),
+  sendMessage: (message: string, history: ChatHistoryMessage[]) =>
+    api.post<{ reply: string }>("/chat/message", { message, history }),
 };
 
 export default api;

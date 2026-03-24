@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useLanguage, LANGUAGES } from "@/contexts/LanguageContext";
 import { ReactNode, useState } from "react";
 import { Leaf, LayoutDashboard, Bug, Sprout, TrendingUp, FlaskConical, LogOut, Menu, X, Globe, PanelLeftClose, PanelLeft, Bell } from "lucide-react";
 import { ChatBot } from "@/components/ChatBot";
@@ -52,7 +52,7 @@ const SidebarNav = ({ collapsed, onCollapse }: { collapsed: boolean; onCollapse?
 
 export const AppLayout = ({ children }: { children: ReactNode }) => {
   const { user, logout } = useAuth();
-  const { language, setLanguage, t } = useLanguage();
+  const { language, setLanguage, t, setShowLanguageModal } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
@@ -123,11 +123,11 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
 
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setLanguage(language === "en" ? "hi" : "en")}
+              onClick={() => setShowLanguageModal(true)}
               className="flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
             >
               <Globe className="h-3.5 w-3.5" />
-              {language === "en" ? "हिंदी" : "ENG"}
+              {LANGUAGES.find((l) => l.code === language)?.nativeName || language}
             </button>
             <span className="hidden sm:block text-sm text-muted-foreground">{user?.email}</span>
             <button
