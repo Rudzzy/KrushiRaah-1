@@ -17,12 +17,14 @@ import AnalysisService from "./pages/AnalysisService";
 import NewsSchemes from "./pages/NewsSchemes";
 import NotFound from "./pages/NotFound";
 import StateDetail from "./pages/StateDetail";
+import { LanguageSelectorModal } from "@/components/LanguageSelectorModal";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <LanguageProvider>
+      <LanguageSelectorModal />
       <TooltipProvider>
         <AuthProvider>
           <Toaster />

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useLanguage, LANGUAGES } from "@/contexts/LanguageContext";
 import { Leaf, Loader2, Globe } from "lucide-react";
 import loginBg from "@/assets/login-bg.jpg";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
-  const { language, setLanguage, t } = useLanguage();
+  const { language, setLanguage, t, setShowLanguageModal } = useLanguage();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -46,11 +46,11 @@ const Login = () => {
 
       {/* Language toggle - top right */}
       <button
-        onClick={() => setLanguage(language === "en" ? "hi" : "en")}
+        onClick={() => setShowLanguageModal(true)}
         className="absolute top-4 right-4 z-20 flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
       >
         <Globe className="h-3.5 w-3.5" />
-        {language === "en" ? "हिंदी" : "ENG"}
+        {LANGUAGES.find((l) => l.code === language)?.nativeName || language}
       </button>
 
       <div className="w-full max-w-md animate-fade-in relative z-10">
