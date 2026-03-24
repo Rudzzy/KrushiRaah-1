@@ -1,5 +1,6 @@
 import { statesData } from "@/data/statesData";
 import { Layers, Sprout, ArrowRight, MapPin } from "lucide-react";
+import { Link } from "react-router-dom";
 
 interface StateInfoCardsProps {
   highlightedState: string | null;
@@ -12,11 +13,10 @@ const StateInfoCards = ({ highlightedState }: StateInfoCardsProps) => {
         <div
           key={state.id}
           id={`state-${state.id}`}
-          className={`bg-card border rounded-xl p-5 sm:p-6 shadow-card transition-all duration-500 ${
-            highlightedState === state.id
+          className={`bg-card border rounded-xl p-5 sm:p-6 shadow-card transition-all duration-500 ${highlightedState === state.id
               ? "border-primary ring-2 ring-primary/30 shadow-lg scale-[1.02]"
               : "border-border hover:shadow-card-hover hover:-translate-y-0.5"
-          }`}
+            }`}
         >
           {/* Header */}
           <div className="flex items-center gap-2 mb-4">
@@ -55,14 +55,13 @@ const StateInfoCards = ({ highlightedState }: StateInfoCardsProps) => {
             </div>
           </div>
 
-          {/* Read more (placeholder) */}
-          <button
-            disabled
-            className="mt-4 text-xs sm:text-sm text-muted-foreground/60 flex items-center gap-1 cursor-not-allowed"
-            title="Coming soon"
+          {/* Read more */}
+          <Link
+            to={`/state/${state.id}`}
+            className="mt-4 text-xs sm:text-sm text-primary hover:text-primary/80 flex items-center gap-1 transition-colors"
           >
             Read More <ArrowRight className="h-3 w-3" />
-          </button>
+          </Link>
         </div>
       ))}
     </div>

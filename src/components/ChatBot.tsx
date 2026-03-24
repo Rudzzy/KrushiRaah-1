@@ -99,7 +99,7 @@ export const ChatBot = () => {
             text: m.text || t(m.textKey || ""),
           }));
 
-        const response = await chatService.sendMessage(text.trim(), historyForApi, language);
+        const response = await chatService.sendMessage(text.trim(), historyForApi);
         const botReply = response.data.reply;
 
         const botMsg: Message = {
