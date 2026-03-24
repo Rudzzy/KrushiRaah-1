@@ -1,8 +1,25 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+from app.database import Base, engine
 from app.routes import auth, disease, recommendation, market, chat
 
-app = FastAPI(title="KrushiRaah API", version="1.0.0")
+# Import models so Base.metadata.create_all sees them.
+# When you add new models, import them here too.
+import app.models  # noqa: F401
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup — create all tables that don't exist yet
+    Base.metadata.create_all(bind=engine)
+    yield
+    # Shutdown — nothing to clean up for SQLite
+
+
+app = FastAPI(title="KrushiRaah API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

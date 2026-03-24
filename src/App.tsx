@@ -16,6 +16,7 @@ import MarketPrices from "./pages/MarketPrices";
 import AnalysisService from "./pages/AnalysisService";
 import NewsSchemes from "./pages/NewsSchemes";
 import NotFound from "./pages/NotFound";
+import StateDetail from "./pages/StateDetail";
 
 const queryClient = new QueryClient();
 
@@ -32,6 +33,7 @@ const App = () => (
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+              <Route path="/state/:stateId" element={<ProtectedRoute><StateDetail /></ProtectedRoute>} />
               <Route path="/disease" element={<ProtectedRoute><DiseaseDetection /></ProtectedRoute>} />
               <Route path="/recommendation" element={<ProtectedRoute><CropRecommendation /></ProtectedRoute>} />
               <Route path="/market" element={<ProtectedRoute><MarketPrices /></ProtectedRoute>} />
