@@ -104,18 +104,13 @@ GEMINI_API_KEY=your_google_gemini_api_key_here
 The Team that made KrushiRaah Possible!
 
 <div align="left">
-  <div style="display: flex; gap: 20px; flex-wrap: wrap;">
-    <a href="https://github.com/Rudzzy" title="Rudra Patel">
-      <img src="https://images.weserv.nl/?url=github.com/Rudzzy.png&mask=circle" width="80px;" alt="Rudra Patel"/>
-    </a>
-    <a href="https://github.com/AnmolPatel20" title="Anmol Patel">
-      <img src="https://images.weserv.nl/?url=github.com/AnmolPatel20.png&mask=circle" width="80px;" alt="Anmol Patel"/>
-    </a>
-    <a href="https://github.com/VedantBPatel" title="Vedant Patel">
-      <img src="https://images.weserv.nl/?url=github.com/VedantBPatel.png&mask=circle" width="80px;" alt="Vedant Patel"/>
-    </a>
-    <a href="https://github.com/vanrajnizama" title="Vanraj Nizama">
-      <img src="https://images.weserv.nl/?url=github.com/vanrajnizama.png&mask=circle" width="80px;" alt="Vanraj Nizama"/>
-    </a>
-  </div>
+  <p>
+    <a href="https://github.com/Rudzzy" title="Rudra Patel"><img src="https://images.weserv.nl/?url=github.com/Rudzzy.png&mask=circle" width="100px;" alt="Rudra Patel"/></a>
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    <a href="https://github.com/AnmolPatel20" title="Anmol Patel"><img src="https://images.weserv.nl/?url=github.com/AnmolPatel20.png&mask=circle" width="100px;" alt="Anmol Patel"/></a>
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    <a href="https://github.com/VedantBPatel" title="Vedant Patel"><img src="https://images.weserv.nl/?url=github.com/VedantBPatel.png&mask=circle" width="100px;" alt="Vedant Patel"/></a>
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    <a href="https://github.com/vanrajnizama" title="Vanraj Nizama"><img src="https://images.weserv.nl/?url=github.com/vanrajnizama.png&mask=circle" width="100px;" alt="Vanraj Nizama"/></a>
+  </p>
 </div>
