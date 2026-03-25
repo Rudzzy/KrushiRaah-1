@@ -132,4 +132,12 @@ The Team that made KrushiRaah Possible!
       </td>
     </tr>
   </table>
+  <a href="https://github.com/Rudzzy">
+        <img src="https://images.weserv.nl/?url=github.com/Rudzzy.png&mask=circle" width="100px;" alt="Rudra Patel"/><br />
+        <sub><b>Rudra Patel</b></sub>
+    </a>
+    <a href="https://github.com/Rudzzy">
+        <img src="https://images.weserv.nl/?url=github.com/Rudzzy.png&mask=circle" width="100px;" alt="Rudra Patel"/><br />
+        <sub><b>Rudra Patel</b></sub>
+    </a>
 </div>
