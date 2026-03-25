@@ -45,7 +45,7 @@ Make sure you have the following installed on your machine:
 
 ### 1. Clone the Repository
 ```bash
-git clone <YOUR_GIT_URL>
+git clone https://github.com/rudrapatel123parul/KrushiRaah.git
 cd "KrushiRaah - Your Smart Farming Companion"
 ```
 
@@ -58,7 +58,7 @@ Start the development server:
 ```bash
 npm run dev
 ```
-The frontend will typically run at `http://localhost:8080` (or `http://localhost:5173`).
+The frontend will typically run at `http://localhost:8080`.
 
 ### 3. Backend Setup
 Navigate to the `backend` directory:
@@ -70,7 +70,7 @@ Create a virtual environment (optional but recommended):
 python -m venv venv
 ```
 Activate the virtual environment:
-- **Windows**: `venv\Scripts\activate`
+- **Windows**: `.\venv\Scripts\activate`
 - **Mac/Linux**: `source venv/bin/activate`
 
 Install the required Python packages:
@@ -79,7 +79,7 @@ pip install -r requirements.txt
 ```
 Start the FastAPI server:
 ```bash
-uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 The backend API will run at `http://localhost:8000`. You can view the API documentation at `http://localhost:8000/docs`.
 
