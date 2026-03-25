@@ -1,59 +1,116 @@
-# Welcome our Project KrushiRaah
+# KrushiRaah - Your Smart Farming Companion 🌱
 
-## Project info
+Welcome to **KrushiRaah**, a comprehensive smart farming application designed to assist farmers and agricultural enthusiasts with modern, AI-driven solutions. Our goal is to empower users with actionable insights, market trends, crop recommendations, and real-time support.
 
-## How can I edit this code?
+---
 
-There are several ways of editing your application.
+## 🚀 Key Features
 
-**Use Lovable**
+- **🌾 Crop Recommendation**: Receive tailored crop suggestions based on your region, soil type, and environmental data.
+- **🔍 Disease Detection**: Upload photos of your crop leaves, and our AI will identify potential diseases and suggest actionable remedies.
+- **📈 Market Prices**: Stay updated with the latest market prices for various commodities across different states and markets.
+- **💬 AI Chatbot**: Get real-time answers to your farming-related queries using our advanced generative AI chatbot.
+- **📰 News & Schemes**: Discover the latest agricultural news and government schemes beneficial to farmers.
+- **🌍 Multi-language Support**: Experience the app in your native language with our robust i18n system.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+---
 
-Changes made via Lovable will be committed automatically to this repo.
+## 🛠️ Tech Stack
 
-**Use your preferred IDE**
+### Frontend
+- **Framework**: React 18, Vite
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS & shadcn-ui
+- **State Management & Routing**: React Query (@tanstack/react-query), React Router DOM
+- **Forms & Validation**: React Hook Form, Zod
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### Backend
+- **Framework**: FastAPI (Python)
+- **Database**: SQLite with SQLAlchemy ORM
+- **AI Integration**: Google Generative AI (Gemini)
+- **Server**: Uvicorn
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+---
 
-Follow these steps:
+## ⚙️ Prerequisites
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+Make sure you have the following installed on your machine:
+- **Node.js** (v18 or higher recommended)
+- **npm** (comes with Node.js)
+- **Python** (v3.9 or higher)
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+---
 
-# Step 3: Install the necessary dependencies.
-npm i
+## 📦 Getting Started & Installation
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+### 1. Clone the Repository
+```bash
+git clone https://github.com/rudrapatel123parul/KrushiRaah.git
+cd "KrushiRaah - Your Smart Farming Companion"
 ```
 
-**Edit a file directly in GitHub**
+### 2. Frontend Setup
+Navigate to the project directory and install the dependencies:
+```bash
+npm install
+```
+Start the development server:
+```bash
+npm run dev
+```
+The frontend will typically run at `http://localhost:8080`.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### 3. Backend Setup
+Navigate to the `backend` directory:
+```bash
+cd backend
+```
+Create a virtual environment (optional but recommended):
+```bash
+python -m venv venv
+```
+Activate the virtual environment:
+- **Windows**: `.\venv\Scripts\activate`
+- **Mac/Linux**: `source venv/bin/activate`
 
-**Use GitHub Codespaces**
+Install the required Python packages:
+```bash
+pip install -r requirements.txt
+```
+Start the FastAPI server:
+```bash
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+The backend API will run at `http://localhost:8000`. You can view the API documentation at `http://localhost:8000/docs`.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+---
 
-## What technologies are used for this project?
+## 🔑 Environment Variables
 
-This project is built with:
+### Frontend
+Create a `.env` file in the root directory (if required by the project setup) for any specific VITE_ variables.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### Backend
+Create a `.env` file in the `backend/` directory. You will need to add:
+```env
+# Example .env configuration
+GEMINI_API_KEY=your_google_gemini_api_key_here
+```
+
+---
+
+## 🤝 Team Members
+
+The Team that made KrushiRaah Possible!
+
+<div align="left">
+  <p>
+    <a href="https://github.com/Rudzzy" title="Rudra Patel"><img src="https://images.weserv.nl/?url=github.com/Rudzzy.png&mask=circle" width="100px;" alt="Rudra Patel"/></a>
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    <a href="https://github.com/AnmolPatel20" title="Anmol Patel"><img src="https://images.weserv.nl/?url=github.com/AnmolPatel20.png&mask=circle" width="100px;" alt="Anmol Patel"/></a>
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    <a href="https://github.com/VedantBPatel" title="Vedant Patel"><img src="https://images.weserv.nl/?url=github.com/VedantBPatel.png&mask=circle" width="100px;" alt="Vedant Patel"/></a>
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    <a href="https://github.com/vanrajnizama" title="Vanraj Nizama"><img src="https://images.weserv.nl/?url=github.com/vanrajnizama.png&mask=circle" width="100px;" alt="Vanraj Nizama"/></a>
+  </p>
+</div>
