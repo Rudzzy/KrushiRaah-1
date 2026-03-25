@@ -103,6 +103,22 @@ GEMINI_API_KEY=your_google_gemini_api_key_here
 
 Thank you to everyone who contributed to making **KrushiRaah** a reality! Your efforts in building this smart farming companion are greatly appreciated.
 
-- **Rudra Patel** (@rudrapatel123parul) - Project Creator & Lead Developer
-
-*(If you would like to contribute, please feel free to open a pull request or submit an issue in the repository!)*
+<div align="left">
+  <table>
+    <tr>
+      <td align="center">
+        <a href="https://github.com/Rudzzy">
+          <img src="https://github.com/Rudzzy.png" width="80px;" style="border-radius: 50%;" alt="Rudra Patel"/><br />
+          <sub><b>Rudra Patel</b></sub>
+        </a>
+      </td>
+      <!-- Add more team members below following the same format -->
+      <!-- <td align="center">
+        <a href="https://github.com/username">
+          <img src="https://github.com/username.png" width="80px;" style="border-radius: 50%;" alt="Team Member"/><br />
+          <sub><b>Team Member</b></sub>
+        </a>
+      </td> -->
+    </tr>
+  </table>
+</div>
