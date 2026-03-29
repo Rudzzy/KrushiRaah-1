@@ -11,7 +11,7 @@
   "app.locale": "hi-IN",
 
   "dashboard.title": "डैशबोर्ड",
-  "dashboard.welcome": "KrushiRaah में आपका स्वागत है — आपका स्मार्ट कृषि सहायक",
+  "dashboard.welcome": "कृषिराह में आपका स्वागत है — आपका स्मार्ट कृषि सहायक",
   "dashboard.temp": "तापमान",
   "dashboard.humidity": "नमी",
   "dashboard.rain": "बारिश",
@@ -23,9 +23,9 @@
   "dashboard.readMore": "और पढ़ें",
 
   "feature.disease.title": "रोग पहचान",
-  "feature.disease.desc": "पत्ती की तस्वीर अपलोड करें और AI आधारित रोग विश्लेषण प्राप्त करें।",
+  "feature.disease.desc": "पत्ती की तस्वीर अपलोड करें और उपचार सलाह के साथ AI आधारित रोग विश्लेषण प्राप्त करें।",
   "feature.crop.title": "फसल सिफारिश",
-  "feature.crop.desc": "मिट्टी और जलवायु के आधार पर व्यक्तिगत फसल सुझाव प्राप्त करें।",
+  "feature.crop.desc": "मिट्टी और जलवायु स्थितियों के आधार पर व्यक्तिगत फसल सुझाव प्राप्त करें।",
   "feature.market.title": "बाज़ार भाव",
   "feature.market.desc": "विभिन्न क्षेत्रों में फसलों के नवीनतम बाज़ार भाव देखें।",
   "feature.analysis.title": "मिट्टी और फसल विश्लेषण",
