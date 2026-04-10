@@ -136,38 +136,5 @@
   "chat.resp.water": "Water management is key. Consider drip irrigation for better efficiency.",
 
   "lang.chooseLang": "Choose Your Language",
-  "lang.chooseSubtitle": "Select your preferred language",
-
-  "nav.expert": "Expert Help",
-
-  "feature.expert.title": "Contact an Expert",
-  "feature.expert.desc": "Connect with agriculture experts for personalized guidance via WhatsApp.",
-
-  "expert.title": "Contact an Expert",
-  "expert.subtitle": "Get help from qualified agriculture experts",
-  "expert.step1Title": "Problem Type",
-  "expert.step1Desc": "What kind of issue are you facing?",
-  "expert.step2Title": "Attach Image",
-  "expert.step2Desc": "Upload a photo of your crop or issue (optional)",
-  "expert.step3Title": "Description",
-  "expert.step3Desc": "Describe your problem in detail — type or use voice input",
-  "expert.step4Title": "Select Expert",
-  "expert.step4Desc": "Choose an expert to connect with",
-  "expert.problemType.crop": "Crop",
-  "expert.problemType.disease": "Disease",
-  "expert.problemType.fertilizer": "Fertilizer",
-  "expert.problemType.soil": "Soil",
-  "expert.problemType.seeds": "Seeds",
-  "expert.problemType.market": "Market",
-  "expert.uploadImage": "Click to upload an image",
-  "expert.uploadFailed": "Image upload failed. You can still continue.",
-  "expert.descriptionPlaceholder": "Describe your farming issue here...",
-  "expert.recording": "Listening... Speak now",
-  "expert.voiceInput": "Voice Input",
-  "expert.noExperts": "No experts found for this category.",
-  "expert.selectExpertRequired": "Please select an expert to continue",
-  "expert.skip": "Skip",
-  "expert.next": "Next",
-  "expert.send": "Send via WhatsApp",
-  "expert.sent": "Redirecting to WhatsApp..."
+  "lang.chooseSubtitle": "Select your preferred language"
 }

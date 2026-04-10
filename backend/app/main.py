@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import Base, engine
-from app.routes import auth, disease, recommendation, market, chat, experts, queries, upload, operator_auth
+from app.routes import auth, disease, recommendation, market, chat
 
 # Import models so Base.metadata.create_all sees them.
 # When you add new models, import them here too.
@@ -34,10 +34,6 @@ app.include_router(disease.router, prefix="/disease", tags=["Disease Detection"]
 app.include_router(recommendation.router, prefix="/recommendation", tags=["Crop Recommendation"])
 app.include_router(market.router, prefix="/market", tags=["Market Prices"])
 app.include_router(chat.router, prefix="/chat", tags=["Chat"])
-app.include_router(experts.router, prefix="/experts", tags=["Experts"])
-app.include_router(queries.router, prefix="/queries", tags=["Consultation Queries"])
-app.include_router(upload.router, prefix="/upload", tags=["Upload"])
-app.include_router(operator_auth.router, prefix="/operator", tags=["Operator"])
 
 
 @app.get("/")
