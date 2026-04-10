@@ -68,4 +68,50 @@ export const chatService = {
     api.post<{ reply: string }>("/chat/message", { message, history }),
 };
 
+// Experts
+export interface ExpertData {
+  name: string;
+  phone: string;
+  languages: string[];
+  specialization: string[];
+  rating: number;
+}
+
+export const expertService = {
+  list: (params?: Record<string, any>) => api.get("/experts/", { params }),
+  get: (id: number) => api.get(`/experts/${id}`),
+  create: (data: ExpertData) => api.post("/experts/", data),
+  update: (id: number, data: Partial<ExpertData & { is_active: boolean }>) =>
+    api.put(`/experts/${id}`, data),
+  delete: (id: number) => api.delete(`/experts/${id}`),
+};
+
+// Consultation Queries
+export interface QueryCreateData {
+  farmer_id: number;
+  expert_id: number;
+  problem_type: string;
+  description: string;
+  image_url: string;
+}
+
+export const queryService = {
+  list: (params?: Record<string, any>) => api.get("/queries/", { params }),
+  get: (id: number) => api.get(`/queries/${id}`),
+  create: (data: QueryCreateData) => api.post("/queries/", data),
+  updateStatus: (id: number, status: string) =>
+    api.patch(`/queries/${id}/status`, { status }),
+};
+
+// Image Upload (Cloudinary via backend)
+export const uploadService = {
+  uploadImage: (file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return api.post<{ image_url: string }>("/upload/image", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+};
+
 export default api;

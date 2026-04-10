@@ -17,6 +17,10 @@ import AnalysisService from "./pages/AnalysisService";
 import NewsSchemes from "./pages/NewsSchemes";
 import NotFound from "./pages/NotFound";
 import StateDetail from "./pages/StateDetail";
+import OperatorLogin from "./pages/OperatorLogin";
+import OperatorDashboard from "./pages/OperatorDashboard";
+import ExpertConsultation from "./pages/ExpertConsultation";
+import { OperatorProtectedRoute } from "@/components/OperatorProtectedRoute";
 import { LanguageSelectorModal } from "@/components/LanguageSelectorModal";
 
 const queryClient = new QueryClient();
@@ -41,6 +45,9 @@ const App = () => (
               <Route path="/market" element={<ProtectedRoute><MarketPrices /></ProtectedRoute>} />
               <Route path="/analysis" element={<ProtectedRoute><AnalysisService /></ProtectedRoute>} />
               <Route path="/news" element={<ProtectedRoute><NewsSchemes /></ProtectedRoute>} />
+              <Route path="/consultation" element={<ProtectedRoute><ExpertConsultation /></ProtectedRoute>} />
+              <Route path="/operator" element={<OperatorLogin />} />
+              <Route path="/operator/dashboard" element={<OperatorProtectedRoute><OperatorDashboard /></OperatorProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

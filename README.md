@@ -15,7 +15,7 @@ Welcome to **KrushiRaah**, a comprehensive smart farming application designed to
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Technologies Used
 
 ### Frontend
 - **Framework**: React 18, Vite

@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage, LANGUAGES } from "@/contexts/LanguageContext";
 import { ReactNode, useState } from "react";
-import { Leaf, LayoutDashboard, Bug, Sprout, TrendingUp, FlaskConical, LogOut, Menu, X, Globe, PanelLeftClose, PanelLeft, Bell } from "lucide-react";
+import { Leaf, LayoutDashboard, Bug, Sprout, TrendingUp, FlaskConical, LogOut, Menu, X, Globe, PanelLeftClose, PanelLeft, Bell, Headset } from "lucide-react";
 import { ChatBot } from "@/components/ChatBot";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -14,6 +14,7 @@ const serviceItems = [
   { labelKey: "nav.market", path: "/market", icon: TrendingUp },
   { labelKey: "nav.analysis", path: "/analysis", icon: FlaskConical },
   { labelKey: "nav.news", path: "/news", icon: Bell },
+  { labelKey: "nav.expert", path: "/consultation", icon: Headset },
 ];
 
 const isServicePage = (pathname: string) =>

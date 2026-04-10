@@ -1,4 +1,4 @@
-﻿{
+{
   "nav.dashboard": "Dashboard",
   "nav.disease": "Disease Detection",
   "nav.recommendation": "Crop Recommendation",
@@ -9,7 +9,6 @@
   "nav.news": "News & Schemes",
   "app.name": "KrushiRaah",
   "app.locale": "en-IN",
-
   "dashboard.title": "Dashboard",
   "dashboard.welcome": "Welcome to KrushiRaah â€” your smart agriculture assistant",
   "dashboard.temp": "Temp",
@@ -21,7 +20,6 @@
   "dashboard.mapSubtitle": "Click on any state to learn about its soil types and major crops",
   "dashboard.statesTitle": "State Agricultural Information",
   "dashboard.readMore": "Read More",
-
   "feature.disease.title": "Disease Detection",
   "feature.disease.desc": "Upload a leaf image and get AI-powered disease analysis with treatment advice.",
   "feature.crop.title": "Crop Recommendation",
@@ -32,14 +30,12 @@
   "feature.analysis.desc": "Get a comprehensive soil health report with nutrient and water retention analysis.",
   "feature.news.title": "News & Schemes",
   "feature.news.desc": "Latest farming news and government schemes for Indian farmers.",
-
   "market.title": "Market Prices",
   "market.subtitle": "Latest crop prices from different markets",
   "market.crop": "Crop",
   "market.marketName": "Market",
   "market.price": "Price (â‚¹/quintal)",
   "market.noPrices": "No prices available",
-
   "login.welcomeBack": "Welcome back",
   "login.email": "Email",
   "login.password": "Password",
@@ -47,14 +43,12 @@
   "login.noAccount": "Don't have an account?",
   "login.signUp": "Sign up",
   "login.subtitle": "AI-Based Smart Agriculture Support",
-
   "signup.title": "Sign Up",
   "signup.createAccount": "Create your account",
   "signup.confirmPassword": "Confirm Password",
   "signup.create": "Create Account",
   "signup.hasAccount": "Already have an account?",
   "signup.signIn": "Sign in",
-
   "disease.title": "Disease Detection",
   "disease.subtitle": "Upload a leaf image to detect diseases using AI",
   "disease.upload": "Click to upload a leaf image",
@@ -65,7 +59,6 @@
   "disease.disease": "Disease",
   "disease.confidence": "Confidence",
   "disease.treatment": "Treatment",
-
   "crop.title": "Crop Recommendation",
   "crop.subtitle": "Enter soil & climate data to get crop suggestions",
   "crop.nitrogen": "Nitrogen (N)",
@@ -87,7 +80,6 @@
   "crop.recommendation": "Recommendation",
   "crop.recommendedCrop": "Recommended Crop",
   "crop.suitabilityScore": "Suitability Score",
-
   "analysis.title": "Soil & Crop Analysis",
   "analysis.subtitle": "Enter soil parameters for a comprehensive health report",
   "analysis.inputParams": "Input Parameters",
@@ -112,7 +104,6 @@
   "analysis.waterRetention": "Water Retention",
   "analysis.nutrientLevel": "Nutrient Level",
   "analysis.recommendation": "Recommendation",
-
   "news.title": "Farming News & Government Schemes",
   "news.subtitle": "Stay updated with the latest agriculture news and government schemes for Indian farmers",
   "news.all": "All",
@@ -120,7 +111,6 @@
   "news.schemes": "Schemes",
   "news.scheme": "Scheme",
   "news.newsTag": "News",
-
   "chat.welcome": "Hi! I'm KrushiBot ðŸŒ¾ How can I help you today?",
   "chat.name": "KrushiBot",
   "chat.subtitle": "For all farms..Always",
@@ -134,8 +124,36 @@
   "chat.resp.intro": "I'm KrushiBot â€” your smart farming assistant. How can I help?",
   "chat.resp.healthy": "Healthy crops start with healthy soil. Have you checked your soil parameters lately?",
   "chat.resp.water": "Water management is key. Consider drip irrigation for better efficiency.",
-
   "lang.chooseLang": "Choose Your Language",
-  "lang.chooseSubtitle": "Select your preferred language"
+  "lang.chooseSubtitle": "Select your preferred language",
+  "nav.expert": "Expert Help",
+  "feature.expert.title": "Contact an Expert",
+  "feature.expert.desc": "Connect with agriculture experts for personalized guidance via WhatsApp.",
+  "expert.title": "Contact an Expert",
+  "expert.subtitle": "Get help from qualified agriculture experts",
+  "expert.step1Title": "Problem Type",
+  "expert.step1Desc": "What kind of issue are you facing?",
+  "expert.step2Title": "Attach Image",
+  "expert.step2Desc": "Upload a photo of your crop or issue (optional)",
+  "expert.step3Title": "Description",
+  "expert.step3Desc": "Describe your problem in detail — type or use voice input",
+  "expert.step4Title": "Select Expert",
+  "expert.step4Desc": "Choose an expert to connect with",
+  "expert.problemType.crop": "Crop",
+  "expert.problemType.disease": "Disease",
+  "expert.problemType.fertilizer": "Fertilizer",
+  "expert.problemType.soil": "Soil",
+  "expert.problemType.seeds": "Seeds",
+  "expert.problemType.market": "Market",
+  "expert.uploadImage": "Click to upload an image",
+  "expert.uploadFailed": "Image upload failed. You can still continue.",
+  "expert.descriptionPlaceholder": "Describe your farming issue here...",
+  "expert.recording": "Listening... Speak now",
+  "expert.voiceInput": "Voice Input",
+  "expert.noExperts": "No experts found for this category.",
+  "expert.selectExpertRequired": "Please select an expert to continue",
+  "expert.skip": "Skip",
+  "expert.next": "Next",
+  "expert.send": "Send via WhatsApp",
+  "expert.sent": "Redirecting to WhatsApp..."
 }
-
