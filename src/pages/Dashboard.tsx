@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Bug, Sprout, TrendingUp, FlaskConical, Sun, CloudRain, Clock, CalendarDays, MapPin, Thermometer, Droplets, Bell, Headset } from "lucide-react";
+import { Bug, Sprout, TrendingUp, FlaskConical, Sun, CloudRain, Clock, CalendarDays, MapPin, Thermometer, Droplets, Bell } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useState, useEffect, useCallback } from "react";
@@ -114,13 +114,6 @@ const features = [
     icon: Bell,
     path: "/news",
     color: "bg-primary/15 text-primary",
-  },
-  {
-    titleKey: "feature.expert.title",
-    descKey: "feature.expert.desc",
-    icon: Headset,
-    path: "/consultation",
-    color: "bg-green-500/10 text-green-600",
   },
 ];
 
