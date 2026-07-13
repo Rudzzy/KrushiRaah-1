@@ -36,13 +36,20 @@ export const StaggerContainer = ({
 };
 
 export const StaggerItem = ({ children, ...props }: HTMLMotionProps<"div">) => {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 20 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
-      }}
+      variants={
+        shouldReduceMotion
+          ? { hidden: { opacity: 1, y: 0 }, visible: { opacity: 1, y: 0 } }
+          : {
+              hidden: { opacity: 0, y: 20 },
+              visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
+            }
+      }
       {...props}
+
     >
       {children}
     </motion.div>
