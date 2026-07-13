@@ -13,16 +13,18 @@ export const StaggerContainer = ({
   staggerChildren = 0.1,
   ...props
 }: StaggerContainerProps) => {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <motion.div
-      initial="hidden"
+      initial={shouldReduceMotion ? false : "hidden"}
       animate="visible"
       variants={{
         hidden: {},
         visible: {
           transition: {
-            delayChildren,
-            staggerChildren,
+            delayChildren: shouldReduceMotion ? 0 : delayChildren,
+            staggerChildren: shouldReduceMotion ? 0 : staggerChildren,
           },
         },
       }}
