@@ -1,4 +1,4 @@
-import { motion, HTMLMotionProps } from "framer-motion";
+import { motion, HTMLMotionProps, useReducedMotion } from "framer-motion";
 import { ReactNode } from "react";
 
 interface StaggerContainerProps extends HTMLMotionProps<"div"> {
