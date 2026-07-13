@@ -147,7 +147,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
         {showSidebar && !isMobile && (
           <aside
             className={cn(
-              "bg-card border-r border-border flex flex-col shrink-0 transition-all duration-200",
+              "bg-card border-r border-border flex flex-col shrink-0 transition-all duration-200 sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto",
               sidebarCollapsed ? "w-16" : "w-56"
             )}
           >

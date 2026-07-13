@@ -4,6 +4,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { cropService, CropInput } from "@/services/api";
 import { Loader2, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageTransition } from "@/components/ui/PageTransition";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
@@ -52,7 +53,7 @@ const CropRecommendation = () => {
 
   return (
     <AppLayout>
-      <div className="animate-fade-in max-w-2xl mx-auto">
+      <PageTransition className="max-w-2xl mx-auto">
         <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground mb-2">{t("crop.title")}</h1>
         <p className="text-sm sm:text-base text-muted-foreground mb-8">{t("crop.subtitle")}</p>
 
@@ -102,7 +103,7 @@ const CropRecommendation = () => {
             </div>
           </div>
         )}
-      </div>
+      </PageTransition>
     </AppLayout>
   );
 };
