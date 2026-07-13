@@ -114,4 +114,136 @@ export const uploadService = {
   },
 };
 
+// ---------------------------------------------------------------------------
+// Marketplace
+// ---------------------------------------------------------------------------
+
+export interface MarketplaceTag {
+  id: number;
+  name: string;
+}
+
+export interface VendorBrief {
+  id: number;
+  display_name: string;
+  phone: string;
+  whatsapp: string;
+  state: string;
+  district: string;
+}
+
+export interface VendorProfileData {
+  display_name: string;
+  phone: string;
+  whatsapp: string;
+  state: string;
+  district: string;
+}
+
+export interface VendorProfileOut extends VendorProfileData {
+  id: number;
+  user_id: number;
+}
+
+export interface MarketplaceListing {
+  id: number;
+  vendor_id: number;
+  title: string;
+  description: string;
+  price: number;
+  condition: string;
+  state: string;
+  district: string;
+  status: string;
+  images: string[];
+  tags: MarketplaceTag[];
+  vendor: VendorBrief;
+  created_at: string;
+  expires_at: string;
+}
+
+export interface PaginatedListings {
+  items: MarketplaceListing[];
+  total: number;
+  page: number;
+  limit: number;
+  pages: number;
+}
+
+export interface ListingCreateData {
+  title: string;
+  description: string;
+  price: number;
+  condition: string;
+  state: string;
+  district: string;
+  images: string[];
+  tag_names: string[];
+}
+
+export interface ListingUpdateData {
+  title?: string;
+  description?: string;
+  price?: number;
+  condition?: string;
+  state?: string;
+  district?: string;
+  images?: string[];
+  tag_names?: string[];
+}
+
+export interface ListingFilters {
+  q?: string;
+  tags?: string;
+  state?: string;
+  min_price?: number;
+  max_price?: number;
+  condition?: string;
+  sort?: string;
+  page?: number;
+  limit?: number;
+}
+
+export const marketplaceService = {
+  // Listings
+  listListings: (filters: ListingFilters = {}) =>
+    api.get<PaginatedListings>("/marketplace/listings", { params: filters }),
+  getListing: (id: number) =>
+    api.get<MarketplaceListing>(`/marketplace/listings/${id}`),
+  createListing: (data: ListingCreateData) =>
+    api.post<MarketplaceListing>("/marketplace/listings", data),
+  updateListing: (id: number, data: ListingUpdateData) =>
+    api.put<MarketplaceListing>(`/marketplace/listings/${id}`, data),
+  deleteListing: (id: number) =>
+    api.delete(`/marketplace/listings/${id}`),
+  updateListingStatus: (id: number, status: string) =>
+    api.patch<MarketplaceListing>(`/marketplace/listings/${id}/status`, { status }),
+
+  // My listings
+  getMyListings: () =>
+    api.get<MarketplaceListing[]>("/marketplace/my-listings"),
+
+  // Tags
+  getTags: () =>
+    api.get<MarketplaceTag[]>("/marketplace/tags"),
+
+  // Vendor profile
+  getVendorProfile: () =>
+    api.get<VendorProfileOut | null>("/marketplace/vendor-profile"),
+  upsertVendorProfile: (data: VendorProfileData) =>
+    api.post<VendorProfileOut>("/marketplace/vendor-profile", data),
+
+  // Reference data
+  getStates: () =>
+    api.get<string[]>("/marketplace/states"),
+
+  // Admin
+  adminListAll: (statusFilter?: string) =>
+    api.get<MarketplaceListing[]>("/marketplace/admin/listings", {
+      params: statusFilter ? { status_filter: statusFilter } : {},
+    }),
+  adminDelete: (id: number) =>
+    api.delete(`/marketplace/admin/listings/${id}`),
+};
+
 export default api;

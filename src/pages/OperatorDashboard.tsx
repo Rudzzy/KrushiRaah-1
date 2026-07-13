@@ -20,6 +20,11 @@ import {
   Phone,
   Globe,
   Briefcase,
+  Store,
+  IndianRupee,
+  MapPin,
+  Tag,
+  Package,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,7 +47,7 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { setOperatorAuth } from "@/components/OperatorProtectedRoute";
-import { expertService, queryService } from "@/services/api";
+import { expertService, queryService, marketplaceService, type MarketplaceListing } from "@/services/api";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -217,7 +222,7 @@ const OperatorDashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const [activeTab, setActiveTab] = useState<"experts" | "queries">("experts");
+  const [activeTab, setActiveTab] = useState<"experts" | "queries" | "marketplace">("experts");
 
   // Expert state
   const [experts, setExperts] = useState<Expert[]>([]);
@@ -232,6 +237,11 @@ const OperatorDashboard = () => {
   const [queryProblemFilter, setQueryProblemFilter] = useState<string>("all");
   const [expandedQuery, setExpandedQuery] = useState<number | null>(null);
   const [loadingQueries, setLoadingQueries] = useState(false);
+
+  // Marketplace state
+  const [mktListings, setMktListings] = useState<MarketplaceListing[]>([]);
+  const [mktStatusFilter, setMktStatusFilter] = useState<string>("");
+  const [loadingMkt, setLoadingMkt] = useState(false);
 
   // ---------------------------------------------------------------------------
   // Data fetching
@@ -269,6 +279,21 @@ const OperatorDashboard = () => {
     fetchQueries();
   }, [fetchQueries]);
 
+  const fetchMktListings = useCallback(async () => {
+    setLoadingMkt(true);
+    try {
+      const res = await marketplaceService.adminListAll(mktStatusFilter || undefined);
+      setMktListings(res.data);
+    } catch {
+      toast({ title: "Failed to load marketplace listings", variant: "destructive" });
+    }
+    setLoadingMkt(false);
+  }, [toast, mktStatusFilter]);
+
+  useEffect(() => {
+    if (activeTab === "marketplace") fetchMktListings();
+  }, [activeTab, fetchMktListings]);
+
   // ---------------------------------------------------------------------------
   // Expert actions
   // ---------------------------------------------------------------------------
@@ -305,6 +330,17 @@ const OperatorDashboard = () => {
       fetchQueries();
     } catch {
       toast({ title: "Failed to update query status", variant: "destructive" });
+    }
+  };
+
+  const handleDeleteMktListing = async (id: number) => {
+    if (!window.confirm("Delete this marketplace listing?")) return;
+    try {
+      await marketplaceService.adminDelete(id);
+      toast({ title: "Listing deleted" });
+      fetchMktListings();
+    } catch {
+      toast({ title: "Failed to delete listing", variant: "destructive" });
     }
   };
 
@@ -365,6 +401,17 @@ const OperatorDashboard = () => {
           >
             <MessageSquare className="h-4 w-4" />
             Queries ({queries.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("marketplace")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+              activeTab === "marketplace"
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Store className="h-4 w-4" />
+            Marketplace ({mktListings.length})
           </button>
         </div>
       </div>
@@ -662,6 +709,121 @@ const OperatorDashboard = () => {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* ===== MARKETPLACE TAB ===== */}
+        {activeTab === "marketplace" && (
+          <div className="space-y-4">
+            {/* Filter bar */}
+            <div className="flex items-center gap-3">
+              <select
+                value={mktStatusFilter}
+                onChange={(e) => setMktStatusFilter(e.target.value)}
+                className="px-3 py-2 bg-card border border-border rounded-lg text-sm"
+              >
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="sold">Sold</option>
+                <option value="expired">Expired</option>
+              </select>
+              <span className="text-xs text-muted-foreground ml-auto">
+                {mktListings.length} listing{mktListings.length !== 1 ? "s" : ""}
+              </span>
+            </div>
+
+            {loadingMkt && (
+              <div className="flex justify-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            )}
+
+            {!loadingMkt && mktListings.length === 0 && (
+              <div className="text-center py-12 text-muted-foreground">
+                <Package className="h-12 w-12 mx-auto mb-3 opacity-40" />
+                <p>No marketplace listings found.</p>
+              </div>
+            )}
+
+            {!loadingMkt && mktListings.length > 0 && (
+              <div className="space-y-3">
+                {mktListings.map((listing) => {
+                  const statusColor: Record<string, string> = {
+                    active: "bg-emerald-500/15 text-emerald-700",
+                    sold: "bg-red-500/15 text-red-700",
+                    expired: "bg-gray-500/15 text-gray-500",
+                  };
+                  const mainImg = listing.images.length > 0 ? listing.images[0] : null;
+                  return (
+                    <div
+                      key={listing.id}
+                      className="bg-card border border-border rounded-xl overflow-hidden"
+                    >
+                      <div className="flex flex-col sm:flex-row">
+                        {/* Thumbnail */}
+                        <div className="sm:w-28 sm:h-28 aspect-video sm:aspect-square shrink-0 bg-muted overflow-hidden">
+                          {mainImg ? (
+                            <img src={mainImg} alt="" className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center">
+                              <Package className="h-6 w-6 text-muted-foreground/30" />
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Info */}
+                        <div className="flex-1 p-3 flex flex-col gap-1.5 min-w-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2 mb-0.5">
+                                <Badge className={`text-[10px] ${statusColor[listing.status] || ""}` }>
+                                  {listing.status}
+                                </Badge>
+                                <span className="text-[10px] text-muted-foreground">
+                                  ID: {listing.id}
+                                </span>
+                              </div>
+                              <h4 className="font-semibold text-sm text-foreground truncate">
+                                {listing.title}
+                              </h4>
+                            </div>
+                            <p className="text-sm font-bold text-primary flex items-center gap-0.5 shrink-0">
+                              <IndianRupee className="h-3.5 w-3.5" />
+                              {listing.price.toLocaleString("en-IN")}
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                            <span className="flex items-center gap-0.5">
+                              <MapPin className="h-3 w-3" />
+                              {listing.state}
+                            </span>
+                            <span>Seller: {listing.vendor.display_name}</span>
+                            {listing.tags.slice(0, 3).map((tag) => (
+                              <span key={tag.id} className="px-1.5 py-0.5 bg-primary/8 text-primary rounded-full border border-primary/15 flex items-center gap-0.5">
+                                <Tag className="h-2.5 w-2.5" />{tag.name}
+                              </span>
+                            ))}
+                          </div>
+
+                          <div className="flex items-center gap-2 mt-auto">
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => handleDeleteMktListing(listing.id)}
+                              className="h-7 text-[11px]"
+                            >
+                              <Trash2 className="h-3 w-3 mr-1" />
+                              Remove
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </div>

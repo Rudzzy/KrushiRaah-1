@@ -20,6 +20,10 @@ import StateDetail from "./pages/StateDetail";
 import OperatorLogin from "./pages/OperatorLogin";
 import OperatorDashboard from "./pages/OperatorDashboard";
 import ExpertConsultation from "./pages/ExpertConsultation";
+import Marketplace from "./pages/Marketplace";
+import ListingDetail from "./pages/ListingDetail";
+import CreateListing from "./pages/CreateListing";
+import MyListings from "./pages/MyListings";
 import { OperatorProtectedRoute } from "@/components/OperatorProtectedRoute";
 import { LanguageSelectorModal } from "@/components/LanguageSelectorModal";
 
@@ -46,6 +50,13 @@ const App = () => (
               <Route path="/analysis" element={<ProtectedRoute><AnalysisService /></ProtectedRoute>} />
               <Route path="/news" element={<ProtectedRoute><NewsSchemes /></ProtectedRoute>} />
               <Route path="/consultation" element={<ProtectedRoute><ExpertConsultation /></ProtectedRoute>} />
+              {/* Marketplace routes */}
+              <Route path="/marketplace" element={<ProtectedRoute><Marketplace /></ProtectedRoute>} />
+              <Route path="/marketplace/new" element={<ProtectedRoute><CreateListing /></ProtectedRoute>} />
+              <Route path="/marketplace/edit/:id" element={<ProtectedRoute><CreateListing /></ProtectedRoute>} />
+              <Route path="/marketplace/:id" element={<ProtectedRoute><ListingDetail /></ProtectedRoute>} />
+              <Route path="/my-listings" element={<ProtectedRoute><MyListings /></ProtectedRoute>} />
+              {/* Operator */}
               <Route path="/operator" element={<OperatorLogin />} />
               <Route path="/operator/dashboard" element={<OperatorProtectedRoute><OperatorDashboard /></OperatorProtectedRoute>} />
               <Route path="*" element={<NotFound />} />

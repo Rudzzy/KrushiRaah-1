@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import User
+from app.models import Session as SessionModel
 
 router = APIRouter()
 
@@ -44,9 +45,18 @@ def verify_password(password: str, salt: str, stored_hash: str) -> bool:
     return hmac.compare_digest(candidate_hash, stored_hash)
 
 
-def build_auth_response(email: str) -> AuthResponse:
+def _create_session(db: Session, user_id: int) -> str:
+    """Generate a token, persist it in the sessions table, and return it."""
+    token = secrets.token_urlsafe(32)
+    db.add(SessionModel(user_id=user_id, token=token))
+    db.commit()
+    return token
+
+
+def build_auth_response(db: Session, user_id: int, email: str) -> AuthResponse:
+    token = _create_session(db, user_id)
     return AuthResponse(
-        token=secrets.token_urlsafe(32),
+        token=token,
         user=UserResponse(email=email),
     )
 
@@ -76,7 +86,7 @@ def login(data: AuthRequest, db: Session = Depends(get_db)):
             detail="Incorrect password.",
         )
 
-    return build_auth_response(stored_user.email)
+    return build_auth_response(db, stored_user.id, stored_user.email)
 
 
 @router.post("/signup", response_model=AuthResponse)
@@ -111,5 +121,6 @@ def signup(data: AuthRequest, db: Session = Depends(get_db)):
     )
     db.add(new_user)
     db.commit()
+    db.refresh(new_user)
 
-    return build_auth_response(email)
+    return build_auth_response(db, new_user.id, email)

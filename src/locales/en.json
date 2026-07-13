@@ -169,5 +169,11 @@
   "expert.skip": "Skip",
   "expert.next": "Next",
   "expert.send": "Send via WhatsApp",
-  "expert.sent": "Redirecting to WhatsApp..."
+  "expert.sent": "Redirecting to WhatsApp...",
+
+  "nav.marketplace": "Marketplace",
+  "nav.myListings": "My Listings",
+
+  "feature.marketplace.title": "Vendor Marketplace",
+  "feature.marketplace.desc": "Buy & sell seeds, fertilizers, tools, and equipment from local vendors."
 }
