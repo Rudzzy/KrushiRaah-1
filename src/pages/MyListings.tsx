@@ -5,6 +5,7 @@ import {
   RotateCcw, Loader2, Eye, Tag, MapPin, Clock,
 } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { StaggerContainer, StaggerItem } from "@/components/ui/StaggerContainer";
 import {
@@ -19,6 +20,7 @@ const statusConfig: Record<string, { label: string; color: string; bg: string }>
 };
 
 const MyListings = () => {
+  const { t } = useLanguage();
   const [listings, setListings] = useState<MarketplaceListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionId, setActionId] = useState<number | null>(null);
@@ -82,10 +84,10 @@ const MyListings = () => {
           <div>
             <h1 className="text-xl md:text-2xl font-display font-bold text-foreground flex items-center gap-2">
               <Store className="h-6 w-6 text-primary" />
-              My Listings
+              {t("myListings.title")}
             </h1>
             <p className="text-sm text-muted-foreground mt-0.5">
-              Manage your marketplace listings
+              {t("myListings.subtitle")}
             </p>
           </div>
           <Link
@@ -94,16 +96,16 @@ const MyListings = () => {
               rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors shrink-0"
           >
             <Plus className="h-4 w-4" />
-            New Listing
+            {t("myListings.newListing")}
           </Link>
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3 mb-6">
           {[
-            { label: "Active", value: stats.active, color: "text-emerald-600", bg: "bg-emerald-500/10" },
-            { label: "Sold", value: stats.sold, color: "text-red-600", bg: "bg-red-500/10" },
-            { label: "Expired", value: stats.expired, color: "text-gray-500", bg: "bg-gray-500/10" },
+            { label: t("myListings.active"), value: stats.active, color: "text-emerald-600", bg: "bg-emerald-500/10" },
+            { label: t("myListings.sold"), value: stats.sold, color: "text-red-600", bg: "bg-red-500/10" },
+            { label: t("myListings.expired"), value: stats.expired, color: "text-gray-500", bg: "bg-gray-500/10" },
           ].map((stat) => (
             <div key={stat.label} className="bg-card border border-border rounded-xl p-4 text-center">
               <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
@@ -123,10 +125,10 @@ const MyListings = () => {
               <Package className="h-10 w-10 text-primary" />
             </div>
             <h3 className="font-display font-semibold text-lg text-foreground mb-1">
-              No listings yet
+              {t("myListings.noListings")}
             </h3>
             <p className="text-sm text-muted-foreground mb-4">
-              Start selling by creating your first listing
+              {t("myListings.noListingsDesc")}
             </p>
             <Link
               to="/marketplace/new"

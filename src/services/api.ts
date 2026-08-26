@@ -246,4 +246,162 @@ export const marketplaceService = {
     api.delete(`/marketplace/admin/listings/${id}`),
 };
 
+// ---------------------------------------------------------------------------
+// Farm — Crop Cycles & Harvests
+// ---------------------------------------------------------------------------
+
+export interface HarvestLogData {
+  id: number;
+  crop_cycle_id: number;
+  harvest_date: string;
+  quantity_kg: number;
+  quality_grade: string;
+  price_per_kg: number;
+  buyer_name: string;
+  notes: string;
+  created_at: string;
+}
+
+export interface CropCycleData {
+  id: number;
+  user_id: number;
+  crop_name: string;
+  field_area_acres: number;
+  sowing_date: string | null;
+  expected_harvest_date: string | null;
+  actual_harvest_date: string | null;
+  season: string;
+  state: string;
+  district: string;
+  status: string;
+  notes: string;
+  created_at: string;
+  harvests: HarvestLogData[];
+  total_yield_kg: number;
+  total_revenue: number;
+}
+
+export interface CropCycleCreateData {
+  crop_name: string;
+  field_area_acres: number;
+  sowing_date?: string;
+  expected_harvest_date?: string;
+  season: string;
+  state: string;
+  district: string;
+  notes: string;
+}
+
+export interface CropCycleUpdateData {
+  crop_name?: string;
+  field_area_acres?: number;
+  sowing_date?: string;
+  expected_harvest_date?: string;
+  actual_harvest_date?: string;
+  season?: string;
+  state?: string;
+  district?: string;
+  status?: string;
+  notes?: string;
+}
+
+export interface HarvestCreateData {
+  harvest_date?: string;
+  quantity_kg: number;
+  quality_grade: string;
+  price_per_kg: number;
+  buyer_name: string;
+  notes: string;
+}
+
+export const farmService = {
+  createCrop: (data: CropCycleCreateData) =>
+    api.post<CropCycleData>("/farm/crops", data),
+  listCrops: (params?: Record<string, string>) =>
+    api.get<CropCycleData[]>("/farm/crops", { params }),
+  getCrop: (id: number) =>
+    api.get<CropCycleData>(`/farm/crops/${id}`),
+  updateCrop: (id: number, data: CropCycleUpdateData) =>
+    api.put<CropCycleData>(`/farm/crops/${id}`, data),
+  deleteCrop: (id: number) =>
+    api.delete(`/farm/crops/${id}`),
+
+  createHarvest: (cropId: number, data: HarvestCreateData) =>
+    api.post<HarvestLogData>(`/farm/crops/${cropId}/harvests`, data),
+  listHarvests: (cropId: number) =>
+    api.get<HarvestLogData[]>(`/farm/crops/${cropId}/harvests`),
+  deleteHarvest: (id: number) =>
+    api.delete(`/farm/harvests/${id}`),
+};
+
+// ---------------------------------------------------------------------------
+// Analytics
+// ---------------------------------------------------------------------------
+
+export interface FarmSummary {
+  total_crops: number;
+  active_crops: number;
+  total_yield_kg: number;
+  total_revenue: number;
+  total_diseases_detected: number;
+  total_consultations: number;
+  total_listings: number;
+  total_sold: number;
+}
+
+export interface TimelinePoint {
+  month: string;
+  yield_kg: number;
+  revenue: number;
+}
+
+export interface RevenueBreakdownItem {
+  crop_name: string;
+  revenue: number;
+  expenses: number;
+}
+
+export interface DiseaseStatsItem {
+  disease_name: string;
+  count: number;
+}
+
+export interface CropDistributionItem {
+  crop_name: string;
+  area_acres: number;
+  percentage: number;
+}
+
+export interface ConsultationStatsItem {
+  problem_type: string;
+  count: number;
+}
+
+export interface MarketplaceStatsOut {
+  total_listings: number;
+  active_listings: number;
+  sold_listings: number;
+  expired_listings: number;
+  total_revenue: number;
+}
+
+export const analyticsService = {
+  getSummary: () =>
+    api.get<FarmSummary>("/analytics/summary"),
+  getYieldTimeline: (months = 12) =>
+    api.get<TimelinePoint[]>("/analytics/yield-timeline", { params: { months } }),
+  getRevenueBreakdown: () =>
+    api.get<RevenueBreakdownItem[]>("/analytics/revenue-breakdown"),
+  getDiseaseStats: () =>
+    api.get<DiseaseStatsItem[]>("/analytics/disease-stats"),
+  getCropDistribution: () =>
+    api.get<CropDistributionItem[]>("/analytics/crop-distribution"),
+  getMarketplaceStats: () =>
+    api.get<MarketplaceStatsOut>("/analytics/marketplace-stats"),
+  getConsultationStats: () =>
+    api.get<ConsultationStatsItem[]>("/analytics/consultation-stats"),
+  exportCsv: (type = "all") =>
+    api.get("/analytics/export/csv", { params: { export_type: type }, responseType: "blob" }),
+};
+
 export default api;
