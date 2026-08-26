@@ -4,6 +4,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { diseaseService } from "@/services/api";
 import { Upload, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageTransition } from "@/components/ui/PageTransition";
 import { useToast } from "@/hooks/use-toast";
 
 interface PredictionResult {
@@ -46,7 +47,7 @@ const DiseaseDetection = () => {
 
   return (
     <AppLayout>
-      <div className="animate-fade-in max-w-2xl mx-auto">
+      <PageTransition className="max-w-2xl mx-auto">
         <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground mb-2">{t("disease.title")}</h1>
         <p className="text-sm sm:text-base text-muted-foreground mb-8">{t("disease.subtitle")}</p>
 
@@ -104,7 +105,7 @@ const DiseaseDetection = () => {
             </div>
           </div>
         )}
-      </div>
+      </PageTransition>
     </AppLayout>
   );
 };

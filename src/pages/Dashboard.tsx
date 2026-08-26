@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
-import { Bug, Sprout, TrendingUp, FlaskConical, Sun, CloudRain, Clock, CalendarDays, MapPin, Thermometer, Droplets, Bell, Headset } from "lucide-react";
+import { Bug, Sprout, TrendingUp, FlaskConical, Sun, CloudRain, Clock, CalendarDays, MapPin, Thermometer, Droplets, Bell, Headset, Store } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useState, useEffect, useCallback } from "react";
 import farmHeroBg from "@/assets/farm-hero-bg.jpg";
 import IndiaMap from "@/components/IndiaMap";
 import StateInfoCards from "@/components/StateInfoCards";
+import { PageTransition } from "@/components/ui/PageTransition";
+import { StaggerContainer, StaggerItem } from "@/components/ui/StaggerContainer";
 
 const InfoPanel = () => {
   const { t } = useLanguage();
@@ -122,6 +124,13 @@ const features = [
     path: "/consultation",
     color: "bg-green-500/10 text-green-600",
   },
+  {
+    titleKey: "feature.marketplace.title",
+    descKey: "feature.marketplace.desc",
+    icon: Store,
+    path: "/marketplace",
+    color: "bg-orange-500/10 text-orange-600",
+  },
 ];
 
 const Dashboard = () => {
@@ -139,7 +148,7 @@ const Dashboard = () => {
 
   return (
     <AppLayout>
-      <div className="animate-fade-in">
+      <PageTransition>
         <InfoPanel />
 
         <div
@@ -153,21 +162,22 @@ const Dashboard = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {features.map((f) => (
-            <Link
-              key={f.path}
-              to={f.path}
-              className="group bg-card border border-border rounded-xl p-6 shadow-card hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1"
-            >
-              <div className={`inline-flex rounded-xl p-3 mb-4 ${f.color}`}>
-                <f.icon className="h-6 w-6" />
-              </div>
-              <h3 className="text-lg font-display font-semibold text-card-foreground mb-2">{t(f.titleKey)}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{t(f.descKey)}</p>
-            </Link>
+            <StaggerItem key={f.path} className="h-full">
+              <Link
+                to={f.path}
+                className="group bg-card border border-border rounded-xl p-6 shadow-card hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 block h-full"
+              >
+                <div className={`inline-flex rounded-xl p-3 mb-4 ${f.color}`}>
+                  <f.icon className="h-6 w-6" />
+                </div>
+                <h3 className="text-lg font-display font-semibold text-card-foreground mb-2">{t(f.titleKey)}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{t(f.descKey)}</p>
+              </Link>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerContainer>
 
         {/* India Map Section */}
         <div className="mt-12">
@@ -187,7 +197,7 @@ const Dashboard = () => {
           </h2>
           <StateInfoCards highlightedState={highlightedState} />
         </div>
-      </div>
+      </PageTransition>
     </AppLayout>
   );
 };

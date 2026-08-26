@@ -155,5 +155,11 @@
   "expert.skip": "छोड़ें",
   "expert.next": "अगला",
   "expert.send": "WhatsApp से भेजें",
-  "expert.sent": "WhatsApp पर रीडायरेक्ट कर रहा है..."
+  "expert.sent": "WhatsApp पर रीडायरेक्ट कर रहा है...",
+
+  "nav.marketplace": "बाज़ार",
+  "nav.myListings": "मेरी लिस्टिंग",
+
+  "feature.marketplace.title": "स्थानीय विक्रेता बाज़ार",
+  "feature.marketplace.desc": "स्थानीय विक्रेताओं से बीज, उर्वरक, उपकरण और कृषि सामग्री खरीदें और बेचें।"
 }

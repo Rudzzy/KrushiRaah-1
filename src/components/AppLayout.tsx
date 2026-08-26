@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage, LANGUAGES } from "@/contexts/LanguageContext";
 import { ReactNode, useState } from "react";
-import { Leaf, LayoutDashboard, Bug, Sprout, TrendingUp, FlaskConical, LogOut, Menu, X, Globe, PanelLeftClose, PanelLeft, Bell, Headset } from "lucide-react";
+import { Leaf, LayoutDashboard, Bug, Sprout, TrendingUp, FlaskConical, LogOut, Menu, X, Globe, PanelLeftClose, PanelLeft, Bell, Headset, Store, ShoppingBag } from "lucide-react";
 import { ChatBot } from "@/components/ChatBot";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -15,6 +15,8 @@ const serviceItems = [
   { labelKey: "nav.analysis", path: "/analysis", icon: FlaskConical },
   { labelKey: "nav.news", path: "/news", icon: Bell },
   { labelKey: "nav.expert", path: "/consultation", icon: Headset },
+  { labelKey: "nav.marketplace", path: "/marketplace", icon: Store },
+  { labelKey: "nav.myListings", path: "/my-listings", icon: ShoppingBag },
 ];
 
 const isServicePage = (pathname: string) =>
@@ -147,7 +149,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
         {showSidebar && !isMobile && (
           <aside
             className={cn(
-              "bg-card border-r border-border flex flex-col shrink-0 transition-all duration-200",
+              "bg-card border-r border-border flex flex-col shrink-0 transition-all duration-200 sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto",
               sidebarCollapsed ? "w-16" : "w-56"
             )}
           >
