@@ -2,10 +2,15 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage, LANGUAGES } from "@/contexts/LanguageContext";
 import { ReactNode, useState } from "react";
-import { Leaf, LayoutDashboard, Bug, Sprout, TrendingUp, FlaskConical, LogOut, Menu, X, Globe, PanelLeftClose, PanelLeft, Bell, Headset, Store, ShoppingBag, BarChart3 } from "lucide-react";
+import { Leaf, LayoutDashboard, Bug, Sprout, TrendingUp, FlaskConical, LogOut, Menu, X, Globe, PanelLeftClose, PanelLeft, Bell, Headset, Store, ShoppingBag, BarChart3, User, Settings, ChevronRight } from "lucide-react";
 import { ChatBot } from "@/components/ChatBot";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Switch } from "@/components/ui/switch";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { UserProfileModal } from "@/components/UserProfileModal";
+import { UserSettingsModal } from "@/components/UserSettingsModal";
 import { cn } from "@/lib/utils";
 
 const serviceItems = [
@@ -62,6 +67,9 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
   const isMobile = useIsMobile();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
   const showSidebar = isServicePage(location.pathname);
 
@@ -133,14 +141,76 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
               <Globe className="h-3.5 w-3.5" />
               {LANGUAGES.find((l) => l.code === language)?.nativeName || language}
             </button>
-            <span className="hidden sm:block text-sm text-muted-foreground">{user?.email}</span>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-1 text-sm text-muted-foreground hover:text-destructive transition-colors"
-            >
-              <LogOut className="h-4 w-4" />
-              <span className="hidden sm:inline">{t("nav.logout")}</span>
-            </button>
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="rounded-full outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                  <Avatar className="h-9 w-9">
+                    <AvatarImage src="" alt={user?.name || user?.email || "User"} />
+                    <AvatarFallback className="bg-primary text-primary-foreground">
+                      {user?.name ? user.name.charAt(0).toUpperCase() : (user?.email?.charAt(0).toUpperCase() || "U")}
+                    </AvatarFallback>
+                  </Avatar>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64 p-2 rounded-xl shadow-lg border-border">
+                <DropdownMenuLabel className="font-normal flex items-center gap-3 p-2 pb-3">
+                  <Avatar className="h-10 w-10">
+                    <AvatarImage src="" alt={user?.name || user?.email || "User"} />
+                    <AvatarFallback className="bg-primary text-primary-foreground">
+                      {user?.name ? user.name.charAt(0).toUpperCase() : (user?.email?.charAt(0).toUpperCase() || "U")}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">{user?.name || "Your name"}</p>
+                    <p className="text-xs leading-none text-muted-foreground">
+                      {user?.email || "yourname@gmail.com"}
+                    </p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator className="mx-1" />
+                <DropdownMenuGroup className="py-1">
+                  <DropdownMenuItem onClick={() => setShowProfileModal(true)} className="flex items-center justify-between py-2.5 px-3 cursor-pointer rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <User className="h-4 w-4 text-muted-foreground" />
+                      <span>My Profile</span>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground opacity-50" />
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setShowSettingsModal(true)} className="flex items-center justify-between py-2.5 px-3 cursor-pointer rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <Settings className="h-4 w-4 text-muted-foreground" />
+                      <span>Settings</span>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground opacity-50" />
+                  </DropdownMenuItem>
+                  <DropdownMenuItem 
+                    onSelect={(e) => e.preventDefault()} 
+                    className="flex items-center justify-between py-2.5 px-3 cursor-pointer rounded-lg"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Bell className="h-4 w-4 text-muted-foreground" />
+                      <span>Notification</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-muted-foreground">
+                        {notificationsEnabled ? "Allow" : "Deny"}
+                      </span>
+                      <Switch 
+                        checked={notificationsEnabled}
+                        onCheckedChange={setNotificationsEnabled}
+                        className="scale-75 origin-right"
+                      />
+                    </div>
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator className="mx-1" />
+                <DropdownMenuItem onClick={handleLogout} className="flex items-center gap-3 py-2.5 px-3 cursor-pointer rounded-lg text-destructive focus:bg-destructive focus:text-destructive-foreground">
+                  <LogOut className="h-4 w-4" />
+                  <span>Log Out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </header>
@@ -189,6 +259,8 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
         </main>
       </div>
 
+      <UserProfileModal open={showProfileModal} onOpenChange={setShowProfileModal} />
+      <UserSettingsModal open={showSettingsModal} onOpenChange={setShowSettingsModal} />
       <ChatBot />
     </div>
   );
