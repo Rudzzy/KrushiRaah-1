@@ -30,6 +30,7 @@
 | **Interactive India Map** | SVG map — click any state to view its soils, crops, and agricultural brief |
 | **Operator Dashboard** | Admin panel for managing experts, consultation queries, and marketplace moderation |
 | **Multi-language Support** | 23 languages via a custom i18n system (JSON locale files + React context) |
+| **User Profile Editor** | Edit user details and upload, zoom, and rotate a custom profile picture |
 
 ---
 
@@ -79,6 +80,7 @@
 | Component Library | shadcn/ui (Radix UI primitives) | Various |
 | Routing | React Router DOM | 6.30.x |
 | Server State | TanStack React Query | 5.83.x |
+| Image Cropping | react-easy-crop | Latest |
 | HTTP Client | Axios | 1.13.x |
 | Forms & Validation | React Hook Form + Zod | 7.x + 3.x |
 | Animation | Framer Motion | 12.40.x |
@@ -263,7 +265,8 @@ KrushiRaah/
 │ email (unique)  │     │ user_id (FK)    │
 │ salt            │     │ token (unique)  │
 │ password_hash   │     │ created_at      │
-└────────┬────────┘     └─────────────────┘
+│ profile_picture │     └─────────────────┘
+└────────┬────────┘
          │
          ├──────────────>┌───────────────────────┐
          │ (1:N)         │  CropCycle            │
@@ -362,6 +365,7 @@ KrushiRaah/
 |---|---|---|---|---|
 | POST | `/auth/login` | `{email, password}` | `{token, user: {email}}` | None |
 | POST | `/auth/signup` | `{email, password}` | `{token, user: {email}}` | None |
+| PUT | `/auth/profile` | `{name, mobile_number, location, profile_picture}` | `UserResponse` | Bearer |
 
 #### Disease Detection (`/disease`)
 | Method | Endpoint | Body | Response | Auth |
@@ -548,7 +552,7 @@ Central Axios instance with:
 - **Request interceptor:** Automatically attaches `Authorization: Bearer <token>` from `localStorage["krushiraah_token"]`
 
 All API calls are organized into service objects:
-- `authService` — login, signup
+- `authService` - login, signup, updateProfile
 - `diseaseService` — predict (multipart upload)
 - `cropService` — predict
 - `marketService` — getPrices
