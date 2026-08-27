@@ -35,6 +35,10 @@ class User(Base):
     email = Column(String, unique=True, nullable=False, index=True)
     salt = Column(String, nullable=False)
     password_hash = Column(String, nullable=False)
+    name = Column(String, nullable=True)
+    mobile_number = Column(String, nullable=True)
+    location = Column(String, nullable=True)
+    profile_picture = Column(String, nullable=True)
 
     # Relationship to consultation queries
     queries = relationship("ConsultationQuery", back_populates="farmer")

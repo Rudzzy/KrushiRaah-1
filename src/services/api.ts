@@ -24,6 +24,8 @@ export const authService = {
     api.post("/auth/login", { email, password }),
   signup: (email: string, password: string) =>
     api.post("/auth/signup", { email, password }),
+  updateProfile: (data: { name?: string; mobile_number?: string; location?: string }) =>
+    api.put("/auth/profile", data),
 };
 
 // Disease Detection
