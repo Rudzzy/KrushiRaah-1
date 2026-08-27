@@ -24,6 +24,7 @@ import Marketplace from "./pages/Marketplace";
 import ListingDetail from "./pages/ListingDetail";
 import CreateListing from "./pages/CreateListing";
 import MyListings from "./pages/MyListings";
+import MyFarm from "./pages/MyFarm";
 import { OperatorProtectedRoute } from "@/components/OperatorProtectedRoute";
 import { LanguageSelectorModal } from "@/components/LanguageSelectorModal";
 
@@ -56,6 +57,7 @@ const App = () => (
               <Route path="/marketplace/edit/:id" element={<ProtectedRoute><CreateListing /></ProtectedRoute>} />
               <Route path="/marketplace/:id" element={<ProtectedRoute><ListingDetail /></ProtectedRoute>} />
               <Route path="/my-listings" element={<ProtectedRoute><MyListings /></ProtectedRoute>} />
+              <Route path="/my-farm" element={<ProtectedRoute><MyFarm /></ProtectedRoute>} />
               {/* Operator */}
               <Route path="/operator" element={<OperatorLogin />} />
               <Route path="/operator/dashboard" element={<OperatorProtectedRoute><OperatorDashboard /></OperatorProtectedRoute>} />

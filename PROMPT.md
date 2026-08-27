@@ -24,6 +24,7 @@
 | **AI Chatbot (KrushiBot)** | Gemini-powered conversational assistant for farming queries (supports multilingual replies) |
 | **Expert Consultation** | Multi-step flow: select problem type → upload image → describe issue → choose expert → send via WhatsApp |
 | **Vendor Marketplace** | CRUD listings for buying/selling agricultural supplies with filters, tags, pagination, image upload |
+| **Farm Analytics** | Personalized dashboard for farmers to track crop cycles, harvests, revenue, and view aggregated farm health stats |
 | **Soil & Crop Analysis** | Client-side soil health report generation from nutrient parameters |
 | **News & Schemes** | Aggregated agricultural news and government scheme information |
 | **Interactive India Map** | SVG map — click any state to view its soils, crops, and agricultural brief |
@@ -126,7 +127,9 @@ KrushiRaah/
 │   │       ├── queries.py            # CRUD: POST/GET/PATCH /queries/
 │   │       ├── upload.py             # POST /upload/image (Cloudinary)
 │   │       ├── operator_auth.py      # POST /operator/login (password-based)
-│   │       └── marketplace.py        # Full marketplace CRUD (vendor profiles, listings, tags, admin)
+│   │       ├── marketplace.py        # Full marketplace CRUD (vendor profiles, listings, tags, admin)
+│   │       ├── farm.py               # CRUD for crop cycles and harvest logs
+│   │       └── analytics.py          # Dashboard aggregation and CSV export
 │   ├── .env                          # Secrets (gitignored)
 │   ├── .env.example                  # Template for env vars
 │   ├── requirements.txt              # Python dependencies
@@ -155,6 +158,7 @@ KrushiRaah/
 │   │   ├── CreateListing.tsx         # Create/edit marketplace listing (also handles edit via /marketplace/edit/:id)
 │   │   ├── ListingDetail.tsx         # Single listing detail view
 │   │   ├── MyListings.tsx            # Seller's listing management
+│   │   ├── MyFarm.tsx                # Farm analytics dashboard (Overview, Crop Log, Health)
 │   │   ├── OperatorLogin.tsx         # Admin login
 │   │   ├── OperatorDashboard.tsx     # Admin panel (experts, queries, marketplace moderation)
 │   │   └── NotFound.tsx              # 404 page
@@ -262,6 +266,21 @@ KrushiRaah/
 └────────┬────────┘     └─────────────────┘
          │
          ├──────────────>┌───────────────────────┐
+         │ (1:N)         │  CropCycle            │
+         │               │───────────────────────│
+         │               │ id (PK)               │
+         │               │ crop_name, area       │
+         │               │ status, season        │
+         │               └───────────┬───────────┘
+         │                           │ (1:N)
+         │               ┌───────────┴───────────┐
+         │               │  HarvestLog           │
+         │               │───────────────────────│
+         │               │ quantity_kg, price    │
+         │               │ harvest_date          │
+         │               └───────────────────────┘
+         │
+         ├──────────────>┌───────────────────────┐
          │ (1:N)         │  ConsultationQuery     │
          │               │───────────────────────│
          │               │ id (PK)               │
@@ -347,7 +366,7 @@ KrushiRaah/
 #### Disease Detection (`/disease`)
 | Method | Endpoint | Body | Response | Auth |
 |---|---|---|---|---|
-| POST | `/disease/predict` | `multipart/form-data` with `file` | `{disease, confidence, treatment}` | None |
+| POST | `/disease/predict` | `multipart/form-data` with `file`, optional `crop_name` | `{disease, confidence, treatment}` | None/Bearer (optional persistence) |
 
 > ⚠️ **Currently uses dummy data** — returns a random disease from a predefined list. Replace with actual ML model.
 
@@ -426,6 +445,26 @@ KrushiRaah/
 - Default tags seeded at startup: `seeds, fertilizer, tools, pesticide, organic, irrigation, machinery`
 - Sorting: `newest` (default), `price_asc`, `price_desc`
 
+#### Farm Analytics (`/farm`, `/analytics`)
+| Method | Endpoint | Body/Params | Response | Auth |
+|---|---|---|---|---|
+| POST | `/farm/crops` | `{crop_name, field_area_acres, ...}` | CropCycleOut | Bearer |
+| GET | `/farm/crops` | Query: `?status=&season=` | CropCycleOut[] | Bearer |
+| GET | `/farm/crops/{id}` | — | CropCycleOut | Bearer |
+| PUT | `/farm/crops/{id}` | Partial update body | CropCycleOut | Bearer |
+| DELETE | `/farm/crops/{id}` | — | 204 | Bearer |
+| POST | `/farm/crops/{id}/harvests` | `{harvest_date, quantity_kg, price_per_kg, ...}` | HarvestOut | Bearer |
+| GET | `/farm/crops/{id}/harvests` | — | HarvestOut[] | Bearer |
+| DELETE | `/farm/harvests/{id}` | — | 204 | Bearer |
+| GET | `/analytics/summary` | — | FarmSummary | Bearer |
+| GET | `/analytics/yield-timeline` | Query: `?months=` | TimelinePoint[] | Bearer |
+| GET | `/analytics/revenue-breakdown` | — | RevenueBreakdownItem[] | Bearer |
+| GET | `/analytics/disease-stats` | — | DiseaseStatsItem[] | Bearer |
+| GET | `/analytics/crop-distribution` | — | CropDistributionItem[] | Bearer |
+| GET | `/analytics/marketplace-stats` | — | MarketplaceStatsOut | Bearer |
+| GET | `/analytics/consultation-stats`| — | ConsultationStatsItem[] | Bearer |
+| GET | `/analytics/export/csv` | Query: `?export_type=all` | CSV file (StreamingResponse) | Bearer |
+
 ### 5.6 Environment Variables
 
 **Backend (`backend/.env`):**
@@ -459,6 +498,7 @@ VITE_API_BASE_URL=http://localhost:8000     # Optional — backend URL (defaults
 /recommendation      → CropRecommendation       [Protected]
 /market              → MarketPrices             [Protected]
 /analysis            → AnalysisService          [Protected]
+/my-farm             → MyFarm                   [Protected]
 /news                → NewsSchemes              [Protected]
 /consultation        → ExpertConsultation       [Protected]
 /marketplace         → Marketplace              [Protected]

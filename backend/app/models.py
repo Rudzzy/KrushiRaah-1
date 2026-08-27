@@ -41,6 +41,10 @@ class User(Base):
     # Marketplace relationships
     sessions = relationship("Session", back_populates="user", cascade="all, delete-orphan")
     vendor_profile = relationship("VendorProfile", back_populates="user", uselist=False)
+    # Farm analytics relationships
+    crop_cycles = relationship("CropCycle", back_populates="user", cascade="all, delete-orphan")
+    disease_logs = relationship("DiseaseLog", back_populates="user", cascade="all, delete-orphan")
+    farm_summary = relationship("FarmSummaryCache", back_populates="user", uselist=False)
 
     def __repr__(self) -> str:
         return f"<User(id={self.id}, email={self.email!r})>"
@@ -192,4 +196,103 @@ class ListingTag(Base):
 
     listing_id = Column(Integer, ForeignKey("marketplace_listings.id", ondelete="CASCADE"), primary_key=True)
     tag_id = Column(Integer, ForeignKey("tags.id", ondelete="CASCADE"), primary_key=True)
+
+
+# ---------------------------------------------------------------------------
+# Farm Analytics models
+# ---------------------------------------------------------------------------
+
+class CropCycle(Base):
+    """Tracks a farmer's crop from sowing to harvest."""
+    __tablename__ = "crop_cycles"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    crop_name = Column(String, nullable=False, index=True)
+    field_area_acres = Column(Float, nullable=False, default=0.0)
+    sowing_date = Column(DateTime, nullable=True)
+    expected_harvest_date = Column(DateTime, nullable=True)
+    actual_harvest_date = Column(DateTime, nullable=True)
+    season = Column(String, nullable=False, default="Kharif")  # Kharif | Rabi | Zaid
+    state = Column(String, nullable=True, default="")
+    district = Column(String, nullable=True, default="")
+    status = Column(String, nullable=False, default="active", index=True)  # active | harvested | failed
+    notes = Column(Text, nullable=True, default="")
+    created_at = Column(DateTime, nullable=False, default=_utcnow)
+
+    user = relationship("User", back_populates="crop_cycles")
+    harvests = relationship("HarvestLog", back_populates="crop_cycle", cascade="all, delete-orphan")
+
+    def total_yield_kg(self) -> float:
+        return sum(h.quantity_kg for h in self.harvests if h.quantity_kg)
+
+    def total_revenue(self) -> float:
+        return sum((h.quantity_kg or 0) * (h.price_per_kg or 0) for h in self.harvests)
+
+    def __repr__(self) -> str:
+        return f"<CropCycle(id={self.id}, crop={self.crop_name!r}, status={self.status!r})>"
+
+
+class HarvestLog(Base):
+    """Individual harvest entry — one crop cycle can have multiple harvests."""
+    __tablename__ = "harvest_logs"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    crop_cycle_id = Column(Integer, ForeignKey("crop_cycles.id", ondelete="CASCADE"), nullable=False, index=True)
+    harvest_date = Column(DateTime, nullable=False, default=_utcnow)
+    quantity_kg = Column(Float, nullable=False, default=0.0)
+    quality_grade = Column(String, nullable=True, default="B")  # A | B | C
+    price_per_kg = Column(Float, nullable=True, default=0.0)
+    buyer_name = Column(String, nullable=True, default="")
+    notes = Column(Text, nullable=True, default="")
+    created_at = Column(DateTime, nullable=False, default=_utcnow)
+
+    crop_cycle = relationship("CropCycle", back_populates="harvests")
+
+    def revenue(self) -> float:
+        return (self.quantity_kg or 0) * (self.price_per_kg or 0)
+
+    def __repr__(self) -> str:
+        return f"<HarvestLog(id={self.id}, qty={self.quantity_kg}kg)>"
+
+
+class DiseaseLog(Base):
+    """Persisted disease detection results for a user."""
+    __tablename__ = "disease_logs"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    crop_name = Column(String, nullable=True, default="")
+    disease_name = Column(String, nullable=False)
+    confidence = Column(Float, nullable=False, default=0.0)
+    treatment = Column(Text, nullable=True, default="")
+    image_url = Column(String, nullable=True, default="")
+    detected_at = Column(DateTime, nullable=False, default=_utcnow)
+
+    user = relationship("User", back_populates="disease_logs")
+
+    def __repr__(self) -> str:
+        return f"<DiseaseLog(id={self.id}, disease={self.disease_name!r})>"
+
+
+class FarmSummaryCache(Base):
+    """Precomputed per-user analytics summary for fast dashboard loads."""
+    __tablename__ = "farm_summary_cache"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id"), unique=True, nullable=False)
+    total_crops = Column(Integer, nullable=False, default=0)
+    active_crops = Column(Integer, nullable=False, default=0)
+    total_yield_kg = Column(Float, nullable=False, default=0.0)
+    total_revenue_inr = Column(Float, nullable=False, default=0.0)
+    total_diseases_detected = Column(Integer, nullable=False, default=0)
+    total_consultations = Column(Integer, nullable=False, default=0)
+    total_listings = Column(Integer, nullable=False, default=0)
+    total_sold = Column(Integer, nullable=False, default=0)
+    last_updated = Column(DateTime, nullable=False, default=_utcnow)
+
+    user = relationship("User", back_populates="farm_summary")
+
+    def __repr__(self) -> str:
+        return f"<FarmSummaryCache(user_id={self.user_id})>"
 

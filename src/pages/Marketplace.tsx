@@ -202,6 +202,7 @@ const Marketplace = () => {
     marketplaceService.getStates().then((res) => setStates(res.data)).catch(() => {});
   }, []);
 
+
   // Build filters and fetch listings
   const fetchListings = useCallback(async () => {
     setLoading(true);
@@ -283,10 +284,10 @@ const Marketplace = () => {
             <div>
               <h1 className="text-2xl md:text-3xl font-display font-bold text-white flex items-center gap-3">
                 <Store className="h-7 w-7" />
-                Local Vendor Marketplace
+                {t("marketplace.title")}
               </h1>
               <p className="text-white/80 mt-1 text-sm md:text-base">
-                Buy & sell seeds, fertilizers, tools and more from local vendors
+                {t("marketplace.subtitle")}
               </p>
             </div>
             <Link
@@ -295,7 +296,7 @@ const Marketplace = () => {
                 rounded-xl hover:bg-white/90 transition-colors shadow-lg text-sm shrink-0"
             >
               <Plus className="h-4 w-4" />
-              Sell Something
+              {t("marketplace.sellSomething")}
             </Link>
           </div>
         </div>
@@ -306,7 +307,7 @@ const Marketplace = () => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Search for seeds, fertilizers, tools..."
+              placeholder={t("marketplace.searchPlaceholder")}
               value={searchText}
               onChange={(e) => { setSearchText(e.target.value); setCurrentPage(1); }}
               className="w-full pl-10 pr-4 py-3 bg-card border border-border rounded-xl text-sm
@@ -340,7 +341,7 @@ const Marketplace = () => {
               transition-all md:hidden"
           >
             <Filter className="h-3.5 w-3.5" />
-            Filters
+            {t("marketplace.filters")}
             <ChevronDown className={`h-3 w-3 transition-transform ${filtersOpen ? "rotate-180" : ""}`} />
           </button>
 
@@ -354,7 +355,7 @@ const Marketplace = () => {
                   font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
                   focus:border-primary cursor-pointer min-w-[140px]"
               >
-                <option value="">All States</option>
+                <option value="">{t("marketplace.allStates")}</option>
                 {states.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
               <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground pointer-events-none" />
@@ -369,7 +370,7 @@ const Marketplace = () => {
                   font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
                   focus:border-primary cursor-pointer min-w-[120px]"
               >
-                <option value="">Any Price</option>
+                <option value="">{t("marketplace.anyPrice")}</option>
                 <option value="0-500">₹0 – ₹500</option>
                 <option value="500-2000">₹500 – ₹2,000</option>
                 <option value="2000-5000">₹2,000 – ₹5,000</option>
@@ -387,7 +388,7 @@ const Marketplace = () => {
                   font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
                   focus:border-primary cursor-pointer min-w-[110px]"
               >
-                <option value="">All Conditions</option>
+                <option value="">{t("marketplace.allConditions")}</option>
                 <option value="New">New</option>
                 <option value="Used">Used</option>
                 <option value="Refurbished">Refurbished</option>
