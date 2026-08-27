@@ -146,7 +146,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
               <DropdownMenuTrigger asChild>
                 <button className="rounded-full outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
                   <Avatar className="h-9 w-9">
-                    <AvatarImage src="" alt={user?.name || user?.email || "User"} />
+                    <AvatarImage src={user?.profile_picture || ""} alt={user?.name || user?.email || "User"} className="object-cover" />
                     <AvatarFallback className="bg-primary text-primary-foreground">
                       {user?.name ? user.name.charAt(0).toUpperCase() : (user?.email?.charAt(0).toUpperCase() || "U")}
                     </AvatarFallback>
@@ -156,7 +156,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
               <DropdownMenuContent align="end" className="w-64 p-2 rounded-xl shadow-lg border-border">
                 <DropdownMenuLabel className="font-normal flex items-center gap-3 p-2 pb-3">
                   <Avatar className="h-10 w-10">
-                    <AvatarImage src="" alt={user?.name || user?.email || "User"} />
+                    <AvatarImage src={user?.profile_picture || ""} alt={user?.name || user?.email || "User"} className="object-cover" />
                     <AvatarFallback className="bg-primary text-primary-foreground">
                       {user?.name ? user.name.charAt(0).toUpperCase() : (user?.email?.charAt(0).toUpperCase() || "U")}
                     </AvatarFallback>

@@ -6,7 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/components/ui/use-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, Camera, X } from "lucide-react";
+import { useRef } from "react";
+import { ImageCropper } from "@/components/ImageCropper";
 
 interface UserProfileModalProps {
   open: boolean;
@@ -20,7 +22,11 @@ export function UserProfileModal({ open, onOpenChange }: UserProfileModalProps) 
   const [name, setName] = useState("");
   const [mobileNumber, setMobileNumber] = useState("");
   const [location, setLocation] = useState("");
+  const [profilePicture, setProfilePicture] = useState<string | undefined>();
+  const [rawImageToCrop, setRawImageToCrop] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Sync state when modal opens or user object changes
   useEffect(() => {
@@ -28,12 +34,42 @@ export function UserProfileModal({ open, onOpenChange }: UserProfileModalProps) 
       setName(user.name || "");
       setMobileNumber(user.mobile_number || "");
       setLocation(user.location || "");
+      setProfilePicture(user.profile_picture || undefined);
     }
   }, [user, open]);
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      toast({
+        title: "File too large",
+        description: "Please select an image smaller than 2MB.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      if (event.target?.result) {
+        setRawImageToCrop(event.target.result as string);
+        if (fileInputRef.current) {
+          fileInputRef.current.value = "";
+        }
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleCropComplete = (croppedBase64: string) => {
+    setProfilePicture(croppedBase64);
+  };
+
   const handleSave = async () => {
     setIsSaving(true);
-    const result = await updateProfile({ name, mobile_number: mobileNumber, location });
+    const result = await updateProfile({ name, mobile_number: mobileNumber, location, profile_picture: profilePicture });
     setIsSaving(false);
     
     if (result.success) {
@@ -56,22 +92,47 @@ export function UserProfileModal({ open, onOpenChange }: UserProfileModalProps) 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px] p-6 rounded-2xl border-none shadow-2xl">
-        <DialogHeader className="flex flex-row items-center justify-between pb-6 border-b border-border mb-6 space-y-0">
-          <div className="flex items-center gap-4">
-            <div className="relative">
-              <Avatar className="h-14 w-14 border border-border shadow-sm">
-                <AvatarImage src="" alt={name || "User"} />
-                <AvatarFallback className="bg-primary text-primary-foreground text-lg">
+        <DialogHeader className="flex flex-col items-center justify-center pb-6 border-b border-border mb-6 space-y-4">
+          <div className="relative group">
+            <div className="cursor-pointer relative" onClick={() => fileInputRef.current?.click()}>
+              <Avatar className="h-28 w-28 border-4 border-background shadow-xl group-hover:opacity-80 transition-opacity">
+                <AvatarImage src={profilePicture || ""} alt={name || "User"} className="object-cover" />
+                <AvatarFallback className="bg-primary text-primary-foreground text-3xl">
                   {name ? name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
+              <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                <Camera className="h-8 w-8 text-white" />
+              </div>
             </div>
-            <div className="flex flex-col">
-              <DialogTitle className="text-lg font-semibold">{name || "Your name"}</DialogTitle>
-              <DialogDescription className="text-sm text-muted-foreground">
-                {user.email}
-              </DialogDescription>
-            </div>
+            
+            {profilePicture && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setProfilePicture("");
+                }}
+                className="absolute top-0 right-0 bg-destructive text-destructive-foreground rounded-full p-1.5 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive/90 focus:outline-none"
+                title="Remove image"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+
+            <input 
+              type="file" 
+              ref={fileInputRef} 
+              className="hidden" 
+              accept="image/*" 
+              onChange={handleFileChange} 
+            />
+          </div>
+          <div className="flex flex-col items-center">
+            <DialogTitle className="text-2xl font-bold">{name || "Your name"}</DialogTitle>
+            <DialogDescription className="text-sm text-muted-foreground mt-1">
+              {user.email}
+            </DialogDescription>
           </div>
         </DialogHeader>
 
@@ -132,6 +193,15 @@ export function UserProfileModal({ open, onOpenChange }: UserProfileModalProps) 
           </Button>
         </div>
       </DialogContent>
+
+      {rawImageToCrop && (
+        <ImageCropper
+          open={!!rawImageToCrop}
+          imageSrc={rawImageToCrop}
+          onClose={() => setRawImageToCrop(null)}
+          onCropComplete={handleCropComplete}
+        />
+      )}
     </Dialog>
   );
 }

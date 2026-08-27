@@ -7,6 +7,7 @@ interface User {
   name?: string;
   mobile_number?: string;
   location?: string;
+  profile_picture?: string;
 }
 
 interface AuthResult {
@@ -19,7 +20,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<AuthResult>;
   signup: (email: string, password: string) => Promise<AuthResult>;
-  updateProfile: (data: { name?: string; mobile_number?: string; location?: string }) => Promise<AuthResult>;
+  updateProfile: (data: { name?: string; mobile_number?: string; location?: string; profile_picture?: string }) => Promise<AuthResult>;
   logout: () => void;
 }
 
@@ -87,7 +88,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     localStorage.removeItem(SESSION_KEY);
   };
 
-  const updateProfile = async (data: { name?: string; mobile_number?: string; location?: string }) => {
+  const updateProfile = async (data: { name?: string; mobile_number?: string; location?: string; profile_picture?: string }) => {
     try {
       const response = await authService.updateProfile(data);
       const nextUser = response.data;
