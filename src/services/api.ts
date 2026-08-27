@@ -24,7 +24,7 @@ export const authService = {
     api.post("/auth/login", { email, password }),
   signup: (email: string, password: string) =>
     api.post("/auth/signup", { email, password }),
-  updateProfile: (data: { name?: string; mobile_number?: string; location?: string }) =>
+  updateProfile: (data: { name?: string; mobile_number?: string; location?: string; profile_picture?: string }) =>
     api.put("/auth/profile", data),
 };
 

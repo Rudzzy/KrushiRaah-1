@@ -22,14 +22,16 @@ class AuthRequest(BaseModel):
 class UserResponse(BaseModel):
     id: int
     email: str
-    name: Optional[str] = None
-    mobile_number: Optional[str] = None
-    location: Optional[str] = None
+    name: str | None = None
+    mobile_number: str | None = None
+    location: str | None = None
+    profile_picture: str | None = None
 
 class ProfileUpdateRequest(BaseModel):
-    name: Optional[str] = None
-    mobile_number: Optional[str] = None
-    location: Optional[str] = None
+    name: str | None = None
+    mobile_number: str | None = None
+    location: str | None = None
+    profile_picture: str | None = None
 
 
 class AuthResponse(BaseModel):
@@ -110,6 +112,8 @@ def update_profile(data: ProfileUpdateRequest, user: User = Depends(get_current_
         user.mobile_number = data.mobile_number
     if data.location is not None:
         user.location = data.location
+    if data.profile_picture is not None:
+        user.profile_picture = data.profile_picture
     db.commit()
     db.refresh(user)
     return user
