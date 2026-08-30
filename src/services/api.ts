@@ -48,10 +48,21 @@ export interface CropInput {
   temperature: number;
   humidity: number;
   rainfall: number;
+  temperature_unit?: string;
+  rainfall_unit?: string;
+}
+
+export interface CropRecommendationItem {
+  crop: string;
+  confidence: number;
+}
+
+export interface CropResponse {
+  recommendations: CropRecommendationItem[];
 }
 
 export const cropService = {
-  predict: (data: CropInput) => api.post("/recommendation/predict", data),
+  predict: (data: CropInput) => api.post<CropResponse>("/recommendation/predict", data),
 };
 
 // Market Prices

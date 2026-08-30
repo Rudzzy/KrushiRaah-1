@@ -69,7 +69,7 @@ def build_auth_response(db: Session, user_id: int, email: str, name: str | None 
     token = _create_session(db, user_id)
     return AuthResponse(
         token=token,
-        user=UserResponse(email=email, name=name, mobile_number=mobile_number, location=location, profile_picture=profile_picture),
+        user=UserResponse(id=user_id, email=email, name=name, mobile_number=mobile_number, location=location, profile_picture=profile_picture),
     )
 
 
