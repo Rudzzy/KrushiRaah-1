@@ -370,9 +370,13 @@ KrushiRaah/
 #### Disease Detection (`/disease`)
 | Method | Endpoint | Body | Response | Auth |
 |---|---|---|---|---|
-| POST | `/disease/predict` | `multipart/form-data` with `file`, optional `crop_name` | `{disease, confidence, treatment}` | None/Bearer (optional persistence) |
+| POST | `/disease/predict` | `multipart/form-data` with `file`, optional `target_candidate` | `{diagnosis, confidence, confidence_band, reasoning, treatment}` | None/Bearer (optional persistence) |
 
-> ⚠️ **Currently uses dummy data** — returns a random disease from a predefined list. Replace with actual ML model.
+> **Multi-Stage ML Pipeline**: 
+> 1. Validates image quality (brightness, blur)
+> 2. Uses Specialist ML model (Hugging Face `foduucom/plant-leaf-detection-and-classification`)
+> 3. Falls back to Gemini AI if specialist confidence is low
+> 4. Consolidates response and returns a confidence band (Green/Yellow/Gray)
 
 #### Crop Recommendation (`/recommendation`)
 | Method | Endpoint | Body | Response | Auth |
@@ -767,7 +771,6 @@ npm run preview                        # Preview production build
 
 | Area | Limitation | Suggested Improvement |
 |---|---|---|
-| Disease Detection | Returns **random mock data** — no real ML model | Integrate a trained plant disease classification model (TensorFlow/PyTorch) |
 | Market Prices | **Static hardcoded data** | Integrate with a real-time Indian mandi price API (e.g., eNAM, Agmarknet) |
 | Crop Recommendation | Simple **rule-based** with only 5 crops | Train an ML model on agricultural datasets, support more crops |
 | Authentication | No token expiry, no password reset, no email verification | Add JWT with expiry, password reset flow, email verification |
