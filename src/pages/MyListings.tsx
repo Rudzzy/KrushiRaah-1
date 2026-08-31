@@ -11,7 +11,9 @@ import { StaggerContainer, StaggerItem } from "@/components/ui/StaggerContainer"
 import {
   marketplaceService,
   type MarketplaceListing,
+  type VendorProfileOut,
 } from "@/services/api";
+import { VendorProfileForm } from "@/components/VendorProfileForm";
 
 const statusConfig: Record<string, { label: string; color: string; bg: string }> = {
   active: { label: "Active", color: "text-emerald-700", bg: "bg-emerald-500/15 border-emerald-500/30" },
@@ -25,11 +27,23 @@ const MyListings = () => {
   const [loading, setLoading] = useState(true);
   const [actionId, setActionId] = useState<number | null>(null);
 
-  const fetchListings = async () => {
+  // Vendor Profile State
+  const [vendorProfile, setVendorProfile] = useState<VendorProfileOut | null>(null);
+  const [states, setStates] = useState<string[]>([]);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
+
+  const fetchData = async () => {
     setLoading(true);
     try {
-      const res = await marketplaceService.getMyListings();
-      setListings(res.data);
+      const [listRes, vpRes, statesRes] = await Promise.all([
+        marketplaceService.getMyListings(),
+        marketplaceService.getVendorProfile(),
+        marketplaceService.getStates(),
+      ]);
+      setListings(listRes.data);
+      if (vpRes.data) setVendorProfile(vpRes.data);
+      setStates(statesRes.data);
     } catch {
       setListings([]);
     } finally {
@@ -38,7 +52,7 @@ const MyListings = () => {
   };
 
   useEffect(() => {
-    fetchListings();
+    fetchData();
   }, []);
 
   const handleDelete = async (id: number) => {
@@ -73,6 +87,19 @@ const MyListings = () => {
     expired: listings.filter((l) => l.status === "expired").length,
   };
 
+  const handleSaveProfile = async (data: any) => {
+    setProfileSaving(true);
+    try {
+      const res = await marketplaceService.upsertVendorProfile(data);
+      setVendorProfile(res.data);
+      setEditingProfile(false);
+    } catch {
+      alert("Failed to save profile.");
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
   const formatDate = (dateStr: string) =>
     new Date(dateStr).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
@@ -99,6 +126,41 @@ const MyListings = () => {
             {t("myListings.newListing")}
           </Link>
         </div>
+
+        {/* Vendor Profile Section */}
+        {vendorProfile && (
+          <div className="mb-6">
+            {editingProfile ? (
+              <VendorProfileForm
+                initialData={vendorProfile}
+                states={states}
+                onSave={handleSaveProfile}
+                saving={profileSaving}
+                onCancel={() => setEditingProfile(false)}
+              />
+            ) : (
+              <div className="bg-card border border-border rounded-xl p-5 shadow-sm flex items-center justify-between">
+                <div>
+                  <h3 className="font-display font-semibold text-foreground flex items-center gap-2 mb-1">
+                    <Store className="h-4 w-4 text-primary" />
+                    {vendorProfile.display_name}
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    {vendorProfile.district ? `${vendorProfile.district}, ` : ""}{vendorProfile.state} | {vendorProfile.phone}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setEditingProfile(true)}
+                  className="px-4 py-2 bg-secondary text-secondary-foreground rounded-lg text-sm font-medium
+                    hover:bg-secondary/80 transition-colors inline-flex items-center gap-2"
+                >
+                  <Edit className="h-4 w-4" />
+                  Edit Profile
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3 mb-6">

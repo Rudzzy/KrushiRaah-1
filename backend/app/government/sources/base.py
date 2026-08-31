@@ -9,7 +9,10 @@ class BaseSourceFetcher(ABC):
     """Base class for all government data source fetchers."""
     
     def __init__(self):
-        self.client = httpx.AsyncClient(timeout=30.0)
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36"
+        }
+        self.client = httpx.AsyncClient(timeout=30.0, follow_redirects=True, headers=headers)
         
     @property
     @abstractmethod
