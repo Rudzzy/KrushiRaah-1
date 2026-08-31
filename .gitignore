@@ -67,3 +67,4 @@ Thumbs.db
 # Machine Learning Models
 # =========================
 backend/models/hf_cache/
+backend/models/*.pkl
