@@ -26,6 +26,13 @@ const welcomeMessage: Message = {
   timestamp: new Date().toISOString(),
 };
 
+function generateId(): string {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return Date.now().toString(36) + Math.random().toString(36).substring(2);
+}
+
 function loadMessages(): Message[] {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -78,7 +85,7 @@ export const ChatBot = () => {
     async (text: string) => {
       if (!text.trim() || isBotTyping) return;
       const userMsg: Message = {
-        id: crypto.randomUUID(),
+        id: generateId(),
         text: text.trim(),
         sender: "user",
         timestamp: new Date().toISOString(),
@@ -103,7 +110,7 @@ export const ChatBot = () => {
         const botReply = response.data.reply;
 
         const botMsg: Message = {
-          id: crypto.randomUUID(),
+          id: generateId(),
           text: botReply,
           sender: "bot",
           timestamp: new Date().toISOString(),
@@ -112,7 +119,7 @@ export const ChatBot = () => {
       } catch (error) {
         console.error("Chat API error:", error);
         const errorMsg: Message = {
-          id: crypto.randomUUID(),
+          id: generateId(),
           text: "Sorry, I couldn't reach the server. Please try again later. 🌾",
           sender: "bot",
           timestamp: new Date().toISOString(),

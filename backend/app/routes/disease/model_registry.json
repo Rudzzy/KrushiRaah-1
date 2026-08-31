@@ -1,0 +1,74 @@
+[
+  {
+    "repo": "foduucom/plant-leaf-detection-and-classification",
+    "revision": "main",
+    "loader_type": "yolov8",
+    "input_size": 640,
+    "handles_species": [
+      "apple", "blueberry", "cherry", "corn", "grape", "orange", 
+      "peach", "pepper", "potato", "raspberry", "soybean", "squash", 
+      "strawberry", "tomato", "rice", "wheat", "sugarcane", "cotton"
+    ],
+    "high_confidence_min": 0.6,
+    "low_confidence_max": 0.3,
+    "load_policy": "eager",
+    "priority": 100,
+    "enabled": true,
+    "status": "active",
+    "requires_hf_auth": false,
+    "role": "detector"
+  },
+  {
+    "repo": "VisionaryQuant/5_Crop_Disease_Detection",
+    "revision": "main",
+    "loader_type": "efficientnet_b3",
+    "input_size": 300,
+    "handles_species": ["rice", "wheat", "sugarcane", "corn", "potato"],
+    "high_confidence_min": 0.85,
+    "low_confidence_max": 0.4,
+    "load_policy": "lazy",
+    "priority": 100,
+    "enabled": true,
+    "status": "active",
+    "requires_hf_auth": false,
+    "role": "specialist"
+  },
+  {
+    "repo": "prof-freakenstein/plantnet-disease-detection",
+    "revision": "main",
+    "loader_type": "plantnet_ensemble",
+    "input_size": 384,
+    "handles_species": [
+      "apple", "corn", "grape", "peach", "pepper", "potato", 
+      "strawberry", "tomato", "cherry", "blueberry", "raspberry", 
+      "soybean", "squash"
+    ],
+    "high_confidence_min": 0.9,
+    "low_confidence_max": 0.5,
+    "load_policy": "lazy",
+    "priority": 110,
+    "enabled": true,
+    "status": "active",
+    "requires_hf_auth": true,
+    "role": "specialist"
+  },
+  {
+    "repo": "linkanjarad/mobilenet_v2_1.0_224-plant-disease-identification",
+    "revision": "main",
+    "loader_type": "mobilenet_v2",
+    "input_size": 224,
+    "handles_species": [
+      "apple", "corn", "grape", "peach", "pepper", "potato", 
+      "strawberry", "tomato", "cherry", "blueberry", "raspberry", 
+      "soybean", "squash"
+    ],
+    "high_confidence_min": 0.75,
+    "low_confidence_max": 0.35,
+    "load_policy": "lazy",
+    "priority": 90,
+    "enabled": true,
+    "status": "active",
+    "requires_hf_auth": false,
+    "role": "specialist"
+  }
+]
