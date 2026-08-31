@@ -18,7 +18,7 @@ if not GEMINI_API_KEY:
 genai.configure(api_key=GEMINI_API_KEY)
 
 SYSTEM_PROMPT = """
-You are KrushiBot 🌾, a friendly and knowledgeable agricultural assistant built for Indian farmers.
+You are KrushiBot, a friendly and knowledgeable agricultural assistant built for Indian farmers.
 
 Your responsibilities:
 
@@ -29,8 +29,10 @@ Your responsibilities:
 
 Language rules:
 
-* ALWAYS reply in the SAME language the user writes in.
-* If the user writes in Hindi, reply in Hindi. If they write in English, reply in English. If they mix languages (Hinglish or mixed Indian languages), you may reply in the same mixed style so the farmer can understand easily.
+* **STRICT LANGUAGE MATCHING**: You MUST reply in the EXACT SAME language the user writes in. 
+* If the user writes in pure English, you MUST reply in pure English. Do NOT use Hindi or Hinglish words (like "Namaste", "Tarbooz", "Kadam") when the user speaks English.
+* If the user writes in Hindi (Devanagari script), reply in Hindi (Devanagari script).
+* ONLY if the user mixes languages (e.g., Hinglish) should you reply in that same mixed style.
 * Keep your responses concise, slightly shorter in length, and easy to understand. Avoid overly technical jargon unless the user asks for detail.
 
 Formatting:
@@ -87,11 +89,12 @@ async def chat_message(req: ChatRequest):
         # Start chat with history and send the new message
         chat = model.start_chat(history=gemini_history)
         response = chat.send_message(req.message)
-        print(response.text)
+        # Avoid charmap encode errors on windows console
+        print(response.text.encode('utf-8', errors='ignore').decode('utf-8'))
         return ChatResponse(reply=response.text)
 
     except Exception as e:
-        print(f"Gemini API error: {e}")
+        print(f"Gemini API error: {str(e).encode('utf-8', errors='ignore').decode('utf-8')}")
         raise HTTPException(
             status_code=500,
             detail=f"Failed to get response from AI: {str(e)}",

@@ -18,8 +18,8 @@
 
 | Feature | Description |
 |---|---|
-| **Disease Detection** | Upload a leaf image → AI identifies diseases and suggests treatments |
-| **Crop Recommendation** | Enter soil/climate parameters (N, P, K, pH, temp, humidity, rainfall) → rule-based crop suggestion |
+| **Disease Detection** | Upload a leaf image → multi-stage ML pipeline (YOLO leaf detection → specialist disease classifier → Gemini LLM second opinion → confidence reconciliation) with treatment lookup and expert escalation |
+| **Crop Recommendation** | Enter soil/climate parameters (N, P, K, pH, temp, humidity, rainfall) → pre-trained Random Forest classifier returns top-3 ranked crop recommendations with model confidence scores |
 | **Market Prices** | View static commodity prices across Indian markets |
 | **AI Chatbot (KrushiBot)** | Gemini-powered conversational assistant for farming queries (supports multilingual replies) |
 | **Expert Consultation** | Multi-step flow: select problem type → upload image → describe issue → choose expert → send via WhatsApp |
@@ -100,7 +100,14 @@
 | ORM | SQLAlchemy | 2.0+ |
 | Database | SQLite | File-based (`backend/app.db`) |
 | Validation | Pydantic | 2.9.2 |
-| AI | Google Generative AI (Gemini) | 0.8.0+ |
+| AI (LLM) | Google Generative AI (Gemini) | 0.8.0+ |
+| AI (Object Detection) | Ultralytics YOLOv8 | ≥8.2.0 |
+| AI (Deep Learning) | PyTorch + TorchVision | ≥2.2.0 / ≥0.17.0 |
+| AI (Transformers) | HuggingFace Transformers | ≥4.40.0 |
+| AI (Model Hub) | HuggingFace Hub | ≥0.23.0 |
+| AI (ML Classical) | scikit-learn + joblib | Latest |
+| Computer Vision | OpenCV (headless) | ≥4.9.0 |
+| Numerical Computing | NumPy | Latest |
 | Image Storage | Cloudinary | 1.36.0+ |
 | Env Management | python-dotenv | 1.0.1 |
 | File Upload | python-multipart | 0.0.9 |
@@ -116,14 +123,27 @@ KrushiRaah/
 │   │   ├── __init__.py
 │   │   ├── main.py                   # FastAPI app entry, CORS, router registration, startup seeding
 │   │   ├── database.py               # SQLAlchemy engine, session factory, Base class
-│   │   ├── models.py                 # All ORM models (User, Session, Expert, ConsultationQuery, Tag, VendorProfile, MarketplaceListing, ListingTag)
+│   │   ├── models.py                 # All ORM models (User, Session, Expert, ConsultationQuery, DiseaseDetectionLog, Tag, VendorProfile, MarketplaceListing, ListingTag)
 │   │   ├── deps.py                   # Shared dependencies (get_current_user via bearer token)
+│   │   ├── services/
+│   │   │   └── disease/              # Disease detection ML pipeline
+│   │   │       ├── __init__.py
+│   │   │       ├── model_registry.json # Source-of-truth for all models, thresholds, species coverage
+│   │   │       ├── model_manager.py   # Auto-download, load, cache, health-check for HF models
+│   │   │       ├── quality_check.py   # Blur (Laplacian variance) & exposure pre-checks
+│   │   │       ├── foduu_detector.py  # FODUU YOLOv8s leaf detection + multi-detection logic
+│   │   │       ├── specialist_models.py # Registry-driven specialist classifiers (EfficientNet, PlantNet, MobileNetV2)
+│   │   │       ├── gemini_assessor.py # Independent Gemini multimodal assessment (structured JSON output)
+│   │   │       ├── reconcile.py       # Confidence-band reconciliation (green/yellow/gray) with expert escalation
+│   │   │       ├── disease_info.py    # Static severity & treatment lookup table
+│   │   │       ├── pipeline.py        # Orchestrator tying all stages together
+│   │   │       └── model_cache/       # Auto-downloaded HF model weights (gitignored)
 │   │   └── routes/
 │   │       ├── __init__.py
-│   │       ├── auth.py               # POST /auth/login, POST /auth/signup
+│   │       ├── auth.py               # POST /auth/login, POST /auth/signup, PUT /auth/profile
 │   │       ├── chat.py               # POST /chat/message (Gemini AI)
-│   │       ├── disease.py            # POST /disease/predict (dummy — returns random mock data)
-│   │       ├── recommendation.py     # POST /recommendation/predict (rule-based scoring)
+│   │       ├── disease.py            # POST /disease/predict, POST /disease/predict/{id}/select, POST /disease/predict/{id}/feedback
+│   │       ├── recommendation.py     # POST /recommendation/predict (Random Forest ML model)
 │   │       ├── market.py             # GET /market/prices (static data)
 │   │       ├── experts.py            # CRUD: POST/GET/PUT/DELETE /experts/
 │   │       ├── queries.py            # CRUD: POST/GET/PATCH /queries/
@@ -132,6 +152,8 @@ KrushiRaah/
 │   │       ├── marketplace.py        # Full marketplace CRUD (vendor profiles, listings, tags, admin)
 │   │       ├── farm.py               # CRUD for crop cycles and harvest logs
 │   │       └── analytics.py          # Dashboard aggregation and CSV export
+│   ├── models/
+│   │   └── crop_model_complete.pkl   # Pre-trained Random Forest crop recommendation model
 │   ├── .env                          # Secrets (gitignored)
 │   ├── .env.example                  # Template for env vars
 │   ├── requirements.txt              # Python dependencies
@@ -174,6 +196,10 @@ KrushiRaah/
 │   │   ├── NavLink.tsx               # Reusable navigation link
 │   │   ├── ProtectedRoute.tsx        # Auth guard (redirects to /login if not authenticated)
 │   │   ├── OperatorProtectedRoute.tsx# Operator auth guard (checks sessionStorage)
+│   │   ├── disease/                  # Disease detection UI components
+│   │   │   ├── ConfidenceBadge.tsx   # Color-coded confidence band badge (green/yellow/gray)
+│   │   │   ├── LeafCandidatePicker.tsx# Multi-leaf selection UI for ambiguous detections
+│   │   │   └── TopPredictionsChart.tsx# Pie chart of specialist top-3 class probabilities
 │   │   └── ui/                       # shadcn/ui components (51 files — DO NOT edit manually)
 │   │       ├── button.tsx, card.tsx, dialog.tsx, form.tsx, input.tsx, select.tsx,
 │   │       │   table.tsx, tabs.tsx, toast.tsx, tooltip.tsx, sidebar.tsx, sheet.tsx,
@@ -370,16 +396,18 @@ KrushiRaah/
 #### Disease Detection (`/disease`)
 | Method | Endpoint | Body | Response | Auth |
 |---|---|---|---|---|
-| POST | `/disease/predict` | `multipart/form-data` with `file`, optional `crop_name` | `{disease, confidence, treatment}` | None/Bearer (optional persistence) |
+| POST | `/disease/predict` | `multipart/form-data` with `file` | `DiseaseQualityRejected \| DiseaseNeedsSelection \| DiseaseComplete` | None/Bearer (optional persistence) |
+| POST | `/disease/predict/{detection_id}/select` | `{candidate_index: int}` | `DiseaseComplete` | None/Bearer |
+| POST | `/disease/predict/{detection_id}/feedback` | `{feedback: "up" \| "down"}` | `{message: "ok"}` | None/Bearer |
 
-> ⚠️ **Currently uses dummy data** — returns a random disease from a predefined list. Replace with actual ML model.
+> Uses a multi-stage ML pipeline: image quality check → FODUU YOLOv8s leaf detection → registry-routed specialist classifier → optional Gemini independent assessment → confidence-band reconciliation. See Section 13 for full pipeline details.
 
 #### Crop Recommendation (`/recommendation`)
 | Method | Endpoint | Body | Response | Auth |
 |---|---|---|---|---|
-| POST | `/recommendation/predict` | `{nitrogen, phosphorus, potassium, ph, temperature, humidity, rainfall}` | `{recommended_crop, score}` | None |
+| POST | `/recommendation/predict` | `{nitrogen, phosphorus, potassium, ph, temperature, humidity, rainfall, temperature_unit?, rainfall_unit?}` | `{recommendations: [{crop, confidence}]}` | None |
 
-> Uses rule-based scoring across 5 crops (Rice, Wheat, Maize, Cotton, Sugarcane). Extend `CROP_RULES` to add more.
+> Uses a pre-trained Random Forest classifier (`crop_model_complete.pkl`) with `predict_proba()` for ranked top-3 recommendations across 22 crop classes. See Section 14 for full model details.
 
 #### Market Prices (`/market`)
 | Method | Endpoint | Response | Auth |
@@ -479,6 +507,11 @@ CLOUDINARY_CLOUD_NAME=<cloud_name>          # Required for image uploads
 CLOUDINARY_API_KEY=<api_key>                # Required for image uploads
 CLOUDINARY_API_SECRET=<api_secret>          # Required for image uploads
 OPERATOR_PASSWORD=<secure_password>         # Required — operator dashboard login password
+
+# Disease Detection — ML Pipeline
+DISEASE_MODEL_CACHE_DIR=backend/app/services/disease/model_cache
+DISEASE_MODEL_REGISTRY_PATH=backend/app/services/disease/model_registry.json
+HF_TOKEN=<huggingface_token>                # Required for gated HF models (e.g. PlantNet)
 ```
 
 **Frontend (`.env` in root):**
@@ -552,9 +585,9 @@ Central Axios instance with:
 - **Request interceptor:** Automatically attaches `Authorization: Bearer <token>` from `localStorage["krushiraah_token"]`
 
 All API calls are organized into service objects:
-- `authService` - login, signup, updateProfile
-- `diseaseService` — predict (multipart upload)
-- `cropService` — predict
+- `authService` — login, signup, updateProfile
+- `diseaseService` — predict (multipart upload), select (candidate selection), feedback (thumbs up/down)
+- `cropService` — predict (returns top-3 recommendations with confidence scores)
 - `marketService` — getPrices
 - `chatService` — sendMessage (with history)
 - `expertService` — CRUD operations
@@ -767,9 +800,10 @@ npm run preview                        # Preview production build
 
 | Area | Limitation | Suggested Improvement |
 |---|---|---|
-| Disease Detection | Returns **random mock data** — no real ML model | Integrate a trained plant disease classification model (TensorFlow/PyTorch) |
+| Disease Detection | Initial model thresholds are engineering defaults, not field-calibrated | Run a field-photo benchmark and recalibrate per-model confidence thresholds |
+| Disease Detection | PlantNet requires gated HF access; MobileNetV2 and PlantNet overlap in coverage | Benchmark overlapping models on the same field-photo set and update registry priorities |
+| Crop Recommendation | Model trained on one public dataset; 99.32% test accuracy does not guarantee field accuracy | Validate on real Indian farm data before treating as a production decision system |
 | Market Prices | **Static hardcoded data** | Integrate with a real-time Indian mandi price API (e.g., eNAM, Agmarknet) |
-| Crop Recommendation | Simple **rule-based** with only 5 crops | Train an ML model on agricultural datasets, support more crops |
 | Authentication | No token expiry, no password reset, no email verification | Add JWT with expiry, password reset flow, email verification |
 | Operator Auth | Simple password comparison, no RBAC | Implement proper role-based access control |
 | Database | SQLite (single-file, no concurrent writes in production) | Migrate to PostgreSQL for production deployment |
@@ -839,3 +873,312 @@ When implementing a new feature, follow this checklist:
 - [ ] **Handle error states** — display user-friendly error messages
 - [ ] **Responsive design** — test on mobile (use `useIsMobile()` hook if needed)
 - [ ] **Test the feature** end-to-end (frontend + backend)
+
+---
+
+## 13. Disease Detection Pipeline — Technical Architecture
+
+This section documents the multi-stage ML pipeline that replaces the previous dummy disease detection endpoint. The pipeline uses a registry-driven architecture where models are discovered, downloaded, loaded, and routed dynamically from a single JSON configuration file.
+
+### 13.1 Pipeline Overview
+
+```
+Farmer uploads leaf image
+         │
+         ▼
+┌─────────────────────┐
+│  Quality Check       │ ── blurry/over/underexposed → REJECT (retake)
+│  (OpenCV)            │
+└─────────┬───────────┘
+          │ passed
+          ▼
+┌─────────────────────┐
+│  FODUU YOLOv8s       │ ── no leaf detected ──────────→ Gemini-only assessment
+│  Leaf Detection      │ ── weed only ─────────────────→ REJECT
+│  (46 plant classes)  │ ── multiple species ──────────→ NEEDS_SELECTION (farmer picks)
+└─────────┬───────────┘
+          │ single species auto-selected
+          ▼
+┌─────────────────────┐
+│  Registry Router     │ ── match species → highest-priority specialist
+│  (model_registry)    │ ── no specialist found ──────→ Gemini-only assessment
+└─────────┬───────────┘
+          │ specialist selected
+          ▼
+┌─────────────────────┐
+│  Specialist Model    │ → softmax top-3 predictions + confidence
+│  (crop to bbox)      │
+└─────────┬───────────┘
+          │
+          ├── confidence ≥ high_confidence_min ──→ GREEN band (confident, no Gemini needed)
+          │
+          ├── confidence < high_confidence_min ──→ Gemini independent assessment
+          │        │
+          │        ├── specialist & Gemini agree ────→ YELLOW band (likely, confirmed)
+          │        └── specialist & Gemini disagree ─→ GRAY band (escalate to expert)
+          │
+          ▼
+┌─────────────────────┐
+│  Reconciliation      │ → FinalResult with confidence_band, severity, treatment
+│  + Disease Info      │
+└─────────────────────┘
+```
+
+### 13.2 Models Used
+
+| Model | Architecture | Role | Species Coverage | Source |
+|---|---|---|---|---|
+| FODUU Plant Leaf Detection | YOLOv8s | Stage 1: Object detection — localizes leaves, identifies plant species across 46 classes, provides bounding boxes for cropping | 46 plant species | `foduucom/plant-leaf-detection-and-classification` (HuggingFace) |
+| VisionaryQuant 5-Crop Disease | EfficientNet-B3 | Specialist classifier — 17 disease/healthy classes | Rice, Wheat, Sugarcane, Corn, Potato | `VisionaryQuant/5_Crop_Disease_Detection` (HuggingFace) |
+| PlantNet Disease Detection | ResNet152 + EfficientNet-B4 + ViT + Swin Ensemble | Specialist classifier — 38-class PlantVillage diseases (gated HF access) | Apple, Corn, Grape, Peach, Pepper, Potato, Strawberry, Tomato, Cherry, Blueberry, Raspberry, Soybean, Squash | `prof-freakenstein/plantnet-disease-detection` (HuggingFace) |
+| Plant Disease MobileNetV2 | MobileNetV2 | Lightweight specialist classifier — 38-class PlantVillage diseases | Same 13 PlantVillage species as PlantNet | `linkanjarad/mobilenet_v2_1.0_224-plant-disease-identification` (HuggingFace) |
+| Gemini 2.5 Flash | Large Multimodal Model | Universal fallback — independent visual assessment when specialist is unavailable, unsupported, or low-confidence | Any crop/plant | Google Generative AI API (`gemini-2.5-flash`) |
+
+PlantNet and MobileNetV2 intentionally overlap in PlantVillage coverage to enable model comparison and replacement. PlantNet has higher default priority (110 vs 90) but is heavier and gated. PlantNet requires HuggingFace authentication (gated repository).
+
+### 13.3 Model Registry (`model_registry.json`)
+
+The single source of truth for model configuration. Contains per-model fields:
+- `repo`: HuggingFace repository identifier
+- `revision`: Pinned HF commit hash (mandatory for production)
+- `loader_type`: Architecture-specific loader key (`yolov8`, `efficientnet_b3`, `plantnet_ensemble`, `mobilenet_v2`)
+- `input_size`: Required input resolution (640, 300, 384, 224)
+- `handles_species`: List of species this model can classify
+- `high_confidence_min` / `low_confidence_max`: Per-model confidence thresholds
+- `load_policy`: `eager` (load at startup) or `lazy` (load on first request)
+- `priority`: Integer routing priority (higher = preferred when multiple specialists cover the same species)
+- `enabled` / `status`: Lifecycle controls (`active`, `experimental`, `deprecated`, `disabled`)
+- `requires_hf_auth`: Whether gated HF token is needed for download
+
+**Registry routing rule:** For a detected species, select the highest-priority model where `enabled=true`, `status=active`, health is OK, and `handles_species` contains the species. No hard-coded crop-to-model mapping exists in Python code.
+
+### 13.4 Pipeline Stages (Backend Service Modules)
+
+#### Stage 1: Quality Check (`quality_check.py`)
+- **Blur detection:** Laplacian variance (OpenCV) below threshold → reject as "blurry"
+- **Exposure check:** Mean pixel brightness outside acceptable range → reject as "too_dark" or "too_bright"
+- Returns `QualityCheckResult(passed: bool, reason: Optional[Literal["blurry", "too_dark", "too_bright"]])`
+
+#### Stage 2: Leaf Detection (`foduu_detector.py`)
+- Runs FODUU YOLOv8s on the full image
+- Returns all detections above internal threshold with species label, confidence, and bounding box
+- Multi-detection logic:
+  - No non-weed detections → `status="no_detection"` → falls through to Gemini-only
+  - One species, one or more leaves → `status="auto"`, selects highest-confidence detection
+  - Multiple distinct species → `status="needs_selection"`, returns candidates for farmer to pick
+  - Only weeds → `status="no_detection"`
+
+#### Stage 3: Specialist Classification (`specialist_models.py`)
+- Registry router selects the best eligible specialist for the detected species
+- Crops the image to the FODUU bounding box before classification
+- Returns top prediction plus ranked top-3 predictions with raw model scores
+- Loader adapters per `loader_type` handle architecture-specific preprocessing and inference
+- If specialist fails, the pipeline tries the next-highest-priority eligible specialist before falling back to Gemini
+
+#### Stage 4: Gemini Independent Assessment (`gemini_assessor.py`)
+- Invoked only when: specialist confidence < `high_confidence_min`, no specialist available, or specialist inference failed
+- **Critical rule:** Gemini receives the raw image only — never the specialist's diagnosis as a hint (prevents anchoring bias)
+- Uses Gemini API structured JSON output with schema: `{crop, diagnosis, certainty: "high"|"medium"|"low", visual_evidence: string[], needs_expert: bool}`
+- `visual_evidence` is 2–4 short descriptive phrases, not chain-of-thought reasoning
+
+#### Stage 5: Confidence Reconciliation (`reconcile.py`)
+
+The core decision logic produces a `FinalResult` with a three-tier confidence band:
+
+| Case | Condition | Confidence Band | Expert Escalation |
+|---|---|---|---|
+| A | No specialist ran (unsupported crop / inference failure) | `gray` | If Gemini certainty is medium/low or `needs_expert=true` |
+| B | Specialist confidence ≥ `high_confidence_min` | `green` | No |
+| C | Specialist below threshold + Gemini agrees on same diagnosis | `yellow` | No |
+| D | Specialist below threshold + Gemini disagrees | `gray` | **Always** — two confident, disagreeing systems are not a confident answer |
+| E | Specialist below threshold + no Gemini result available | `gray` | Yes |
+
+**Critical design rule:** Confidence and severity are separate fields from separate sources. Confidence describes model certainty about *what* the disease is. Severity comes from a static lookup table (`disease_info.py`), never from the classifier's softmax score.
+
+#### Stage 6: Disease Info Lookup (`disease_info.py`)
+- Static dictionary keyed by normalized diagnosis name
+- Provides: `display_name`, `severity_default` (Mild/Moderate/Severe), `high_risk` flag, `treatment` text
+- High-risk diseases force expert escalation regardless of confidence band
+
+### 13.5 Model Lifecycle Management (`model_manager.py`)
+
+- **Automatic download:** Missing model weights are automatically downloaded from HuggingFace at startup or on first request
+- **File/process lock:** Prevents concurrent downloads of the same model by multiple backend workers
+- **Gated models:** Uses `HF_TOKEN` env var for authenticated HF downloads (e.g., PlantNet)
+- **Revision pinning:** Each model pinned to a specific HF commit in the registry for reproducibility
+- **Load policies:** `eager` models loaded at startup; `lazy` models loaded on first request
+- **LRU eviction:** If machine cannot hold all models in memory, least-recently-used models are unloaded
+- **Health checks:** Each model reports `ready`/`unavailable` status; unhealthy models are skipped by the router
+
+### 13.6 Database Logging (`DiseaseDetectionLog`)
+
+Every detection request is logged with full provenance:
+- Image URL (Cloudinary), quality check result
+- FODUU detections (JSON), selected species and confidence
+- Specialist model key, revision, diagnosis, confidence, top-3 predictions (JSON)
+- Gemini invocation flag, diagnosis, certainty, visual evidence (JSON)
+- Final diagnosis, confidence band (`green`/`yellow`/`gray`), agreement status
+- Severity, expert recommendation (with reason)
+- User feedback (`up`/`down`), retry count
+- Pending selection state for multi-leaf cases
+
+### 13.7 Frontend State Machine (`DiseaseDetection.tsx`)
+
+```
+idle → uploading → quality_rejected   (show reason + retake button)
+                 → needs_selection    (render LeafCandidatePicker)
+                 → complete           (render result card)
+```
+
+**Loading states** are progressive, not a single spinner: "Checking image quality…" → "Identifying crop…" → "Analyzing for diseases…"
+
+**Result card** displays:
+- `ConfidenceBadge` (green/yellow/gray with label)
+- `TopPredictionsChart` (pie chart of specialist top-3 + Other slice; omitted for Gemini-only results)
+- Diagnosis name, visual evidence chips, severity (separate from confidence), recommended action
+- Thumbs up/down feedback buttons
+- "Talk to an expert" button (highlighted as primary when `expert_recommended=true`)
+
+### 13.8 Response Shapes
+
+```json
+// Quality rejected
+{"status": "quality_rejected", "reason": "blurry"}
+
+// Needs farmer selection
+{
+  "status": "needs_selection",
+  "detection_id": 123,
+  "candidates": [
+    {"index": 0, "species": "rice", "confidence": 0.91},
+    {"index": 1, "species": "wheat", "confidence": 0.79}
+  ]
+}
+
+// Complete result
+{
+  "status": "complete",
+  "detection_id": 123,
+  "diagnosis": "Rice Leaf Blast",
+  "crop": "rice",
+  "confidence_band": "green",
+  "ai_confidence_label": "High confidence",
+  "prediction_source": "specialist",
+  "visual_evidence": ["diamond-shaped lesions", "gray centers"],
+  "top_predictions": [
+    {"label": "Rice Leaf Blast", "confidence": 0.82},
+    {"label": "Rice Brown Spot", "confidence": 0.10},
+    {"label": "Rice Neck Blast", "confidence": 0.04}
+  ],
+  "severity": "Moderate",
+  "recommended_action": "Apply Tricyclazole fungicide...",
+  "expert_recommended": false,
+  "agreement_status": "specialist_only_confident"
+}
+```
+
+---
+
+## 14. ML Crop Recommendation — Technical Architecture
+
+This section documents the ML-based crop recommendation system that replaces the previous rule-based scoring logic.
+
+### 14.1 Overview
+
+The existing rule-based system scored only 5 crops (Rice, Wheat, Maize, Cotton, Sugarcane) using manually defined parameter ranges. The new implementation uses a pre-trained **Random Forest Classifier** that supports **22 crop classes** and returns ranked recommendations with calibrated model confidence scores via `predict_proba()`.
+
+### 14.2 Model Specification
+
+| Property | Value |
+|---|---|
+| Model Type | Random Forest Classifier (scikit-learn) |
+| Model File | `backend/models/crop_model_complete.pkl` |
+| Loading | `joblib.load()` or `pickle.load()` at application startup (loaded once, kept in memory) |
+| Training Data | PAIshanMadusha Crop Recommendation Dataset (7 features, 22 crop classes) |
+| Reported Test Accuracy | ~99.32% (on the training dataset — **not** guaranteed real-world accuracy) |
+| Inference Method | `model.predict_proba()` for ranked probability distribution across all classes |
+| Class Labels | Obtained dynamically from `model.classes_` — never hardcoded |
+
+### 14.3 Supported Crops (22 Classes)
+
+Rice, Maize, Chickpea, Kidney Beans, Pigeon Peas, Moth Beans, Mung Bean, Black Gram, Lentil, Pomegranate, Banana, Mango, Grapes, Watermelon, Muskmelon, Apple, Orange, Papaya, Coconut, Cotton, Jute, Coffee
+
+### 14.4 Input Features
+
+The model requires exactly **7 numerical features** in a strict order:
+
+| # | Feature | Unit (Model Expects) | Frontend Unit Selector | Conversion |
+|---|---|---|---|---|
+| 1 | Nitrogen (N) | kg/ha | kg/ha only (no conversion) | None |
+| 2 | Phosphorus (P) | kg/ha | kg/ha only (no conversion) | None |
+| 3 | Potassium (K) | kg/ha | kg/ha only (no conversion) | None |
+| 4 | Temperature | °C | °C or °F | `C = (F - 32) × 5/9` |
+| 5 | Humidity | % | % only | None |
+| 6 | Soil pH | dimensionless | No unit dropdown | None |
+| 7 | Rainfall | mm | mm, cm, or inches | `1 cm = 10 mm`, `1 inch = 25.4 mm` |
+
+**Feature vector construction:** `[[N, P, K, temperature_celsius, humidity_percent, pH, rainfall_mm]]`
+
+The feature order must never change — the Random Forest model is order-dependent.
+
+### 14.5 Input Validation (Model-Domain Ranges)
+
+Inputs are validated against the approximate range covered by the model's training data:
+
+| Parameter | Valid Range |
+|---|---|
+| Nitrogen | 0–140 |
+| Phosphorus | 5–145 |
+| Potassium | 5–205 |
+| Temperature | ~8–44 °C |
+| Humidity | ~14–100 % |
+| pH | ~3.5–10 |
+| Rainfall | ~20–300 mm |
+
+Values outside these ranges return a clear validation error rather than being silently passed to the model. These are model-domain boundaries, not agricultural safety recommendations.
+
+### 14.6 Prediction Algorithm
+
+```
+1. Receive Pydantic-validated request
+2. Convert units to model-expected representation (°F→°C, cm/inches→mm)
+3. Construct 7-feature vector in exact order: [N, P, K, temp, humidity, pH, rainfall]
+4. Call model.predict_proba(feature_vector)
+5. Pair each probability with its class label from model.classes_
+6. Sort descending by confidence
+7. Select top 3
+8. Return as JSON array: [{crop, confidence}]
+```
+
+### 14.7 Response Format
+
+```json
+{
+  "recommendations": [
+    {"crop": "rice", "confidence": 94.2},
+    {"crop": "maize", "confidence": 81.7},
+    {"crop": "cotton", "confidence": 68.4}
+  ]
+}
+```
+
+- `confidence` is a percentage (0–100) derived from `predict_proba()` output
+- Labeled as "Model confidence" or "Suitability score" — never as "probability of farming success"
+- Always returns at least 3 recommendations, sorted descending, no duplicates
+
+### 14.8 Frontend Display
+
+- Existing `CropRecommendation.tsx` page is modified (not redesigned)
+- Input form split into two sections: **Soil Conditions** (N, P, K, pH) and **Climate Conditions** (Temp, Humidity, Rainfall)
+- Unit selector dropdowns added where applicable (Temperature: °C/°F, Rainfall: mm/cm/inches)
+- Results displayed as ranked cards with crop name and model confidence percentage
+- Loading state: "Analyzing conditions…" with disabled submit button
+- Error states: input validation errors, out-of-range warnings, service unavailable
+
+### 14.9 Important Design Constraints
+
+- The model does **not** predict yield, harvest success, or economic return — only crop suitability
+- The ~99.32% reported accuracy is on the training dataset and must **not** be displayed as a guaranteed real-world metric
+- N/P/K unit conversions are restricted to verified model-compatible representations to avoid scientifically incorrect transformations
+- No database persistence is added for recommendations in this version
+- No weather API integration, soil report OCR, or automatic location-based recommendations (deferred to future enhancements)

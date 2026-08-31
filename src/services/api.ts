@@ -29,12 +29,39 @@ export const authService = {
 };
 
 // Disease Detection
+export interface DiseasePrediction {
+  status: "quality_rejected" | "needs_selection" | "complete";
+  reason?: string; // If rejected
+  detection_id?: number;
+  candidates?: { index: number; species: string; confidence: number }[]; // If needs_selection
+  
+  // If complete
+  diagnosis?: string;
+  crop?: string;
+  confidence_band?: "green" | "yellow" | "gray";
+  prediction_source?: "specialist" | "gemini" | "ensemble";
+  visual_evidence?: string[];
+  top_predictions?: { label: string; confidence: number }[];
+  severity?: string;
+  recommended_action?: string;
+  expert_recommended?: boolean;
+  agreement_status?: string;
+}
+
 export const diseaseService = {
-  predict: (file: File) => {
+  predict: (file: File, selectedLeafIndex?: number, cropName?: string) => {
     const formData = new FormData();
     formData.append("file", file);
-    return api.post("/disease/predict", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
+    if (selectedLeafIndex !== undefined) {
+      formData.append("selected_leaf_index", selectedLeafIndex.toString());
+    }
+    if (cropName) {
+      formData.append("crop_name", cropName);
+    }
+    return api.post<DiseasePrediction>("/disease/predict", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
     });
   },
 };
@@ -48,10 +75,21 @@ export interface CropInput {
   temperature: number;
   humidity: number;
   rainfall: number;
+  temperature_unit?: string;
+  rainfall_unit?: string;
+}
+
+export interface CropRecommendationItem {
+  crop: string;
+  confidence: number;
+}
+
+export interface CropResponse {
+  recommendations: CropRecommendationItem[];
 }
 
 export const cropService = {
-  predict: (data: CropInput) => api.post("/recommendation/predict", data),
+  predict: (data: CropInput) => api.post<CropResponse>("/recommendation/predict", data),
 };
 
 // Market Prices
