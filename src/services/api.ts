@@ -94,7 +94,18 @@ export const cropService = {
 
 // Market Prices
 export const marketService = {
-  getPrices: () => api.get("/market/prices"),
+  getPrices: (params?: {state?: string; district?: string; commodity?: string; sort?: string; page?: number; limit?: number}) =>
+    api.get("/market/prices", { params }),
+  getTrend: (params: {commodity: string; state?: string; market?: string; days?: number}) =>
+    api.get("/market/trend", { params }),
+  getNearest: (params?: {state?: string; district?: string}) =>
+    api.get("/market/nearest", { params }),
+  compareMarkets: (params: {commodity: string; markets: string}) =>
+    api.get("/market/compare", { params }),
+  exportCsv: (params?: {state?: string; district?: string; commodity?: string; sort?: string}) =>
+    api.get("/market/export", { params, responseType: "blob" }),
+  resolveLocation: () =>
+    api.get("/market/location/resolve"),
 };
 
 // Chat

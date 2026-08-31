@@ -497,6 +497,14 @@ KrushiRaah/
 | GET | `/analytics/consultation-stats`| — | ConsultationStatsItem[] | Bearer |
 | GET | `/analytics/export/csv` | Query: `?export_type=all` | CSV file (StreamingResponse) | Bearer |
 
+#### Government Intelligence (`/government`)
+| Method | Endpoint | Body/Params | Response | Auth |
+|---|---|---|---|---|
+| GET | `/government/news` | Query: `?limit=` | NewsResponse[] | None |
+| GET | `/government/schemes` | Query: `?status=&limit=` | SchemeResponse[] | None |
+
+> Background scheduler (`apscheduler`) fetches live data from government RSS feeds (e.g., PIB) every 30 minutes and stores it in the database.
+
 ### 5.6 Environment Variables
 
 **Backend (`backend/.env`):**
@@ -808,7 +816,6 @@ npm run preview                        # Preview production build
 | Operator Auth | Simple password comparison, no RBAC | Implement proper role-based access control |
 | Database | SQLite (single-file, no concurrent writes in production) | Migrate to PostgreSQL for production deployment |
 | Image Upload | No image compression or size limits enforced | Add server-side image optimization and size validation |
-| News & Schemes | Data appears to be client-side/static | Integrate a real news API or RSS feed |
 | Soil Analysis | Entirely **client-side** computation | Move analysis to backend for consistency and extensibility |
 | Search | Basic `ILIKE` text search on marketplace | Add full-text search (e.g., SQLite FTS5 or Elasticsearch) |
 | Tests | Only example test exists | Add comprehensive unit and integration tests |

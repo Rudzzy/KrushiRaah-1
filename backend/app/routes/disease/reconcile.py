@@ -22,7 +22,9 @@ def compute_final_result(
             "diagnosis": "Analysis Failed",
             "confidence_band": "gray",
             "expert_recommended": True,
-            "agreement_status": "both_failed"
+            "agreement_status": "both_failed",
+            "severity": "Unknown",
+            "treatment": "Analysis failed. Please try again or consult an expert."
         }
         
     spec_diag = specialist_result.get("primary_diagnosis", "").lower() if has_specialist else ""
