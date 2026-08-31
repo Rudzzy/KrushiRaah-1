@@ -68,3 +68,4 @@ Thumbs.db
 # =========================
 backend/models/hf_cache/
 backend/models/*.pkl
+backend/app.db
