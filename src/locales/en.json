@@ -68,6 +68,8 @@
 
   "crop.title": "Crop Recommendation",
   "crop.subtitle": "Enter soil & climate data to get crop suggestions",
+  "crop.soilConditions": "Soil Conditions",
+  "crop.climateConditions": "Climate Conditions",
   "crop.nitrogen": "Nitrogen (N)",
   "crop.phosphorus": "Phosphorus (P)",
   "crop.potassium": "Potassium (K)",
@@ -85,8 +87,10 @@
   "crop.getRecommendation": "Get Recommendation",
   "crop.analyzing": "Analyzing...",
   "crop.recommendation": "Recommendation",
+  "crop.topRecommendations": "Top Recommendations",
   "crop.recommendedCrop": "Recommended Crop",
   "crop.suitabilityScore": "Suitability Score",
+  "crop.modelConfidence": "Model confidence",
 
   "analysis.title": "Soil & Crop Analysis",
   "analysis.subtitle": "Enter soil parameters for a comprehensive health report",
