@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { ThemeProvider } from "@/components/theme-provider";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -20,13 +21,19 @@ import StateDetail from "./pages/StateDetail";
 import OperatorLogin from "./pages/OperatorLogin";
 import OperatorDashboard from "./pages/OperatorDashboard";
 import ExpertConsultation from "./pages/ExpertConsultation";
+import Marketplace from "./pages/Marketplace";
+import ListingDetail from "./pages/ListingDetail";
+import CreateListing from "./pages/CreateListing";
+import MyListings from "./pages/MyListings";
+import MyFarm from "./pages/MyFarm";
 import { OperatorProtectedRoute } from "@/components/OperatorProtectedRoute";
 import { LanguageSelectorModal } from "@/components/LanguageSelectorModal";
 
 const queryClient = new QueryClient();
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
+  <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
+    <QueryClientProvider client={queryClient}>
     <LanguageProvider>
       <LanguageSelectorModal />
       <TooltipProvider>
@@ -46,6 +53,14 @@ const App = () => (
               <Route path="/analysis" element={<ProtectedRoute><AnalysisService /></ProtectedRoute>} />
               <Route path="/news" element={<ProtectedRoute><NewsSchemes /></ProtectedRoute>} />
               <Route path="/consultation" element={<ProtectedRoute><ExpertConsultation /></ProtectedRoute>} />
+              {/* Marketplace routes */}
+              <Route path="/marketplace" element={<ProtectedRoute><Marketplace /></ProtectedRoute>} />
+              <Route path="/marketplace/new" element={<ProtectedRoute><CreateListing /></ProtectedRoute>} />
+              <Route path="/marketplace/edit/:id" element={<ProtectedRoute><CreateListing /></ProtectedRoute>} />
+              <Route path="/marketplace/:id" element={<ProtectedRoute><ListingDetail /></ProtectedRoute>} />
+              <Route path="/my-listings" element={<ProtectedRoute><MyListings /></ProtectedRoute>} />
+              <Route path="/my-farm" element={<ProtectedRoute><MyFarm /></ProtectedRoute>} />
+              {/* Operator */}
               <Route path="/operator" element={<OperatorLogin />} />
               <Route path="/operator/dashboard" element={<OperatorProtectedRoute><OperatorDashboard /></OperatorProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
@@ -55,6 +70,7 @@ const App = () => (
       </TooltipProvider>
     </LanguageProvider>
   </QueryClientProvider>
+  </ThemeProvider>
 );
 
 export default App;

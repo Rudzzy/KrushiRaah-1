@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import User
+from app.models import Session as SessionModel
+from app.deps import get_current_user
 
 router = APIRouter()
 
@@ -18,7 +20,18 @@ class AuthRequest(BaseModel):
 
 
 class UserResponse(BaseModel):
+    id: int
     email: str
+    name: str | None = None
+    mobile_number: str | None = None
+    location: str | None = None
+    profile_picture: str | None = None
+
+class ProfileUpdateRequest(BaseModel):
+    name: str | None = None
+    mobile_number: str | None = None
+    location: str | None = None
+    profile_picture: str | None = None
 
 
 class AuthResponse(BaseModel):
@@ -44,10 +57,19 @@ def verify_password(password: str, salt: str, stored_hash: str) -> bool:
     return hmac.compare_digest(candidate_hash, stored_hash)
 
 
-def build_auth_response(email: str) -> AuthResponse:
+def _create_session(db: Session, user_id: int) -> str:
+    """Generate a token, persist it in the sessions table, and return it."""
+    token = secrets.token_urlsafe(32)
+    db.add(SessionModel(user_id=user_id, token=token))
+    db.commit()
+    return token
+
+
+def build_auth_response(db: Session, user_id: int, email: str, name: str | None = None, mobile_number: str | None = None, location: str | None = None, profile_picture: str | None = None) -> AuthResponse:
+    token = _create_session(db, user_id)
     return AuthResponse(
-        token=secrets.token_urlsafe(32),
-        user=UserResponse(email=email),
+        token=token,
+        user=UserResponse(email=email, name=name, mobile_number=mobile_number, location=location, profile_picture=profile_picture),
     )
 
 
@@ -76,7 +98,25 @@ def login(data: AuthRequest, db: Session = Depends(get_db)):
             detail="Incorrect password.",
         )
 
-    return build_auth_response(stored_user.email)
+    return build_auth_response(db, stored_user.id, stored_user.email, stored_user.name, stored_user.mobile_number, stored_user.location, stored_user.profile_picture)
+
+@router.get("/me", response_model=UserResponse)
+def get_me(user: User = Depends(get_current_user)):
+    return user
+
+@router.put("/profile", response_model=UserResponse)
+def update_profile(data: ProfileUpdateRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if data.name is not None:
+        user.name = data.name
+    if data.mobile_number is not None:
+        user.mobile_number = data.mobile_number
+    if data.location is not None:
+        user.location = data.location
+    if data.profile_picture is not None:
+        user.profile_picture = data.profile_picture
+    db.commit()
+    db.refresh(user)
+    return user
 
 
 @router.post("/signup", response_model=AuthResponse)
@@ -111,5 +151,6 @@ def signup(data: AuthRequest, db: Session = Depends(get_db)):
     )
     db.add(new_user)
     db.commit()
+    db.refresh(new_user)
 
-    return build_auth_response(email)
+    return build_auth_response(db, new_user.id, email)

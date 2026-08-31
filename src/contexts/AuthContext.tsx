@@ -4,6 +4,10 @@ import { authService } from "@/services/api";
 
 interface User {
   email: string;
+  name?: string;
+  mobile_number?: string;
+  location?: string;
+  profile_picture?: string;
 }
 
 interface AuthResult {
@@ -16,6 +20,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<AuthResult>;
   signup: (email: string, password: string) => Promise<AuthResult>;
+  updateProfile: (data: { name?: string; mobile_number?: string; location?: string; profile_picture?: string }) => Promise<AuthResult>;
   logout: () => void;
 }
 
@@ -83,8 +88,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     localStorage.removeItem(SESSION_KEY);
   };
 
+  const updateProfile = async (data: { name?: string; mobile_number?: string; location?: string; profile_picture?: string }) => {
+    try {
+      const response = await authService.updateProfile(data);
+      const nextUser = response.data;
+      setUser(nextUser);
+      localStorage.setItem(SESSION_KEY, JSON.stringify(nextUser));
+      return { success: true };
+    } catch (error) {
+      return {
+        success: false,
+        error: getErrorMessage(error, "Unable to update profile right now."),
+      };
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, signup, updateProfile, logout }}>
       {children}
     </AuthContext.Provider>
   );

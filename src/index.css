@@ -101,6 +101,71 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
   }
+
+  /* Dark mode glow effects */
+  .dark .bg-primary, .dark .focus\:bg-primary:focus {
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.4);
+  }
+  
+  .dark .bg-accent, .dark .focus\:bg-accent:focus {
+    box-shadow: 0 0 20px hsl(var(--accent) / 0.4);
+  }
+
+  .dark .bg-destructive, .dark .focus\:bg-destructive:focus {
+    box-shadow: 0 0 20px hsl(var(--destructive) / 0.4);
+  }
+  
+  .dark .text-primary {
+    text-shadow: 0 0 12px hsl(var(--primary) / 0.5);
+  }
+  
+  .dark .text-accent {
+    text-shadow: 0 0 12px hsl(var(--accent) / 0.5);
+  }
+
+  /* Make lucide icons glow if they have primary/accent colors */
+  .dark svg.text-primary {
+    filter: drop-shadow(0 0 8px hsl(var(--primary) / 0.6));
+  }
+  
+  .dark svg.text-accent {
+    filter: drop-shadow(0 0 8px hsl(var(--accent) / 0.6));
+  }
+
+  /* General interactive elements glow */
+  .dark button:hover, .dark a:hover {
+    text-shadow: 0 0 8px hsl(var(--foreground) / 0.3);
+  }
+
+  /* Universal Icon hover glow */
+  .dark svg:hover {
+    filter: drop-shadow(0 0 10px hsl(var(--primary) / 0.5));
+  }
+
+  /* Container, Dropdown, and Navigation Glow */
+  .dark .bg-card, 
+  .dark .bg-popover,
+  .dark header,
+  .dark aside {
+    box-shadow: 0 4px 24px hsl(var(--primary) / 0.15);
+    border-color: hsl(var(--primary) / 0.2);
+  }
+  
+  .dark .bg-card:hover {
+    box-shadow: 0 8px 32px hsl(var(--primary) / 0.25);
+  }
+
+  /* Selection / Highlight Glow */
+  .dark ::selection {
+    background: hsl(var(--primary) / 0.3);
+    text-shadow: 0 0 8px hsl(var(--foreground));
+  }
+
+  /* Dropdown items hover */
+  .dark [role="menuitem"]:focus,
+  .dark .hover\:bg-secondary:hover {
+    box-shadow: inset 0 0 12px hsl(var(--accent) / 0.2);
+  }
 }
 
 @layer components {
