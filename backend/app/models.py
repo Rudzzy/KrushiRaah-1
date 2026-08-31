@@ -303,3 +303,102 @@ class FarmSummaryCache(Base):
     def __repr__(self) -> str:
         return f"<FarmSummaryCache(user_id={self.user_id})>"
 
+# ---------------------------------------------------------------------------
+# Government Intelligence Module
+# ---------------------------------------------------------------------------
+
+class GovernmentSource(Base):
+    __tablename__ = "government_sources"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    name = Column(String, nullable=False, unique=True)
+    url = Column(String, nullable=False)
+    source_type = Column(String, nullable=False) # e.g. API, RSS, HTML
+    trust_level = Column(String, nullable=False, default="official")
+    is_active = Column(Boolean, nullable=False, default=True)
+    last_checked = Column(DateTime, nullable=True)
+    last_successful_fetch = Column(DateTime, nullable=True)
+    status = Column(String, nullable=False, default="healthy")
+    
+    news = relationship("GovernmentNews", back_populates="source")
+
+class GovernmentNews(Base):
+    __tablename__ = "government_news"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    source_id = Column(Integer, ForeignKey("government_sources.id"), nullable=False)
+    title = Column(String, nullable=False)
+    content = Column(Text, nullable=True)
+    summary = Column(Text, nullable=True)
+    department = Column(String, nullable=True)
+    category = Column(String, nullable=True)
+    state = Column(String, nullable=True)
+    language = Column(String, nullable=False, default="en")
+    published_at = Column(DateTime, nullable=True)
+    document_url = Column(String, nullable=True)
+    content_hash = Column(String, unique=True, nullable=False, index=True)
+    created_at = Column(DateTime, nullable=False, default=_utcnow)
+    
+    source = relationship("GovernmentSource", back_populates="news")
+
+class Scheme(Base):
+    __tablename__ = "schemes"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    name = Column(String, nullable=False)
+    description = Column(Text, nullable=True)
+    department = Column(String, nullable=True)
+    state = Column(String, nullable=True)
+    benefit = Column(Text, nullable=True)
+    application_url = Column(String, nullable=True)
+    official_source_url = Column(String, nullable=True)
+    start_date = Column(DateTime, nullable=True)
+    end_date = Column(DateTime, nullable=True)
+    status = Column(String, nullable=False, default="active")
+    last_verified = Column(DateTime, nullable=False, default=_utcnow)
+    created_at = Column(DateTime, nullable=False, default=_utcnow)
+    updated_at = Column(DateTime, nullable=False, default=_utcnow)
+    
+    eligibility = relationship("SchemeEligibility", back_populates="scheme", uselist=False, cascade="all, delete-orphan")
+    versions = relationship("SchemeVersion", back_populates="scheme", cascade="all, delete-orphan")
+
+class SchemeEligibility(Base):
+    __tablename__ = "scheme_eligibility"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    scheme_id = Column(Integer, ForeignKey("schemes.id"), nullable=False, unique=True)
+    min_land_size = Column(Float, nullable=True)
+    max_land_size = Column(Float, nullable=True)
+    states = Column(String, nullable=True) # JSON list
+    districts = Column(String, nullable=True) # JSON list
+    applicable_crops = Column(String, nullable=True) # JSON list
+    farmer_types = Column(String, nullable=True) # JSON list
+    income_limit = Column(Float, nullable=True)
+    age_min = Column(Integer, nullable=True)
+    age_max = Column(Integer, nullable=True)
+    other_conditions = Column(Text, nullable=True)
+    is_verified = Column(Boolean, nullable=False, default=False)
+    
+    scheme = relationship("Scheme", back_populates="eligibility")
+    
+    def get_list(self, field_name: str) -> list[str]:
+        val = getattr(self, field_name)
+        if not val:
+            return []
+        try:
+            return json.loads(val)
+        except (json.JSONDecodeError, TypeError):
+            return []
+
+class SchemeVersion(Base):
+    __tablename__ = "scheme_versions"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    scheme_id = Column(Integer, ForeignKey("schemes.id"), nullable=False)
+    version_date = Column(DateTime, nullable=False, default=_utcnow)
+    changed_field = Column(String, nullable=False)
+    old_value = Column(Text, nullable=True)
+    new_value = Column(Text, nullable=True)
+    source_url = Column(String, nullable=True)
+    
+    scheme = relationship("Scheme", back_populates="versions")
