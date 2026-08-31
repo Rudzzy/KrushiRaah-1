@@ -8,9 +8,11 @@ import IndiaMap from "@/components/IndiaMap";
 import StateInfoCards from "@/components/StateInfoCards";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { StaggerContainer, StaggerItem } from "@/components/ui/StaggerContainer";
+import { useLocation } from "@/hooks/useLocation";
 
 const InfoPanel = () => {
   const { t } = useLanguage();
+  const { location, loading } = useLocation();
   const [now, setNow] = useState(new Date());
 
   useEffect(() => {
@@ -47,7 +49,7 @@ const InfoPanel = () => {
         </div>
         <div className="min-w-0">
           <p className="text-[10px] sm:text-xs text-muted-foreground flex items-center gap-1 truncate">
-            <MapPin className="h-3 w-3 shrink-0" /> {t("dashboard.location")}
+            <MapPin className="h-3 w-3 shrink-0" /> {loading ? t("dashboard.loadingLocation", "Locating...") : (location?.city || t("dashboard.location"))}
           </p>
           <p className="text-sm sm:text-lg font-display font-semibold text-card-foreground truncate">{t("dashboard.partlyCloudy")}</p>
         </div>
