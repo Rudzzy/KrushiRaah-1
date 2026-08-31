@@ -47,7 +47,7 @@ class User(Base):
     vendor_profile = relationship("VendorProfile", back_populates="user", uselist=False)
     # Farm analytics relationships
     crop_cycles = relationship("CropCycle", back_populates="user", cascade="all, delete-orphan")
-    disease_logs = relationship("DiseaseLog", back_populates="user", cascade="all, delete-orphan")
+    disease_detection_logs = relationship("DiseaseDetectionLog", back_populates="user", cascade="all, delete-orphan")
     farm_summary = relationship("FarmSummaryCache", back_populates="user", uselist=False)
 
     def __repr__(self) -> str:
@@ -64,6 +64,25 @@ class Session(Base):
     created_at = Column(DateTime, nullable=False, default=_utcnow)
 
     user = relationship("User", back_populates="sessions")
+
+
+
+
+
+class DiseaseDetectionLog(Base):
+    __tablename__ = "disease_detection_logs"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    crop_name = Column(String, nullable=True)
+    disease_name = Column(String, nullable=False)
+    confidence_band = Column(String, nullable=True)
+    treatment = Column(Text, nullable=True)
+    image_url = Column(String, nullable=True)
+    detected_at = Column(DateTime, nullable=False, default=_utcnow)
+
+    # Relationships
+    user = relationship("User", back_populates="disease_detection_logs")
 
 
 class Expert(Base):
@@ -260,23 +279,7 @@ class HarvestLog(Base):
         return f"<HarvestLog(id={self.id}, qty={self.quantity_kg}kg)>"
 
 
-class DiseaseLog(Base):
-    """Persisted disease detection results for a user."""
-    __tablename__ = "disease_logs"
 
-    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    crop_name = Column(String, nullable=True, default="")
-    disease_name = Column(String, nullable=False)
-    confidence = Column(Float, nullable=False, default=0.0)
-    treatment = Column(Text, nullable=True, default="")
-    image_url = Column(String, nullable=True, default="")
-    detected_at = Column(DateTime, nullable=False, default=_utcnow)
-
-    user = relationship("User", back_populates="disease_logs")
-
-    def __repr__(self) -> str:
-        return f"<DiseaseLog(id={self.id}, disease={self.disease_name!r})>"
 
 
 class FarmSummaryCache(Base):

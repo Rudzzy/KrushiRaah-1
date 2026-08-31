@@ -17,7 +17,7 @@ from app.deps import get_current_user
 from app.models import (
     ConsultationQuery,
     CropCycle,
-    DiseaseLog,
+    DiseaseDetectionLog,
     HarvestLog,
     MarketplaceListing,
     User,
@@ -115,7 +115,7 @@ def get_summary(user: User = Depends(get_current_user), db: Session = Depends(ge
     total_revenue = float(harvest_data[1]) if harvest_data else 0.0
 
     # Disease stats
-    total_diseases = db.query(func.count(DiseaseLog.id)).filter(DiseaseLog.user_id == user_id).scalar() or 0
+    total_diseases = db.query(func.count(DiseaseDetectionLog.id)).filter(DiseaseDetectionLog.user_id == user_id).scalar() or 0
 
     # Consultation stats
     total_consultations = db.query(func.count(ConsultationQuery.id)).filter(
@@ -223,10 +223,10 @@ def get_revenue_breakdown(user: User = Depends(get_current_user), db: Session = 
 def get_disease_stats(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Disease frequency by type."""
     rows = (
-        db.query(DiseaseLog.disease_name, func.count(DiseaseLog.id).label("cnt"))
-        .filter(DiseaseLog.user_id == user.id)
-        .group_by(DiseaseLog.disease_name)
-        .order_by(func.count(DiseaseLog.id).desc())
+        db.query(DiseaseDetectionLog.disease_name, func.count(DiseaseDetectionLog.id).label("cnt"))
+        .filter(DiseaseDetectionLog.user_id == user.id)
+        .group_by(DiseaseDetectionLog.disease_name)
+        .order_by(func.count(DiseaseDetectionLog.id).desc())
         .all()
     )
     return [DiseaseStatsItem(disease_name=r[0], count=r[1]) for r in rows]
@@ -345,11 +345,11 @@ def export_csv(
 
     if export_type in ("diseases", "all"):
         writer.writerow(["--- DISEASE LOGS ---"])
-        writer.writerow(["ID", "Crop", "Disease", "Confidence", "Treatment", "Image URL", "Detected At"])
-        diseases = db.query(DiseaseLog).filter(DiseaseLog.user_id == user_id).order_by(DiseaseLog.detected_at.desc()).all()
+        writer.writerow(["ID", "Crop", "Disease", "Confidence Band", "Treatment", "Image URL", "Detected At"])
+        diseases = db.query(DiseaseDetectionLog).filter(DiseaseDetectionLog.user_id == user_id).order_by(DiseaseDetectionLog.detected_at.desc()).all()
         for d in diseases:
             writer.writerow([
-                d.id, d.crop_name or "", d.disease_name, d.confidence,
+                d.id, d.crop_name or "", d.disease_name, d.confidence_band,
                 d.treatment or "", d.image_url or "",
                 d.detected_at.isoformat() if d.detected_at else "",
             ])

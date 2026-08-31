@@ -111,26 +111,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
               <LayoutDashboard className="h-4 w-4" />
               {t("nav.dashboard")}
             </Link>
-            {/* Show service links in navbar only when NOT on a service page */}
-            {!showSidebar &&
-              serviceItems.map((item) => {
-                const active = location.pathname === item.path;
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className={cn(
-                      "flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
-                      active
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                    )}
-                  >
-                    <item.icon className="h-4 w-4" />
-                    {t(item.labelKey)}
-                  </Link>
-                );
-              })}
+
           </nav>
 
           <div className="flex items-center gap-3">
