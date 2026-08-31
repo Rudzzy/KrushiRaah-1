@@ -169,8 +169,8 @@ async def predict_disease(
         "prediction_source": "specialist" if spec_conf >= high_conf_min else ("gemini" if not spec_result else "ensemble"),
         "visual_evidence": visual_ev,
         "top_predictions": top_preds,
-        "severity": final_res["severity"],
-        "recommended_action": final_res["treatment"],
-        "expert_recommended": final_res["expert_recommended"],
-        "agreement_status": final_res["agreement_status"]
+        "severity": final_res.get("severity", "Unknown"),
+        "recommended_action": final_res.get("treatment", "No treatment available. Please consult an expert."),
+        "expert_recommended": final_res.get("expert_recommended", True),
+        "agreement_status": final_res.get("agreement_status", "unknown")
     }
