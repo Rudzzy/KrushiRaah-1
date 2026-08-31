@@ -4,7 +4,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import Base, SessionLocal, engine
-from app.routes import auth, disease, recommendation, market, chat, experts, queries, upload, operator_auth, marketplace, farm, analytics
+from app.routes import auth, disease, recommendation, market, chat, experts, queries, upload, operator_auth, marketplace, farm, analytics, government
+from app.government.scheduler import start_scheduler, stop_scheduler
 
 # Import models so Base.metadata.create_all sees them.
 # When you add new models, import them here too.
@@ -31,8 +32,10 @@ async def lifespan(app: FastAPI):
     # Startup — create all tables that don't exist yet
     Base.metadata.create_all(bind=engine)
     _seed_default_tags()
+    start_scheduler()
     yield
-    # Shutdown — nothing to clean up for SQLite
+    # Shutdown
+    stop_scheduler()
 
 
 app = FastAPI(title="KrushiRaah API", version="1.0.0", lifespan=lifespan)
@@ -57,6 +60,7 @@ app.include_router(operator_auth.router, prefix="/operator", tags=["Operator"])
 app.include_router(marketplace.router, prefix="/marketplace", tags=["Marketplace"])
 app.include_router(farm.router, prefix="/farm", tags=["Farm"])
 app.include_router(analytics.router, prefix="/analytics", tags=["Analytics"])
+app.include_router(government.router, prefix="/government", tags=["Government Intelligence"])
 
 
 @app.get("/")

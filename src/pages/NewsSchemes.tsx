@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AppLayout } from "@/components/AppLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -27,7 +27,7 @@ const staticData: NewsItem[] = [
     descHi: "पीएम-किसान की 17वीं किस्त जारी कर दी गई है, जिससे 9 करोड़ से अधिक किसानों के बैंक खातों में सीधे ₹2,000 ट्रांसफर किए गए हैं।",
     date: "2026-03-05",
     source: "PIB India",
-    url: "#",
+    url: "https://pmkisan.gov.in/",
     category: "scheme",
     tag: "PM-KISAN",
   },
@@ -39,7 +39,7 @@ const staticData: NewsItem[] = [
     descHi: "सरकार ने आगामी खरीफ सीजन के लिए धान के न्यूनतम समर्थन मूल्य (MSP) को ₹2,300 प्रति क्विंटल तक बढ़ाने की घोषणा की है।",
     date: "2026-03-03",
     source: "Krishi Jagran",
-    url: "#",
+    url: "https://krishijagran.com/",
     category: "news",
   },
   {
@@ -50,7 +50,7 @@ const staticData: NewsItem[] = [
     descHi: "किसान अब PMFBY के तहत रबी 2026 के लिए नामांकन कर सकते हैं। यह योजना न्यूनतम प्रीमियम पर प्राकृतिक आपदाओं के खिलाफ फसल बीमा कवरेज प्रदान करती है।",
     date: "2026-02-28",
     source: "Ministry of Agriculture",
-    url: "#",
+    url: "https://pmfby.gov.in/",
     category: "scheme",
     tag: "PMFBY",
   },
@@ -62,7 +62,7 @@ const staticData: NewsItem[] = [
     descHi: "उन्नत मृदा स्वास्थ्य कार्ड योजना 2.0 में अब डिजिटल रिपोर्ट और हर खेत के लिए AI-आधारित उर्वरक सिफारिशें शामिल हैं।",
     date: "2026-02-25",
     source: "PIB India",
-    url: "#",
+    url: "https://soilhealth.dac.gov.in/",
     category: "scheme",
     tag: "Soil Health",
   },
@@ -74,7 +74,7 @@ const staticData: NewsItem[] = [
     descHi: "अनुकूल मौसम और बेहतर सिंचाई कवरेज की वजह से भारत में 2026 में 115 मिलियन टन गेहूं का रिकॉर्ड उत्पादन होने की उम्मीद है।",
     date: "2026-02-20",
     source: "Economic Times",
-    url: "#",
+    url: "https://economictimes.indiatimes.com/news/economy/agriculture",
     category: "news",
   },
   {
@@ -85,7 +85,7 @@ const staticData: NewsItem[] = [
     descHi: "सरकार ने वित्तीय वर्ष 2026-27 के लिए किसान क्रेडिट कार्ड ऋणों पर ₹3 लाख तक की 2% ब्याज सब्सिडी बढ़ा दी है।",
     date: "2026-02-15",
     source: "RBI",
-    url: "#",
+    url: "https://www.rbi.org.in/",
     category: "scheme",
     tag: "KCC",
   },
@@ -97,7 +97,7 @@ const staticData: NewsItem[] = [
     descHi: "राष्ट्रीय प्राकृतिक खेती मिशन को 500 जिलों में विस्तारित किया गया है, जो पूरे भारत में रासायनिक मुक्त कृषि को बढ़ावा दे रहा है।",
     date: "2026-02-10",
     source: "Ministry of Agriculture",
-    url: "#",
+    url: "https://agricoop.nic.in/",
     category: "news",
   },
   {
@@ -108,7 +108,7 @@ const staticData: NewsItem[] = [
     descHi: "इलेक्ट्रॉनिक राष्ट्रीय कृषि बाज़ार (e-NAM) पर 2 करोड़ किसान पंजीकरण पार हो गए हैं, जो कृषि वस्तुओं की पारदर्शी ऑनलाइन ट्रेडिंग सक्षम बना रहा है।",
     date: "2026-02-05",
     source: "Agri Ministry",
-    url: "#",
+    url: "https://enam.gov.in/",
     category: "scheme",
     tag: "e-NAM",
   },
@@ -117,8 +117,61 @@ const staticData: NewsItem[] = [
 const NewsSchemes = () => {
   const { t, language } = useLanguage();
   const [tab, setTab] = useState("all");
+  const [data, setData] = useState<NewsItem[]>(staticData);
+  const [loading, setLoading] = useState(true);
 
-  const filtered = tab === "all" ? staticData : staticData.filter((item) => item.category === tab);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [newsRes, schemesRes] = await Promise.all([
+          fetch("http://localhost:8000/government/news"),
+          fetch("http://localhost:8000/government/schemes")
+        ]);
+
+        if (newsRes.ok && schemesRes.ok) {
+          const newsData = await newsRes.json();
+          const schemesData = await schemesRes.json();
+
+          const mappedNews: NewsItem[] = newsData.map((item: any) => ({
+            id: `news-${item.id}`,
+            titleEn: item.title,
+            titleHi: item.title,
+            descEn: item.summary || item.title,
+            descHi: item.summary || item.title,
+            date: item.published_at || new Date().toISOString(),
+            source: item.source_name || "Government Portal",
+            url: item.document_url || "https://pib.gov.in/",
+            category: "news",
+            tag: item.department || "General",
+          }));
+
+          const mappedSchemes: NewsItem[] = schemesData.map((item: any) => ({
+            id: `scheme-${item.id}`,
+            titleEn: item.name,
+            titleHi: item.name,
+            descEn: item.description || item.benefit || item.name,
+            descHi: item.description || item.benefit || item.name,
+            date: item.start_date || new Date().toISOString(),
+            source: item.department || "Govt Scheme",
+            url: item.official_source_url || item.application_url || "https://pib.gov.in/",
+            category: "scheme",
+            tag: item.department || "Scheme",
+          }));
+
+          // Merge fetched data with static data as fallback/placeholder if DB is empty
+          setData([...mappedNews, ...mappedSchemes, ...staticData]);
+        }
+      } catch (error) {
+        console.error("Failed to fetch government data", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  const filtered = tab === "all" ? data : data.filter((item) => item.category === tab);
 
   return (
     <AppLayout>
@@ -142,11 +195,14 @@ const NewsSchemes = () => {
 
         <div className="space-y-4">
           {filtered.map((item) => (
-            <article
+            <a
               key={item.id}
-              className="bg-card border border-border rounded-xl p-5 shadow-card hover:shadow-card-hover transition-all duration-200"
+              href={item.url !== "#" ? item.url : undefined}
+              target={item.url !== "#" ? "_blank" : undefined}
+              rel={item.url !== "#" ? "noopener noreferrer" : undefined}
+              className="block bg-card border border-border rounded-xl p-5 shadow-card hover:shadow-card-hover hover:border-primary/30 transition-all duration-200 cursor-pointer"
             >
-              <div className="flex items-start justify-between gap-4">
+              <article className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-2 flex-wrap">
                     <Badge variant={item.category === "scheme" ? "default" : "secondary"}>
@@ -181,16 +237,13 @@ const NewsSchemes = () => {
                     <span>{item.source}</span>
                   </div>
                 </div>
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="shrink-0 p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+                <div
+                  className="shrink-0 p-2 rounded-lg text-muted-foreground hover:text-primary transition-colors"
                 >
                   <ExternalLink className="h-4 w-4" />
-                </a>
-              </div>
-            </article>
+                </div>
+              </article>
+            </a>
           ))}
         </div>
       </div>
