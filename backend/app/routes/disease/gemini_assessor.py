@@ -1,12 +1,16 @@
 import os
 import json
 import logging
+from dotenv import load_dotenv
 import google.generativeai as genai
 from PIL import Image
 import io
 import numpy as np
 
 logger = logging.getLogger(__name__)
+
+# Ensure env variables are loaded before reading them
+load_dotenv()
 
 # Re-use the key from environment
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
@@ -16,7 +20,8 @@ if GEMINI_API_KEY:
 class GeminiAssessor:
     def __init__(self):
         # We enforce JSON output
-        self.model = genai.GenerativeModel("gemini-2.5-flash")
+        model_name = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+        self.model = genai.GenerativeModel(model_name)
 
     def assess_disease(self, img_array: np.ndarray) -> dict:
         """
