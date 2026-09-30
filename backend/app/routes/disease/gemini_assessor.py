@@ -9,18 +9,19 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-# Ensure env variables are loaded before reading them
-load_dotenv()
+# Ensure env variables are loaded before reading them (override to pick up changes)
+load_dotenv(override=True)
 
 # Re-use the key from environment
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+print(f"DEBUG [GeminiAssessor]: Loaded API Key starting with: {GEMINI_API_KEY[:5] if GEMINI_API_KEY else 'NONE'}")
 if GEMINI_API_KEY:
     genai.configure(api_key=GEMINI_API_KEY)
 
 class GeminiAssessor:
     def __init__(self):
         # We enforce JSON output
-        model_name = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+        model_name = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
         self.model = genai.GenerativeModel(model_name)
 
     def assess_disease(self, img_array: np.ndarray) -> dict:
@@ -68,7 +69,8 @@ class GeminiAssessor:
             }
 
         except Exception as e:
-            logger.error(f"Gemini assessment failed: {e}")
+            logger.error(f"Gemini assessment failed: {e}", exc_info=True)
+            print(f"CRITICAL GEMINI ERROR: {e}")
             return {"success": False, "error": str(e)}
 
 gemini_assessor = GeminiAssessor()
