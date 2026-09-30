@@ -49,7 +49,7 @@ export interface DiseasePrediction {
 }
 
 export const diseaseService = {
-  predict: (file: File, selectedLeafIndex?: number, cropName?: string) => {
+  predict: (file: File, selectedLeafIndex?: number, cropName?: string, language?: string) => {
     const formData = new FormData();
     formData.append("file", file);
     if (selectedLeafIndex !== undefined) {
@@ -58,10 +58,19 @@ export const diseaseService = {
     if (cropName) {
       formData.append("crop_name", cropName);
     }
+    if (language) {
+      formData.append("language", language);
+    }
     return api.post<DiseasePrediction>("/disease/predict", formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
+    });
+  },
+  translateResult: (data: any, language: string) => {
+    return api.post<any>("/disease/translate", {
+      data: data,
+      target_language: language,
     });
   },
 };

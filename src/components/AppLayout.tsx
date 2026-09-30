@@ -154,14 +154,14 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
                   <DropdownMenuItem onClick={() => setShowProfileModal(true)} className="flex items-center justify-between py-2.5 px-3 cursor-pointer rounded-lg">
                     <div className="flex items-center gap-3">
                       <User className="h-4 w-4 text-muted-foreground" />
-                      <span>My Profile</span>
+                      <span>{t("nav.myProfile")}</span>
                     </div>
                     <ChevronRight className="h-4 w-4 text-muted-foreground opacity-50" />
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setShowSettingsModal(true)} className="flex items-center justify-between py-2.5 px-3 cursor-pointer rounded-lg">
                     <div className="flex items-center gap-3">
                       <Settings className="h-4 w-4 text-muted-foreground" />
-                      <span>Settings</span>
+                      <span>{t("nav.settings")}</span>
                     </div>
                     <ChevronRight className="h-4 w-4 text-muted-foreground opacity-50" />
                   </DropdownMenuItem>
@@ -171,7 +171,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
                   >
                     <div className="flex items-center gap-3">
                       <Bell className="h-4 w-4 text-muted-foreground" />
-                      <span>Notification</span>
+                      <span>{t("nav.notification")}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-muted-foreground">
@@ -188,7 +188,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
                 <DropdownMenuSeparator className="mx-1" />
                 <DropdownMenuItem onClick={handleLogout} className="flex items-center gap-3 py-2.5 px-3 cursor-pointer rounded-lg text-destructive focus:bg-destructive focus:text-destructive-foreground">
                   <LogOut className="h-4 w-4" />
-                  <span>Log Out</span>
+                  <span>{t("nav.logOut")}</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Store, User as UserIcon, Phone, MessageCircle, MapPin } from "lucide-react";
 import type { VendorProfileOut } from "@/services/api";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface VendorProfileFormProps {
   initialData?: VendorProfileOut | null;
@@ -17,6 +18,7 @@ export const VendorProfileForm = ({
   saving,
   onCancel,
 }: VendorProfileFormProps) => {
+  const { t } = useLanguage();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
@@ -56,7 +58,7 @@ export const VendorProfileForm = ({
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Your name or business name"
+              placeholder={t("profile.placeholder.businessName")}
               className="w-full pl-9 pr-3 py-2.5 bg-background border border-border rounded-lg text-sm
                 placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
                 focus:border-primary"
@@ -86,7 +88,7 @@ export const VendorProfileForm = ({
               type="tel"
               value={whatsapp}
               onChange={(e) => setWhatsapp(e.target.value)}
-              placeholder="Same as phone if blank"
+              placeholder={t("profile.placeholder.sameAsPhone")}
               className="w-full pl-9 pr-3 py-2.5 bg-background border border-border rounded-lg text-sm
                 placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
                 focus:border-primary"
@@ -94,14 +96,14 @@ export const VendorProfileForm = ({
           </div>
         </div>
         <div>
-          <label className="text-xs font-medium text-foreground mb-1 block">State *</label>
+          <label className="text-xs font-medium text-foreground mb-1 block">{t("marketplace.stateReq")}</label>
           <select
             value={state}
             onChange={(e) => setState(e.target.value)}
             className="w-full px-3 py-2.5 bg-background border border-border rounded-lg text-sm
               focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
           >
-            <option value="">Select state</option>
+            <option value="">{t("marketplace.selectState")}</option>
             {states.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </div>
@@ -113,7 +115,7 @@ export const VendorProfileForm = ({
               type="text"
               value={district}
               onChange={(e) => setDistrict(e.target.value)}
-              placeholder="e.g. Ahmedabad, Pune"
+              placeholder={t("profile.placeholder.cities")}
               className="w-full pl-9 pr-3 py-2.5 bg-background border border-border rounded-lg text-sm
                 placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
                 focus:border-primary"
@@ -138,9 +140,7 @@ export const VendorProfileForm = ({
             onClick={onCancel}
             className="px-5 py-2.5 bg-secondary text-secondary-foreground rounded-xl text-sm font-medium
               hover:bg-secondary/80 transition-colors"
-          >
-            Cancel
-          </button>
+          >{t("common.cancel")}</button>
         )}
       </div>
     </div>

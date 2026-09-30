@@ -13,6 +13,7 @@ import {
   type VendorProfileOut,
 } from "@/services/api";
 import { VendorProfileForm } from "@/components/VendorProfileForm";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 // ---------------------------------------------------------------------------
 // Tag Input Component
@@ -36,6 +37,7 @@ const TagInput = ({
   );
 
   const addTag = (name: string) => {
+  const { t } = useLanguage();
     const normalized = name.trim().toLowerCase();
     if (normalized && !selectedTags.includes(normalized)) {
       onChange([...selectedTags, normalized]);
@@ -195,7 +197,7 @@ const ImageUploader = ({
             ) : (
               <>
                 <Upload className="h-5 w-5" />
-                <span className="text-[10px]">Upload</span>
+                <span className="text-[10px]">{t("common.upload")}</span>
               </>
             )}
           </button>
@@ -208,7 +210,7 @@ const ImageUploader = ({
         onChange={handleUpload}
         className="hidden"
       />
-      <p className="text-[11px] text-muted-foreground">Up to 3 images. Click to upload.</p>
+      <p className="text-[11px] text-muted-foreground">{t("marketplace.upTo3Images")}</p>
     </div>
   );
 };
@@ -364,9 +366,7 @@ const CreateListing = () => {
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground
             transition-colors mb-4"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Back
-        </button>
+          <ArrowLeft className="h-4 w-4" />{t("common.back")}</button>
 
         <h1 className="text-xl md:text-2xl font-display font-bold text-foreground mb-6">
           {isEdit ? "Edit Listing" : "Create a New Listing"}
@@ -381,12 +381,12 @@ const CreateListing = () => {
         <form onSubmit={handleSubmit} className="space-y-5 max-w-3xl">
           {/* Title */}
           <div>
-            <label className="text-xs font-medium text-foreground mb-1 block">Title *</label>
+            <label className="text-xs font-medium text-foreground mb-1 block">{t("marketplace.titleReq")}</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Organic Neem Fertilizer 10kg"
+              placeholder={t("marketplace.placeholder.title")}
               maxLength={200}
               className="w-full px-4 py-2.5 bg-card border border-border rounded-xl text-sm
                 placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
@@ -396,7 +396,7 @@ const CreateListing = () => {
 
           {/* Description */}
           <div>
-            <label className="text-xs font-medium text-foreground mb-1 block">Description</label>
+            <label className="text-xs font-medium text-foreground mb-1 block">{t("marketplace.description")}</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -429,7 +429,7 @@ const CreateListing = () => {
               </div>
             </div>
             <div>
-              <label className="text-xs font-medium text-foreground mb-1 block">Condition *</label>
+              <label className="text-xs font-medium text-foreground mb-1 block">{t("marketplace.conditionReq")}</label>
               <div className="flex gap-2">
                 {["New", "Used", "Refurbished"].map((c) => (
                   <button
@@ -451,31 +451,31 @@ const CreateListing = () => {
 
           {/* Tags */}
           <div>
-            <label className="text-xs font-medium text-foreground mb-1 block">Tags</label>
+            <label className="text-xs font-medium text-foreground mb-1 block">{t("marketplace.tags")}</label>
             <TagInput allTags={allTags} selectedTags={selectedTags} onChange={setSelectedTags} />
           </div>
 
           {/* Location */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-medium text-foreground mb-1 block">State *</label>
+              <label className="text-xs font-medium text-foreground mb-1 block">{t("marketplace.stateReq")}</label>
               <select
                 value={listingState}
                 onChange={(e) => setListingState(e.target.value)}
                 className="w-full px-3 py-2.5 bg-card border border-border rounded-xl text-sm
                   focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
               >
-                <option value="">Select state</option>
+                <option value="">{t("marketplace.selectState")}</option>
                 {states.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </div>
             <div>
-              <label className="text-xs font-medium text-foreground mb-1 block">District / City</label>
+              <label className="text-xs font-medium text-foreground mb-1 block">{t("marketplace.districtCity")}</label>
               <input
                 type="text"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                placeholder="e.g. Ahmedabad"
+                placeholder={t("marketplace.placeholder.city")}
                 className="w-full px-4 py-2.5 bg-card border border-border rounded-xl text-sm
                   placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
                   focus:border-primary transition-all"
@@ -485,7 +485,7 @@ const CreateListing = () => {
 
           {/* Images */}
           <div>
-            <label className="text-xs font-medium text-foreground mb-1 block">Product Images</label>
+            <label className="text-xs font-medium text-foreground mb-1 block">{t("marketplace.productImages")}</label>
             <ImageUploader images={images} onChange={setImages} />
           </div>
 
@@ -506,9 +506,7 @@ const CreateListing = () => {
               onClick={() => navigate(-1)}
               className="px-4 py-2.5 bg-secondary text-secondary-foreground rounded-xl text-sm font-medium
                 hover:bg-secondary/80 transition-colors"
-            >
-              Cancel
-            </button>
+            >{t("common.cancel")}</button>
           </div>
         </form>
       </PageTransition>

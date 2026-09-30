@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Upload, X, AlertTriangle, AlertCircle, RefreshCw, ThumbsUp, ThumbsDown, UserCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -15,7 +15,7 @@ import { TopPredictionsChart } from "@/components/disease/TopPredictionsChart";
 type Status = "idle" | "uploading" | "quality_rejected" | "needs_selection" | "complete" | "error";
 
 export default function DiseaseDetection() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { toast } = useToast();
   
   const [file, setFile] = useState<File | null>(null);
@@ -24,6 +24,24 @@ export default function DiseaseDetection() {
   const [result, setResult] = useState<DiseasePrediction | null>(null);
   const [errorMessage, setErrorMessage] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const lastLanguage = useRef(language);
+
+  useEffect(() => {
+    if (language !== lastLanguage.current && result && (result.status === "complete" || result.status === "needs_selection")) {
+      const translateCurrentResult = async () => {
+        try {
+          const transRes = await diseaseService.translateResult(result, language);
+          setResult(transRes.data);
+          lastLanguage.current = language;
+        } catch (error) {
+          console.error("Translation failed", error);
+        }
+      };
+      translateCurrentResult();
+    } else {
+      lastLanguage.current = language;
+    }
+  }, [language, result]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -50,7 +68,7 @@ export default function DiseaseDetection() {
     setStatus("uploading");
     
     try {
-      const response = await diseaseService.predict(file, selectedLeafIndex);
+      const response = await diseaseService.predict(file, selectedLeafIndex, undefined, language);
       const data = response.data;
       
       setStatus(data.status);
@@ -72,18 +90,16 @@ export default function DiseaseDetection() {
       <PageTransition>
         <div className="container max-w-4xl py-8 space-y-6">
           <div className="flex flex-col gap-2">
-            <h1 className="text-3xl font-bold tracking-tight">Disease Detection</h1>
-            <p className="text-muted-foreground">
-              Upload a photo of an infected leaf to get an AI-powered diagnosis and treatment plan.
-            </p>
+            <h1 className="text-3xl font-bold tracking-tight">{t("disease.title")}</h1>
+            <p className="text-muted-foreground">{t("disease.subtitle")}</p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
             {/* Upload Section */}
             <Card className="md:col-span-1">
               <CardHeader>
-                <CardTitle>Image Upload</CardTitle>
-                <CardDescription>Take a clear photo of the leaf</CardDescription>
+                <CardTitle>{t("disease.imageUpload")}</CardTitle>
+                <CardDescription>{t("disease.takeClearPhoto")}</CardDescription>
               </CardHeader>
               <CardContent>
                 {!file ? (
@@ -92,8 +108,8 @@ export default function DiseaseDetection() {
                     onClick={() => fileInputRef.current?.click()}
                   >
                     <Upload className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                    <p className="text-sm font-medium mb-1">Click to upload or take a photo</p>
-                    <p className="text-xs text-muted-foreground">JPEG, PNG up to 10MB</p>
+                    <p className="text-sm font-medium mb-1">{t("disease.clickToUpload")}</p>
+                    <p className="text-xs text-muted-foreground">{t("common.imageLimit")}</p>
                   </div>
                 ) : (
                   <div className="relative rounded-lg overflow-hidden border">
@@ -128,9 +144,9 @@ export default function DiseaseDetection() {
                   onClick={() => runAnalysis()}
                 >
                   {status === "uploading" ? (
-                    <><RefreshCw className="mr-2 h-4 w-4 animate-spin" /> Analyzing image...</>
+                    <><RefreshCw className="mr-2 h-4 w-4 animate-spin" />{t("disease.analyzing")}</>
                   ) : (
-                    "Analyze Leaf"
+                    t("disease.analyzeLeaf")
                   )}
                 </Button>
               </CardFooter>
@@ -142,7 +158,7 @@ export default function DiseaseDetection() {
                 <Card className="h-full flex items-center justify-center bg-muted/30">
                   <CardContent className="text-center pt-6 text-muted-foreground">
                     <AlertCircle className="mx-auto h-12 w-12 mb-4 opacity-20" />
-                    <p>Upload an image to see the analysis results here.</p>
+                    <p>{t("disease.uploadToSeeResults")}</p>
                   </CardContent>
                 </Card>
               )}
@@ -151,22 +167,19 @@ export default function DiseaseDetection() {
                 <Card className="border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900">
                   <CardHeader>
                     <CardTitle className="text-red-800 dark:text-red-400 flex items-center gap-2">
-                      <AlertTriangle className="h-5 w-5" /> Image Quality Issue
-                    </CardTitle>
+                      <AlertTriangle className="h-5 w-5" />{t("disease.qualityIssue")}</CardTitle>
                   </CardHeader>
                   <CardContent className="text-red-700 dark:text-red-300">
                     {errorMessage === "blurry" ? (
-                      <p>The image is too blurry for accurate detection. Please hold the camera steady and try again.</p>
+                      <p>{t("disease.imageTooBlurry")}</p>
                     ) : errorMessage === "too_dark" || errorMessage === "too_bright" ? (
-                      <p>The image exposure is poor. Please ensure the leaf is well lit but not under glaring sunlight.</p>
+                      <p>{t("disease.imageExposurePoor")}</p>
                     ) : (
                       <p>{errorMessage}</p>
                     )}
                   </CardContent>
                   <CardFooter>
-                    <Button variant="outline" className="w-full" onClick={clearSelection}>
-                      Retake Photo
-                    </Button>
+                    <Button variant="outline" className="w-full" onClick={clearSelection}>{t("disease.retakePhoto")}</Button>
                   </CardFooter>
                 </Card>
               )}
@@ -186,26 +199,26 @@ export default function DiseaseDetection() {
                       <ConfidenceBadge band={result.confidence_band || "gray"} />
                       {result.prediction_source && (
                         <span className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">
-                          {result.prediction_source} ENGINE
+                          {result.prediction_source === "specialist" ? t("disease.engine.specialist") : result.prediction_source === "gemini" ? t("disease.engine.gemini") : t("disease.engine.ensemble")}
                         </span>
                       )}
                     </div>
                     <CardTitle className="text-2xl">{result.diagnosis}</CardTitle>
                     <CardDescription className="capitalize font-medium text-primary">
-                      Crop: {result.crop}
+                      {t("disease.crop")}: {result.crop}
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="pt-6 space-y-6">
                     {result.severity && (
                       <div>
-                        <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2">Severity</h4>
+                        <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t("disease.severity")}</h4>
                         <p className="font-medium">{result.severity}</p>
                       </div>
                     )}
 
                     {result.visual_evidence && result.visual_evidence.length > 0 && (
                       <div>
-                        <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2">Visual Evidence</h4>
+                        <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t("disease.visualEvidence")}</h4>
                         <div className="flex flex-wrap gap-2">
                           {result.visual_evidence.map((ev, i) => (
                             <span key={i} className="inline-flex bg-secondary text-secondary-foreground px-2 py-1 rounded-md text-sm">
@@ -222,7 +235,7 @@ export default function DiseaseDetection() {
 
                     {result.recommended_action && (
                       <div className="bg-green-50 dark:bg-green-950/30 p-4 rounded-lg border border-green-200 dark:border-green-900">
-                        <h4 className="text-sm font-semibold text-green-800 dark:text-green-400 uppercase tracking-wider mb-2">Recommended Treatment</h4>
+                        <h4 className="text-sm font-semibold text-green-800 dark:text-green-400 uppercase tracking-wider mb-2">{t("disease.recommendedTreatment")}</h4>
                         <p className="text-green-900 dark:text-green-300 text-sm leading-relaxed">
                           {result.recommended_action}
                         </p>
@@ -232,17 +245,14 @@ export default function DiseaseDetection() {
                   <CardFooter className="flex flex-col gap-4 bg-muted/30 pt-6">
                     <div className="w-full flex gap-2">
                       <Button variant="outline" className="flex-1" onClick={() => toast({title: "Feedback recorded", description: "Thanks for improving the model!"})}>
-                        <ThumbsUp className="mr-2 h-4 w-4" /> Accurate
-                      </Button>
+                        <ThumbsUp className="mr-2 h-4 w-4" />{t("disease.accurate")}</Button>
                       <Button variant="outline" className="flex-1" onClick={() => toast({title: "Feedback recorded", description: "We will review this case."})}>
-                        <ThumbsDown className="mr-2 h-4 w-4" /> Incorrect
-                      </Button>
+                        <ThumbsDown className="mr-2 h-4 w-4" />{t("disease.incorrect")}</Button>
                     </div>
                     
                     {result.expert_recommended && (
                       <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-                        <UserCircle2 className="mr-2 h-4 w-4" /> Escalate to Agricultural Expert
-                      </Button>
+                        <UserCircle2 className="mr-2 h-4 w-4" />{t("disease.escalateExpert")}</Button>
                     )}
                   </CardFooter>
                 </Card>
@@ -252,8 +262,7 @@ export default function DiseaseDetection() {
                 <Card className="border-red-200 bg-red-50 dark:bg-red-950/20">
                   <CardHeader>
                     <CardTitle className="text-red-800 flex items-center gap-2">
-                      <AlertCircle className="h-5 w-5" /> Analysis Failed
-                    </CardTitle>
+                      <AlertCircle className="h-5 w-5" />{t("disease.analysisFailed")}</CardTitle>
                   </CardHeader>
                   <CardContent className="text-red-700">
                     <p>{errorMessage}</p>

@@ -91,7 +91,7 @@ export const AddHarvestDialog = ({ open, cropCycleId, cropName, onOpenChange, on
                 type="number"
                 min={0}
                 step={0.5}
-                placeholder="e.g. 500"
+                placeholder={t("farm.placeholder.500")}
                 value={form.quantity_kg || ""}
                 onChange={(e) => handleChange("quantity_kg", parseFloat(e.target.value) || 0)}
               />
@@ -102,7 +102,7 @@ export const AddHarvestDialog = ({ open, cropCycleId, cropName, onOpenChange, on
                 type="number"
                 min={0}
                 step={0.5}
-                placeholder="e.g. 25"
+                placeholder={t("farm.placeholder.25_int")}
                 value={form.price_per_kg || ""}
                 onChange={(e) => handleChange("price_per_kg", parseFloat(e.target.value) || 0)}
               />
