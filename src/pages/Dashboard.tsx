@@ -49,7 +49,7 @@ const InfoPanel = () => {
         </div>
         <div className="min-w-0">
           <p className="text-[10px] sm:text-xs text-muted-foreground flex items-center gap-1 truncate">
-            <MapPin className="h-3 w-3 shrink-0" /> {loading ? t("dashboard.loadingLocation", "Locating...") : (location?.city || t("dashboard.location"))}
+            <MapPin className="h-3 w-3 shrink-0" /> {loading ? t("dashboard.loadingLocation") : (location?.city || t("dashboard.location"))}
           </p>
           <p className="text-sm sm:text-lg font-display font-semibold text-card-foreground truncate">{t("dashboard.partlyCloudy")}</p>
         </div>
