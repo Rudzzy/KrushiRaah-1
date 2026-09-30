@@ -2,11 +2,14 @@ import { useState, useRef, useEffect } from "react";
 import { statesData } from "@/data/statesData";
 import { indiaMapPaths } from "@/data/indiaMapPaths";
 
+import { useLanguage } from "@/contexts/LanguageContext";
+
 interface IndiaMapProps {
   onStateClick: (stateId: string) => void;
 }
 
 const IndiaMap = ({ onStateClick }: IndiaMapProps) => {
+  const { t } = useLanguage();
   const [hoveredState, setHoveredState] = useState<string | null>(null);
   const [clickedState, setClickedState] = useState<string | null>(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
@@ -51,7 +54,7 @@ const IndiaMap = ({ onStateClick }: IndiaMapProps) => {
   };
 
   const getStateName = (id: string) =>
-    statesData.find((s) => s.id === id)?.name ?? id;
+    t(`state.${id}.name`) || (statesData.find((s) => s.id === id)?.name ?? id);
 
   const getFill = (id: string) => {
     if (clickedState === id) return "hsl(var(--primary))";

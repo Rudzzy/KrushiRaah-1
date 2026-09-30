@@ -4,6 +4,14 @@ import logging
 from pathlib import Path
 from huggingface_hub import snapshot_download
 from huggingface_hub.utils import GatedRepoError, HfHubHTTPError
+import huggingface_hub.utils as hf_utils
+import logging
+
+logging.getLogger("huggingface_hub").setLevel(logging.ERROR)
+try:
+    hf_utils.disable_progress_bars()
+except Exception:
+    pass
 from dotenv import load_dotenv
 
 load_dotenv()

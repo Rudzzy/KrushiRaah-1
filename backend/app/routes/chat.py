@@ -2,8 +2,10 @@ import os
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from dotenv import load_dotenv
-import google.generativeai as genai
+import warnings
+warnings.filterwarnings("ignore", category=FutureWarning, module="google")
 
+import google.generativeai as genai
 load_dotenv()
 
 router = APIRouter()

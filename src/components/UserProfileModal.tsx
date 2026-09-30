@@ -9,6 +9,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { Loader2, Camera, X } from "lucide-react";
 import { useRef } from "react";
 import { ImageCropper } from "@/components/ImageCropper";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface UserProfileModalProps {
   open: boolean;
@@ -16,6 +17,7 @@ interface UserProfileModalProps {
 }
 
 export function UserProfileModal({ open, onOpenChange }: UserProfileModalProps) {
+  const { t } = useLanguage();
   const { user, updateProfile } = useAuth();
   const { toast } = useToast();
   
@@ -138,21 +140,17 @@ export function UserProfileModal({ open, onOpenChange }: UserProfileModalProps) 
 
         <div className="space-y-5">
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="name" className="text-right text-muted-foreground text-sm font-medium">
-              Name
-            </Label>
+            <Label htmlFor="name" className="text-right text-muted-foreground text-sm font-medium">{t("profile.name")}</Label>
             <Input
               id="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="your name"
+              placeholder={t("profile.placeholder.name")}
               className="col-span-3 border-none bg-secondary/50 focus-visible:ring-1"
             />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="email" className="text-right text-muted-foreground text-sm font-medium">
-              Email account
-            </Label>
+            <Label htmlFor="email" className="text-right text-muted-foreground text-sm font-medium">{t("profile.emailAccount")}</Label>
             <Input
               id="email"
               value={user.email}
@@ -161,26 +159,22 @@ export function UserProfileModal({ open, onOpenChange }: UserProfileModalProps) 
             />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="mobile" className="text-right text-muted-foreground text-sm font-medium leading-tight">
-              Mobile number
-            </Label>
+            <Label htmlFor="mobile" className="text-right text-muted-foreground text-sm font-medium leading-tight">{t("profile.mobileNumber")}</Label>
             <Input
               id="mobile"
               value={mobileNumber}
               onChange={(e) => setMobileNumber(e.target.value)}
-              placeholder="Add number"
+              placeholder={t("profile.placeholder.addNumber")}
               className="col-span-3 border-none bg-secondary/50 focus-visible:ring-1"
             />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="location" className="text-right text-muted-foreground text-sm font-medium">
-              Location
-            </Label>
+            <Label htmlFor="location" className="text-right text-muted-foreground text-sm font-medium">{t("profile.location")}</Label>
             <Input
               id="location"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="USA"
+              placeholder={t("profile.placeholder.usa")}
               className="col-span-3 border-none bg-secondary/50 focus-visible:ring-1"
             />
           </div>

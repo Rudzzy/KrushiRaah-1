@@ -8,6 +8,7 @@ import {
 import { AppLayout } from "@/components/AppLayout";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import {
   marketplaceService,
   type MarketplaceListing,
@@ -26,6 +27,7 @@ const statusColors: Record<string, string> = {
 };
 
 const ListingDetail = () => {
+  const { t } = useLanguage();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -112,7 +114,7 @@ const ListingDetail = () => {
           <div className="flex flex-col items-center justify-center py-20">
             <Package className="h-12 w-12 text-muted-foreground/40 mb-4" />
             <h2 className="font-display font-semibold text-lg mb-2">{error || "Listing not found"}</h2>
-            <Link to="/marketplace" className="text-primary text-sm hover:underline">Back to marketplace</Link>
+            <Link to="/marketplace" className="text-primary text-sm hover:underline">{t("marketplace.backToMarketplace")}</Link>
           </div>
         </PageTransition>
       </AppLayout>
@@ -128,9 +130,7 @@ const ListingDetail = () => {
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground
             transition-colors mb-4"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Back
-        </button>
+          <ArrowLeft className="h-4 w-4" />{t("common.back")}</button>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
           {/* Left: Images + Details */}
@@ -253,7 +253,7 @@ const ListingDetail = () => {
               {/* Description */}
               {listing.description && (
                 <div>
-                  <h3 className="font-display font-semibold text-sm text-foreground mb-1">Description</h3>
+                  <h3 className="font-display font-semibold text-sm text-foreground mb-1">{t("marketplace.description")}</h3>
                   <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
                     {listing.description}
                   </p>
@@ -268,9 +268,7 @@ const ListingDetail = () => {
                     className="inline-flex items-center gap-1.5 px-3 py-2 bg-secondary text-secondary-foreground
                       rounded-lg text-xs font-medium hover:bg-secondary/80 transition-colors"
                   >
-                    <Edit className="h-3.5 w-3.5" />
-                    Edit
-                  </Link>
+                    <Edit className="h-3.5 w-3.5" />{t("common.edit")}</Link>
                   <button
                     onClick={handleStatusToggle}
                     disabled={statusUpdating}
@@ -298,9 +296,7 @@ const ListingDetail = () => {
           <div className="lg:col-span-2 space-y-4">
             <div className="bg-card border border-border rounded-xl p-5 space-y-4 sticky top-20">
               <h3 className="font-display font-semibold text-sm text-foreground flex items-center gap-2">
-                <Store className="h-4 w-4 text-primary" />
-                Seller Information
-              </h3>
+                <Store className="h-4 w-4 text-primary" />{t("marketplace.sellerInfo")}</h3>
 
               <div className="flex items-center gap-3">
                 <div className="bg-primary/10 rounded-full p-2.5">
@@ -336,9 +332,7 @@ const ListingDetail = () => {
                       bg-[#25D366] text-white rounded-xl text-sm font-medium
                       hover:bg-[#20BD5A] transition-colors"
                   >
-                    <MessageCircle className="h-4 w-4" />
-                    Message on WhatsApp
-                  </a>
+                    <MessageCircle className="h-4 w-4" />{t("marketplace.messageWhatsApp")}</a>
                 )}
               </div>
 

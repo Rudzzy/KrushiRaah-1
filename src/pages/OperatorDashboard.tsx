@@ -48,6 +48,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { setOperatorAuth } from "@/components/OperatorProtectedRoute";
 import { expertService, queryService, marketplaceService, type MarketplaceListing } from "@/services/api";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -98,6 +99,7 @@ const ExpertFormDialog = ({
   onSave: (data: any) => Promise<void>;
   expert?: Expert | null;
 }) => {
+  const { t } = useLanguage();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [languages, setLanguages] = useState<string[]>([]);
@@ -204,7 +206,7 @@ const ExpertFormDialog = ({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={onClose}>{t("common.cancel")}</Button>
           <Button onClick={handleSave} disabled={saving || !name.trim() || !phone.trim()}>
             {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
             {expert ? "Update" : "Create"}
@@ -219,6 +221,7 @@ const ExpertFormDialog = ({
 // Main Component
 // ---------------------------------------------------------------------------
 const OperatorDashboard = () => {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -519,9 +522,7 @@ const OperatorDashboard = () => {
                         setExpertFormOpen(true);
                       }}
                     >
-                      <Pencil className="h-3.5 w-3.5 mr-1" />
-                      Edit
-                    </Button>
+                      <Pencil className="h-3.5 w-3.5 mr-1" />{t("common.edit")}</Button>
                     {expert.is_active && (
                       <Button
                         variant="outline"
@@ -591,7 +592,7 @@ const OperatorDashboard = () => {
             {!loadingQueries && queries.length === 0 && (
               <div className="text-center py-12 text-muted-foreground">
                 <MessageSquare className="h-12 w-12 mx-auto mb-3 opacity-40" />
-                <p>No consultation queries yet.</p>
+                <p>{t("expert.noQueriesYet")}</p>
               </div>
             )}
 
@@ -644,7 +645,7 @@ const OperatorDashboard = () => {
                     <div className="px-5 pb-5 border-t border-border pt-4 space-y-3">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                         <div>
-                          <span className="text-muted-foreground">Problem Type:</span>{" "}
+                          <span className="text-muted-foreground">{t("expert.problemType")}</span>{" "}
                           <span className="font-medium">{q.problem_type}</span>
                         </div>
                         <div>
@@ -672,7 +673,7 @@ const OperatorDashboard = () => {
 
                       {q.description && (
                         <div>
-                          <p className="text-xs text-muted-foreground mb-1">Description</p>
+                          <p className="text-xs text-muted-foreground mb-1">{t("marketplace.description")}</p>
                           <p className="text-sm text-card-foreground bg-secondary/50 rounded-lg p-3">
                             {q.description}
                           </p>
@@ -724,7 +725,7 @@ const OperatorDashboard = () => {
               >
                 <option value="">All Statuses</option>
                 <option value="active">Active</option>
-                <option value="sold">Sold</option>
+                <option value="sold">{t("marketplace.sold")}</option>
                 <option value="expired">Expired</option>
               </select>
               <span className="text-xs text-muted-foreground ml-auto">

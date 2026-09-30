@@ -2,11 +2,14 @@ import { statesData } from "@/data/statesData";
 import { Layers, Sprout, ArrowRight, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { useLanguage } from "@/contexts/LanguageContext";
+
 interface StateInfoCardsProps {
   highlightedState: string | null;
 }
 
 const StateInfoCards = ({ highlightedState }: StateInfoCardsProps) => {
+  const { t } = useLanguage();
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {statesData.map((state) => (
@@ -24,7 +27,7 @@ const StateInfoCards = ({ highlightedState }: StateInfoCardsProps) => {
               <MapPin className="h-4 w-4 text-primary" />
             </div>
             <h3 className="text-base sm:text-lg font-display font-semibold text-card-foreground">
-              {state.name}
+              {t(`state.${state.id}.name`)}
             </h3>
           </div>
 
@@ -34,10 +37,10 @@ const StateInfoCards = ({ highlightedState }: StateInfoCardsProps) => {
               <Layers className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
               <div className="min-w-0">
                 <p className="text-[11px] sm:text-xs text-muted-foreground font-medium uppercase tracking-wide">
-                  Soil Types
+                  {t("common.soilTypes")}
                 </p>
                 <p className="text-sm text-card-foreground leading-relaxed">
-                  {state.soils.join(" · ")}
+                  {state.soils.map((s) => t(`soil.${s}`)).join(" · ")}
                 </p>
               </div>
             </div>
@@ -46,10 +49,10 @@ const StateInfoCards = ({ highlightedState }: StateInfoCardsProps) => {
               <Sprout className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
               <div className="min-w-0">
                 <p className="text-[11px] sm:text-xs text-muted-foreground font-medium uppercase tracking-wide">
-                  Major Crops & Vegetation
+                  {t("common.majorCrops")}
                 </p>
                 <p className="text-sm text-card-foreground leading-relaxed">
-                  {state.crops.join(" · ")}
+                  {state.crops.map((c) => t(`crop.${c}`)).join(" · ")}
                 </p>
               </div>
             </div>
@@ -60,7 +63,7 @@ const StateInfoCards = ({ highlightedState }: StateInfoCardsProps) => {
             to={`/state/${state.id}`}
             className="mt-4 text-xs sm:text-sm text-primary hover:text-primary/80 flex items-center gap-1 transition-colors"
           >
-            Read More <ArrowRight className="h-3 w-3" />
+            {t("common.readMore")} <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
       ))}

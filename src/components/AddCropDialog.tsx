@@ -94,7 +94,7 @@ export const AddCropDialog = ({ open, onOpenChange, onSuccess }: Props) => {
                 type="number"
                 min={0}
                 step={0.1}
-                placeholder="e.g. 2.5"
+                placeholder={t("farm.placeholder.25")}
                 value={form.field_area_acres || ""}
                 onChange={(e) => handleChange("field_area_acres", parseFloat(e.target.value) || 0)}
               />
@@ -106,9 +106,9 @@ export const AddCropDialog = ({ open, onOpenChange, onSuccess }: Props) => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Kharif">Kharif</SelectItem>
-                  <SelectItem value="Rabi">Rabi</SelectItem>
-                  <SelectItem value="Zaid">Zaid</SelectItem>
+                  <SelectItem value="Kharif">{t("farm.kharif")}</SelectItem>
+                  <SelectItem value="Rabi">{t("farm.rabi")}</SelectItem>
+                  <SelectItem value="Zaid">{t("farm.zaid")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>

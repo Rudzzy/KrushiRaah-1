@@ -154,9 +154,7 @@ const MyListings = () => {
                   className="px-4 py-2 bg-secondary text-secondary-foreground rounded-lg text-sm font-medium
                     hover:bg-secondary/80 transition-colors inline-flex items-center gap-2"
                 >
-                  <Edit className="h-4 w-4" />
-                  Edit Profile
-                </button>
+                  <Edit className="h-4 w-4" />{t("profile.editProfile")}</button>
               </div>
             )}
           </div>
@@ -197,9 +195,7 @@ const MyListings = () => {
               className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium
                 hover:bg-primary/90 transition-colors inline-flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
-              Create a listing
-            </Link>
+              <Plus className="h-4 w-4" />{t("marketplace.createListing")}</Link>
           </div>
         ) : (
           <StaggerContainer className="space-y-3">
@@ -273,18 +269,14 @@ const MyListings = () => {
                               text-secondary-foreground rounded-lg text-[11px] font-medium
                               hover:bg-secondary/80 transition-colors"
                           >
-                            <Eye className="h-3 w-3" />
-                            View
-                          </Link>
+                            <Eye className="h-3 w-3" />{t("common.view")}</Link>
                           <Link
                             to={`/marketplace/edit/${listing.id}`}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-secondary
                               text-secondary-foreground rounded-lg text-[11px] font-medium
                               hover:bg-secondary/80 transition-colors"
                           >
-                            <Edit className="h-3 w-3" />
-                            Edit
-                          </Link>
+                            <Edit className="h-3 w-3" />{t("common.edit")}</Link>
                           {listing.status !== "expired" && (
                             <button
                               onClick={() => handleStatusToggle(listing)}
@@ -294,9 +286,9 @@ const MyListings = () => {
                                 hover:bg-primary/20 transition-colors disabled:opacity-50"
                             >
                               {listing.status === "active" ? (
-                                <><CheckCircle className="h-3 w-3" /> Mark Sold</>
+                                <><CheckCircle className="h-3 w-3" />{t("marketplace.markSold")}</>
                               ) : (
-                                <><RotateCcw className="h-3 w-3" /> Re-activate</>
+                                <><RotateCcw className="h-3 w-3" />{t("marketplace.reactivate")}</>
                               )}
                             </button>
                           )}
@@ -307,9 +299,7 @@ const MyListings = () => {
                               text-destructive rounded-lg text-[11px] font-medium
                               hover:bg-destructive/20 transition-colors disabled:opacity-50 ml-auto"
                           >
-                            <Trash2 className="h-3 w-3" />
-                            Delete
-                          </button>
+                            <Trash2 className="h-3 w-3" />{t("common.delete")}</button>
                         </div>
                       </div>
                     </div>

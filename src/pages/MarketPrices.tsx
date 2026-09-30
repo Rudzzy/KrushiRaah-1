@@ -281,7 +281,7 @@ const MarketPrices = () => {
               ))}
               {filteredData.length === 0 && (
                  <tr>
-                    <td colSpan={5} className="px-6 py-8 text-center text-muted-foreground">No matches found for your search.</td>
+                    <td colSpan={5} className="px-6 py-8 text-center text-muted-foreground">{t("market.noMatches")}</td>
                  </tr>
               )}
             </tbody>
@@ -336,7 +336,7 @@ const MarketPrices = () => {
                 <Input placeholder={t("market.filterState", "Filter by State")} value={filters.state} onChange={(e) => setFilters({ ...filters, state: e.target.value })} />
                 <div className="flex gap-2">
                   <Input placeholder={t("market.filterDistrict", "District")} value={filters.district} onChange={(e) => setFilters({ ...filters, district: e.target.value })} />
-                  <Button onClick={handleSearchBrowse}><Search className="h-4 w-4 mr-2" /> Fetch</Button>
+                  <Button onClick={handleSearchBrowse}><Search className="h-4 w-4 mr-2" />{t("market.fetch")}</Button>
                 </div>
               </div>
             </div>
@@ -407,11 +407,11 @@ const MarketPrices = () => {
                <div className="flex flex-col sm:flex-row gap-4">
                   <div className="flex-1">
                      <label className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">{t("market.commodity", "Commodity")}</label>
-                     <Input placeholder="e.g. Wheat" value={compareCommodity} onChange={(e) => setCompareCommodity(e.target.value)} />
+                     <Input placeholder={t("market.placeholder.wheat")} value={compareCommodity} onChange={(e) => setCompareCommodity(e.target.value)} />
                   </div>
                   <div className="flex-[2]">
                      <label className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">{t("market.marketsToCompare", "Markets (comma separated)")}</label>
-                     <Input placeholder="e.g. Delhi, Punjab, Gujarat" value={compareMarketsStr} onChange={(e) => setCompareMarketsStr(e.target.value)} />
+                     <Input placeholder={t("market.placeholder.states")} value={compareMarketsStr} onChange={(e) => setCompareMarketsStr(e.target.value)} />
                   </div>
                   <div className="flex items-end">
                      <Button onClick={handleUpdateCompare} className="w-full sm:w-auto">{t("market.compareBtn", "Compare")}</Button>

@@ -122,10 +122,11 @@ const NewsSchemes = () => {
 
   useEffect(() => {
     const fetchData = async () => {
+      setLoading(true);
       try {
         const [newsRes, schemesRes] = await Promise.all([
-          fetch("http://localhost:8000/government/news"),
-          fetch("http://localhost:8000/government/schemes")
+          fetch(`http://localhost:8000/government/news?language=${language}`),
+          fetch(`http://localhost:8000/government/schemes?language=${language}`)
         ]);
 
         if (newsRes.ok && schemesRes.ok) {
@@ -158,8 +159,8 @@ const NewsSchemes = () => {
             tag: item.department || "Scheme",
           }));
 
-          // Merge fetched data with static data as fallback/placeholder if DB is empty
-          setData([...mappedNews, ...mappedSchemes, ...staticData]);
+          // Merge fetched data and remove static fallback
+          setData([...mappedNews, ...mappedSchemes]);
         }
       } catch (error) {
         console.error("Failed to fetch government data", error);
@@ -169,7 +170,7 @@ const NewsSchemes = () => {
     };
 
     fetchData();
-  }, []);
+  }, [language]);
 
   const filtered = tab === "all" ? data : data.filter((item) => item.category === tab);
 

@@ -10,33 +10,33 @@ interface UserSettingsModalProps {
 }
 
 export function UserSettingsModal({ open, onOpenChange }: UserSettingsModalProps) {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const { theme, setTheme } = useTheme();
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[325px] p-6 rounded-2xl border-none shadow-2xl">
         <DialogHeader className="pb-4 border-b border-border mb-4">
-          <DialogTitle className="text-lg font-semibold text-left">Settings</DialogTitle>
+          <DialogTitle className="text-lg font-semibold text-left">{t("nav.settings")}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <Label className="text-sm font-medium">Theme</Label>
+            <Label className="text-sm font-medium">{t("settings.theme")}</Label>
             <Select value={theme} onValueChange={(val: any) => setTheme(val)}>
               <SelectTrigger className="w-[120px] h-8 border-none bg-transparent shadow-none focus:ring-0 justify-end gap-2 text-muted-foreground">
                 <SelectValue placeholder="Theme" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="light">Light</SelectItem>
-                <SelectItem value="dark">Dark</SelectItem>
-                <SelectItem value="system">System</SelectItem>
+                <SelectItem value="light">{t("settings.light")}</SelectItem>
+                <SelectItem value="dark">{t("settings.dark")}</SelectItem>
+                <SelectItem value="system">{t("settings.system")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           
           <div className="flex items-center justify-between">
-            <Label className="text-sm font-medium">Language</Label>
+            <Label className="text-sm font-medium">{t("settings.language")}</Label>
             <Select value={language} onValueChange={setLanguage}>
               <SelectTrigger className="w-[140px] h-8 border-none bg-transparent shadow-none focus:ring-0 justify-end gap-2 text-muted-foreground">
                 <SelectValue placeholder="Language" />

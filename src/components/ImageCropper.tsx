@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
 import { getCroppedImg } from "@/lib/cropImage";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ImageCropperProps {
   open: boolean;
@@ -13,6 +14,7 @@ interface ImageCropperProps {
 }
 
 export function ImageCropper({ open, imageSrc, onClose, onCropComplete }: ImageCropperProps) {
+  const { t } = useLanguage();
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
@@ -81,9 +83,7 @@ export function ImageCropper({ open, imageSrc, onClose, onCropComplete }: ImageC
           </div>
 
           <div className="flex justify-end gap-2 mt-2">
-            <Button variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
+            <Button variant="outline" onClick={onClose}>{t("common.cancel")}</Button>
             <Button onClick={handleSave}>
               Apply Changes
             </Button>
