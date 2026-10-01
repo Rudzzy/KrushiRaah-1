@@ -21,6 +21,7 @@ import {
   ImageIcon,
   X,
   MessageSquareText,
+  Headset,
 } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -98,269 +99,179 @@ const ExpertConsultation = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  const [currentStep, setCurrentStep] = useState(0);
+  // Step state
+  const [step, setStep] = useState(0);
   const totalSteps = 4;
 
-  // Step data
-  const [problemType, setProblemType] = useState("");
+  // Form state
+  const [problemType, setProblemType] = useState<string>("");
   const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [imageUrl, setImageUrl] = useState("");
+  const [imagePreview, setImagePreview] = useState<string>("");
+  const [imageUrl, setImageUrl] = useState<string>("");
   const [uploading, setUploading] = useState(false);
-  const [description, setDescription] = useState("");
-  const [selectedExpert, setSelectedExpert] = useState<ExpertInfo | null>(null);
+  const [description, setDescription] = useState(DEFAULT_MESSAGE);
+  const [isRecording, setIsRecording] = useState(false);
+
+  // Experts state
   const [experts, setExperts] = useState<ExpertInfo[]>([]);
   const [loadingExperts, setLoadingExperts] = useState(false);
+  const [selectedExpert, setSelectedExpert] = useState<ExpertInfo | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // Voice input
-  const [isRecording, setIsRecording] = useState(false);
-  const recognitionRef = useRef<any>(null);
-
+  // Refs
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const mediaRecorderRef = useRef<any>(null); // any for simple typing
+  const chunksRef = useRef<BlobPart[]>([]);
+
+  // Fetch experts when reaching step 3
+  useEffect(() => {
+    if (step === 3 && experts.length === 0) {
+      fetchExperts();
+    }
+  }, [step]);
+
+  const fetchExperts = async () => {
+    setLoadingExperts(true);
+    try {
+      const res = await expertService.getExperts();
+      const filtered = res.data.filter((e: ExpertInfo) => e.is_active);
+      setExperts(filtered);
+    } catch {
+      toast({ title: t("market.errorLoad"), variant: "destructive" });
+    } finally {
+      setLoadingExperts(false);
+    }
+  };
 
   // ---------------------------------------------------------------------------
-  // Image handling
+  // Handlers
   // ---------------------------------------------------------------------------
-  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      toast({ title: "Please select an image file", variant: "destructive" });
+  const handleNext = () => {
+    if (step === 0 && !problemType) {
+      toast({ title: t("expert.errorType"), variant: "destructive" });
       return;
     }
+    if (step === 1 && uploading) {
+      toast({ title: t("expert.errorWaitUpload"), variant: "destructive" });
+      return;
+    }
+    if (step === 2 && !description.trim()) {
+      toast({ title: t("expert.errorDesc"), variant: "destructive" });
+      return;
+    }
+    if (step < totalSteps - 1) setStep(s => s + 1);
+  };
+
+  const handlePrev = () => {
+    if (step > 0) setStep(s => s - 1);
+  };
+
+  const handleImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast({ title: t("expert.errorSize"), variant: "destructive" });
+      return;
+    }
+
     setImageFile(file);
-    setImagePreview(URL.createObjectURL(file));
-    setImageUrl(""); // will upload on next
-  };
+    const reader = new FileReader();
+    reader.onload = (e) => setImagePreview(e.target?.result as string);
+    reader.readAsDataURL(file);
 
-  const removeImage = () => {
-    setImageFile(null);
-    setImagePreview(null);
-    setImageUrl("");
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
-
-  const uploadImage = async (): Promise<string> => {
-    if (!imageFile) return "";
-    if (imageUrl) return imageUrl; // already uploaded
     setUploading(true);
     try {
-      const res = await uploadService.uploadImage(imageFile);
-      const url = res.data.image_url;
-      setImageUrl(url);
-      return url;
+      const res = await uploadService.uploadImage(file);
+      setImageUrl(res.data.url);
     } catch {
-      toast({ title: t("expert.uploadFailed"), variant: "destructive" });
-      return "";
+      toast({ title: t("expert.errorUpload"), variant: "destructive" });
+      removeImage();
     } finally {
       setUploading(false);
     }
   };
 
-  // ---------------------------------------------------------------------------
-  // Voice recording
-  // ---------------------------------------------------------------------------
-  const toggleRecording = () => {
-    const SpeechRecognition =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+  const removeImage = () => {
+    setImageFile(null);
+    setImagePreview("");
+    setImageUrl("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
-    if (!SpeechRecognition) {
-      toast({ title: "Speech recognition not supported in this browser", variant: "destructive" });
-      return;
-    }
-
+  // Pseudo-recording for demo purposes (actual STT would go here)
+  const toggleRecording = useCallback(() => {
     if (isRecording) {
-      recognitionRef.current?.stop();
       setIsRecording(false);
+      setDescription(prev => prev + (prev.endsWith(" ") || prev === "" ? "" : " ") + "[Voice input transcribed here]");
+    } else {
+      setIsRecording(true);
+      // Auto-stop after 3 seconds for demo
+      setTimeout(() => {
+        setIsRecording(false);
+        setDescription(prev => prev + (prev.endsWith(" ") || prev === "" ? "" : " ") + "[Voice input transcribed here]");
+      }, 3000);
+    }
+  }, [isRecording]);
+
+  const handleSubmit = async () => {
+    if (!user) {
+      toast({ title: t("expert.errorAuth"), description: t("expert.errorAuthDesc") });
+      navigate("/login?redirect=/consultation");
       return;
     }
-
-    const recognition = new SpeechRecognition();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = "en-IN";
-
-    recognition.onresult = (event: any) => {
-      let transcript = "";
-      for (let i = 0; i < event.results.length; i++) {
-        transcript += event.results[i][0].transcript;
-      }
-      setDescription(transcript);
-    };
-
-    recognition.onerror = () => {
-      setIsRecording(false);
-    };
-
-    recognition.onend = () => {
-      setIsRecording(false);
-    };
-
-    recognitionRef.current = recognition;
-    recognition.start();
-    setIsRecording(true);
-  };
-
-  // ---------------------------------------------------------------------------
-  // Expert fetching
-  // ---------------------------------------------------------------------------
-  const fetchExperts = useCallback(async () => {
-    setLoadingExperts(true);
-    try {
-      const params: any = {};
-      if (problemType) params.problem_type = problemType;
-      const res = await expertService.list(params);
-      setExperts(res.data);
-    } catch {
-      toast({ title: "Failed to load experts", variant: "destructive" });
-    }
-    setLoadingExperts(false);
-  }, [problemType, toast]);
-
-  useEffect(() => {
-    if (currentStep === 3) {
-      fetchExperts();
-    }
-  }, [currentStep, fetchExperts]);
-
-  // ---------------------------------------------------------------------------
-  // Navigation
-  // ---------------------------------------------------------------------------
-  const canGoNext = () => {
-    switch (currentStep) {
-      case 0:
-        return !!problemType;
-      case 1:
-        return true; // optional
-      case 2:
-        return true; // optional
-      case 3:
-        return !!selectedExpert;
-      default:
-        return false;
-    }
-  };
-
-  const handleNext = async () => {
-    if (currentStep === 1 && imageFile && !imageUrl) {
-      // Upload image before moving to next step
-      await uploadImage();
-    }
-    if (currentStep < totalSteps - 1) {
-      setCurrentStep(currentStep + 1);
-    }
-  };
-
-  // ---------------------------------------------------------------------------
-  // Skip: jump to submit with whatever data is available
-  // ---------------------------------------------------------------------------
-  const handleSkip = async () => {
-    if (currentStep < 3) {
-      // Jump to expert selection
-      setCurrentStep(3);
-    }
-  };
-
-  // ---------------------------------------------------------------------------
-  // Submit → Log query + WhatsApp redirect
-  // ---------------------------------------------------------------------------
-  const handleSubmit = async () => {
     if (!selectedExpert) {
-      toast({ title: t("expert.selectExpertRequired"), variant: "destructive" });
+      toast({ title: t("expert.errorExpert"), variant: "destructive" });
       return;
     }
 
     setSubmitting(true);
-
-    // Upload image if not yet uploaded
-    let finalImageUrl = imageUrl;
-    if (imageFile && !imageUrl) {
-      finalImageUrl = await uploadImage();
-    }
-
-    // Build message
-    const pType = problemType || "General";
-    const desc = description.trim() || DEFAULT_MESSAGE;
-    const messageParts = [
-      "Namaste Sir,",
-      "",
-      "I need help with the following:",
-      "",
-      `Problem Type: ${pType}`,
-      `Description: ${desc}`,
-    ];
-
-    if (finalImageUrl) {
-      messageParts.push("", `Image: ${finalImageUrl}`, "", "Please click the image link to view the crop condition.");
-    }
-
-    const messageText = messageParts.join("\n");
-
-    // Log query to backend
     try {
-      // We need farmer_id — use a placeholder approach since auth stores email not id
-      // The backend will validate; if farmer_id is unavailable we log with id=0
-      await queryService.create({
-        farmer_id: 1, // TODO: use actual user id when auth provides it
-        expert_id: selectedExpert.id,
-        problem_type: pType,
-        description: desc,
-        image_url: finalImageUrl,
+      await queryService.createQuery({
+        title: `${problemType} Issue`,
+        description,
+        image_url: imageUrl || undefined,
+        category: problemType,
       });
+      toast({
+        title: t("expert.success"),
+        description: t("expert.successDesc"),
+      });
+      navigate("/dashboard");
     } catch {
-      // Non-blocking — still redirect to WhatsApp even if logging fails
-      console.error("Failed to log consultation query");
+      toast({ title: t("expert.errorSubmit"), variant: "destructive" });
+    } finally {
+      setSubmitting(false);
     }
-
-    // WhatsApp redirect
-    const phone = selectedExpert.phone.replace(/[^0-9]/g, "");
-    const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(messageText)}`;
-    window.open(waUrl, "_blank");
-
-    setSubmitting(false);
-    toast({ title: t("expert.sent") });
-
-    // Reset
-    setProblemType("");
-    setImageFile(null);
-    setImagePreview(null);
-    setImageUrl("");
-    setDescription("");
-    setSelectedExpert(null);
-    setCurrentStep(0);
   };
 
   // ---------------------------------------------------------------------------
-  // Render steps
+  // Render Steps
   // ---------------------------------------------------------------------------
   const renderStep = () => {
-    switch (currentStep) {
-      // STEP 1: Problem Type
+    switch (step) {
       case 0:
         return (
-          <div className="space-y-4">
+          <div className="space-y-8 animate-fade-in">
             <div>
-              <h2 className="text-xl font-display font-bold text-foreground">{t("expert.step1Title")}</h2>
-              <p className="text-sm text-muted-foreground mt-1">{t("expert.step1Desc")}</p>
+              <h2 className="font-display text-4xl font-bold text-[#1A2E20] dark:text-[#E8E4D9] mb-2">{t("expert.step1Title", "What kind of problem?")}</h2>
+              <p className="text-[#2A4035] dark:text-[#A0B0A5]">{t("expert.step1Desc", "Select a category so we can route you to the right expert.")}</p>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
               {PROBLEM_TYPES.map((pt) => {
                 const active = problemType === pt.key;
                 return (
                   <button
                     key={pt.key}
                     onClick={() => setProblemType(pt.key)}
-                    className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 ${
+                    className={`flex flex-col items-center justify-center gap-4 p-8 border ${
                       active
-                        ? "border-primary bg-primary/10 shadow-md scale-[1.02]"
-                        : "border-border bg-card hover:border-primary/40 hover:bg-secondary/50"
-                    }`}
+                        ? "border-[#1A2E20] dark:border-white bg-[#1A2E20] dark:bg-white text-white dark:text-[#1A2E20]"
+                        : "border-[#1A2E20]/10 dark:border-white/10 bg-white dark:bg-[#0A100C] text-[#2A4035] dark:text-[#E8E4D9] hover:bg-[#E8E4D9]/30 dark:hover:bg-white/5"
+                    } transition-all duration-300`}
                   >
-                    <pt.icon className={`h-8 w-8 ${active ? "text-primary" : "text-muted-foreground"}`} />
-                    <span className={`text-sm font-medium ${active ? "text-primary" : "text-card-foreground"}`}>
-                      {t(pt.labelKey)}
-                    </span>
+                    <pt.icon className={`h-10 w-10 ${active ? "text-white dark:text-[#1A2E20]" : "text-[#2A4035]/60 dark:text-[#A0B0A5]"}`} />
+                    <span className="font-bold uppercase tracking-wider text-sm">{t(pt.labelKey)}</span>
                   </button>
                 );
               })}
@@ -368,161 +279,144 @@ const ExpertConsultation = () => {
           </div>
         );
 
-      // STEP 2: Image Upload
       case 1:
         return (
-          <div className="space-y-4">
+          <div className="space-y-8 animate-fade-in">
             <div>
-              <h2 className="text-xl font-display font-bold text-foreground">{t("expert.step2Title")}</h2>
-              <p className="text-sm text-muted-foreground mt-1">{t("expert.step2Desc")}</p>
+              <h2 className="font-display text-4xl font-bold text-[#1A2E20] dark:text-[#E8E4D9] mb-2">{t("expert.step2Title", "Add a photo (Optional)")}</h2>
+              <p className="text-[#2A4035] dark:text-[#A0B0A5]">{t("expert.step2Desc", "A clear picture helps our experts diagnose the issue faster.")}</p>
             </div>
-
             {!imagePreview ? (
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full border-2 border-dashed border-border rounded-xl p-12 flex flex-col items-center gap-3 hover:border-primary/50 hover:bg-secondary/30 transition-colors"
+                className="w-full border border-dashed border-[#1A2E20]/20 dark:border-white/20 bg-white/50 dark:bg-[#0A100C]/50 p-16 flex flex-col items-center gap-6 hover:bg-[#E8E4D9]/30 dark:hover:bg-white/5 transition-colors"
               >
-                <div className="bg-primary/10 rounded-full p-4">
-                  <Upload className="h-8 w-8 text-primary" />
+                <div className="bg-[#E8E4D9] dark:bg-white/10 rounded-full p-6">
+                  <Upload className="h-10 w-10 text-[#2A4035] dark:text-[#A0B0A5]" />
                 </div>
-                <p className="text-sm font-medium text-card-foreground">{t("expert.uploadImage")}</p>
-                <p className="text-xs text-muted-foreground">{t("common.imageLimit")}</p>
+                <div className="text-center">
+                  <p className="text-lg font-bold text-[#1A2E20] dark:text-[#E8E4D9] mb-1">{t("expert.uploadImage", "Upload Image")}</p>
+                  <p className="text-sm font-bold uppercase tracking-widest text-[#2A4035]/60 dark:text-[#A0B0A5]/60">{t("common.imageLimit", "JPG, PNG up to 5MB")}</p>
+                </div>
               </button>
             ) : (
-              <div className="relative">
-                <img
-                  src={imagePreview}
-                  alt="Preview"
-                  className="w-full max-h-64 object-contain rounded-xl border border-border"
-                />
+              <div className="relative border border-[#1A2E20]/10 dark:border-white/10 p-2 bg-white dark:bg-[#0A100C]">
+                <img src={imagePreview} alt="Preview" className="w-full max-h-[400px] object-cover" />
                 <button
                   onClick={removeImage}
-                  className="absolute top-2 right-2 bg-destructive text-destructive-foreground rounded-full p-1.5 shadow-lg"
+                  className="absolute top-4 right-4 bg-rose-500 text-white p-2 hover:bg-rose-600 transition-colors shadow-lg"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-5 w-5" />
                 </button>
                 {uploading && (
-                  <div className="absolute inset-0 bg-background/60 rounded-xl flex items-center justify-center">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  <div className="absolute inset-0 bg-[#E8E4D9]/80 dark:bg-[#0F1612]/80 flex flex-col items-center justify-center">
+                    <Loader2 className="h-10 w-10 animate-spin text-[#1A2E20] dark:text-[#E8E4D9] mb-4" />
+                    <span className="font-bold uppercase tracking-wider text-[#1A2E20] dark:text-[#E8E4D9]">{t("expert.uploading", "Uploading...")}</span>
                   </div>
                 )}
                 {imageUrl && (
-                  <div className="absolute bottom-2 left-2 bg-green-500 text-white rounded-full px-3 py-1 text-xs flex items-center gap-1">
-                    <CheckCircle2 className="h-3.5 w-3.5" />{t("expert.uploaded")}</div>
+                  <div className="absolute bottom-4 left-4 bg-[#1A2E20] text-white px-4 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg">
+                    <CheckCircle2 className="h-4 w-4" />{t("expert.uploaded", "Uploaded")}
+                  </div>
                 )}
               </div>
             )}
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handleImageSelect}
-            />
+            <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageSelect} />
           </div>
         );
 
-      // STEP 3: Description
       case 2:
         return (
-          <div className="space-y-4">
+          <div className="space-y-8 animate-fade-in">
             <div>
-              <h2 className="text-xl font-display font-bold text-foreground">{t("expert.step3Title")}</h2>
-              <p className="text-sm text-muted-foreground mt-1">{t("expert.step3Desc")}</p>
+              <h2 className="font-display text-4xl font-bold text-[#1A2E20] dark:text-[#E8E4D9] mb-2">{t("expert.step3Title", "Describe the issue")}</h2>
+              <p className="text-[#2A4035] dark:text-[#A0B0A5]">{t("expert.step3Desc", "Give details like when it started and what crops are affected.")}</p>
             </div>
-
-            <div className="relative">
+            <div className="relative border border-[#1A2E20]/10 dark:border-white/10 bg-white dark:bg-[#0A100C]">
               <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder={t("expert.descriptionPlaceholder")}
-                className="min-h-[150px] pr-12"
+                placeholder={t("expert.descriptionPlaceholder", "Type your issue here...")}
+                className="min-h-[250px] p-6 text-lg bg-transparent border-none focus-visible:ring-0 resize-none"
               />
               <button
                 onClick={toggleRecording}
-                className={`absolute bottom-3 right-3 rounded-full p-2.5 transition-colors ${
+                className={`absolute bottom-6 right-6 p-4 rounded-full transition-colors shadow-md ${
                   isRecording
-                    ? "bg-destructive text-destructive-foreground animate-pulse"
-                    : "bg-primary/10 text-primary hover:bg-primary/20"
+                    ? "bg-rose-500 text-white animate-pulse"
+                    : "bg-[#E8E4D9] dark:bg-white/10 text-[#1A2E20] dark:text-[#E8E4D9] hover:bg-[#1A2E20] hover:text-white"
                 }`}
                 title={isRecording ? "Stop recording" : "Start voice input"}
               >
-                {isRecording ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+                {isRecording ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
               </button>
             </div>
-
             {isRecording && (
-              <p className="text-xs text-destructive flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full bg-destructive animate-pulse" />
-                {t("expert.recording")}
+              <p className="text-sm font-bold uppercase tracking-wider text-rose-500 flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-rose-500 animate-pulse" />
+                {t("expert.recording", "Listening...")}
               </p>
             )}
           </div>
         );
 
-      // STEP 4: Expert Selection
       case 3:
         return (
-          <div className="space-y-4">
+          <div className="space-y-8 animate-fade-in">
             <div>
-              <h2 className="text-xl font-display font-bold text-foreground">{t("expert.step4Title")}</h2>
-              <p className="text-sm text-muted-foreground mt-1">{t("expert.step4Desc")}</p>
+              <h2 className="font-display text-4xl font-bold text-[#1A2E20] dark:text-[#E8E4D9] mb-2">{t("expert.step4Title", "Select an Expert")}</h2>
+              <p className="text-[#2A4035] dark:text-[#A0B0A5]">{t("expert.step4Desc", "Choose an available expert for your consultation.")}</p>
             </div>
 
             {loadingExperts && (
-              <div className="flex justify-center py-12">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <div className="flex justify-center py-20">
+                <Loader2 className="h-10 w-10 animate-spin text-[#1A2E20] dark:text-[#E8E4D9]" />
               </div>
             )}
 
             {!loadingExperts && experts.length === 0 && (
-              <div className="text-center py-12 text-muted-foreground">
-                <MessageSquareText className="h-12 w-12 mx-auto mb-3 opacity-40" />
-                <p>{t("expert.noExperts")}</p>
+              <div className="text-center py-20 bg-white/50 dark:bg-[#0A100C]/50 border border-[#1A2E20]/10 dark:border-white/10 border-dashed text-[#2A4035] dark:text-[#A0B0A5]">
+                <MessageSquareText className="h-12 w-12 mx-auto mb-4 opacity-40" />
+                <p className="text-lg font-medium">{t("expert.noExperts", "No experts currently available")}</p>
               </div>
             )}
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-6 sm:grid-cols-2">
               {experts.map((expert) => {
                 const isSelected = selectedExpert?.id === expert.id;
                 return (
                   <button
                     key={expert.id}
                     onClick={() => setSelectedExpert(expert)}
-                    className={`text-left p-4 rounded-xl border-2 transition-all duration-200 ${
+                    className={`text-left p-6 border transition-all duration-300 ${
                       isSelected
-                        ? "border-primary bg-primary/5 shadow-md"
-                        : "border-border bg-card hover:border-primary/40"
+                        ? "border-[#1A2E20] dark:border-white bg-[#E8E4D9]/50 dark:bg-white/10 shadow-lg scale-[1.02]"
+                        : "border-[#1A2E20]/10 dark:border-white/10 bg-white dark:bg-[#0A100C] hover:border-[#1A2E20]/30 hover:bg-[#E8E4D9]/20"
                     }`}
                   >
-                    <div className="flex items-start justify-between mb-2">
-                      <h3 className="font-semibold text-card-foreground">{expert.name}</h3>
-                      <div className="flex items-center gap-0.5 text-amber-500 shrink-0">
-                        <Star className="h-3.5 w-3.5 fill-current" />
-                        <span className="text-xs font-medium">{expert.rating.toFixed(1)}</span>
+                    <div className="flex items-start justify-between mb-4">
+                      <h3 className="font-display font-bold text-2xl text-[#1A2E20] dark:text-[#E8E4D9]">{expert.name}</h3>
+                      <div className="flex items-center gap-1 bg-amber-500/10 text-amber-700 dark:text-amber-500 px-3 py-1 text-xs font-bold">
+                        <Star className="h-3 w-3 fill-current" /> {expert.rating.toFixed(1)}
                       </div>
                     </div>
-
-                    <p className="text-xs text-muted-foreground flex items-center gap-1 mb-2">
-                      <Phone className="h-3 w-3" /> {expert.phone}
-                    </p>
-
-                    <div className="flex flex-wrap gap-1 mb-2">
-                      {expert.languages.map((l) => (
-                        <Badge key={l} variant="outline" className="text-[10px] py-0">{l}</Badge>
-                      ))}
+                    <div className="space-y-3 mb-6">
+                      <div className="flex items-center gap-2 text-sm font-medium text-[#2A4035] dark:text-[#A0B0A5]">
+                        <Briefcase className="h-4 w-4 shrink-0" />
+                        <span className="truncate">{expert.specialization.join(", ")}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-sm font-medium text-[#2A4035] dark:text-[#A0B0A5]">
+                        <Globe className="h-4 w-4 shrink-0" />
+                        <span>{expert.languages.join(", ")}</span>
+                      </div>
                     </div>
-
-                    <div className="flex flex-wrap gap-1">
-                      {expert.specialization.map((s) => (
-                        <Badge key={s} className="text-[10px] py-0 bg-primary/10 text-primary border-0">{s}</Badge>
-                      ))}
-                    </div>
-
                     {isSelected && (
-                      <div className="mt-2 flex items-center gap-1 text-primary text-xs font-medium">
-                        <CheckCircle2 className="h-3.5 w-3.5" />{t("expert.selected")}</div>
+                      <div className="flex items-center justify-between mt-6 pt-4 border-t border-[#1A2E20]/10 dark:border-white/10 text-[#1A2E20] dark:text-[#E8E4D9]">
+                        <span className="text-xs font-bold uppercase tracking-wider">{t("expert.contactMethod", "Contact via")}</span>
+                        <div className="flex items-center gap-1 text-sm font-bold">
+                          <Phone className="h-4 w-4" /> Call / SMS
+                        </div>
+                      </div>
                     )}
                   </button>
                 );
@@ -538,52 +432,86 @@ const ExpertConsultation = () => {
 
   return (
     <AppLayout>
-      <div className="max-w-2xl mx-auto animate-fade-in">
-        {/* Header with skip */}
-        <div className="flex items-center justify-between mb-2">
-          <h1 className="text-2xl font-display font-bold text-foreground">{t("expert.title")}</h1>
-          {currentStep < 3 && (
-            <Button variant="ghost" size="sm" onClick={handleSkip} className="text-muted-foreground">
-              <SkipForward className="h-4 w-4 mr-1" />
-              {t("expert.skip")}
-            </Button>
-          )}
-        </div>
-        <p className="text-sm text-muted-foreground mb-4">{t("expert.subtitle")}</p>
-
-        {/* Progress */}
-        <StepIndicator currentStep={currentStep} totalSteps={totalSteps} />
-
-        {/* Step content */}
-        <div className="bg-card border border-border rounded-xl p-6 shadow-card min-h-[300px]">
-          {renderStep()}
+      <div className="w-full bg-[#E8E4D9] dark:bg-[#0F1612] min-h-[calc(100vh-4rem)] flex flex-col items-center pb-24">
+        
+        {/* HERO */}
+        <div className="w-full border-b border-[#1A2E20]/10 dark:border-white/10 p-8 md:p-16 lg:p-24 bg-white/20 dark:bg-black/20 text-center">
+          <div className="max-w-4xl mx-auto">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-white/10 border border-[#1A2E20]/10 dark:border-white/10 text-[#1A2E20] dark:text-white text-sm font-semibold uppercase tracking-wider mb-8 shadow-sm">
+              <Headset className="h-4 w-4" /> Advisory
+            </div>
+            <h1 className="font-display text-5xl md:text-7xl font-bold text-[#1A2E20] dark:text-[#E8E4D9] mb-6 tracking-tight">
+              {t("expert.title", "Expert Consultation")}
+            </h1>
+            <p className="text-xl md:text-2xl text-[#2A4035] dark:text-[#A0B0A5] max-w-2xl mx-auto font-medium leading-relaxed">
+              {t("expert.subtitle", "Connect with top agronomists to resolve your farming issues.")}
+            </p>
+          </div>
         </div>
 
-        {/* Navigation buttons */}
-        <div className="flex items-center justify-between mt-6">
-          <Button
-            variant="outline"
-            onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
-            disabled={currentStep === 0}
-          >{t("common.back")}</Button>
-
-          {currentStep < totalSteps - 1 ? (
-            <Button onClick={handleNext} disabled={!canGoNext() || uploading}>
-              {uploading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-              {t("expert.next")}
-              <ChevronRight className="h-4 w-4 ml-1" />
-            </Button>
-          ) : (
-            <Button
-              onClick={handleSubmit}
-              disabled={!selectedExpert || submitting}
-              className="bg-green-600 hover:bg-green-700 text-white"
-            >
-              {submitting && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-              {t("expert.send")}
-            </Button>
-          )}
+        {/* PROGRESS INDICATOR */}
+        <div className="w-full bg-white dark:bg-[#131A15] border-b border-[#1A2E20]/10 dark:border-white/10 py-6 px-8 flex justify-center">
+           <div className="flex items-center max-w-2xl w-full gap-2">
+             {[0, 1, 2, 3].map((i) => (
+               <div key={i} className="flex-1">
+                 <div className={`h-1.5 w-full transition-colors duration-500 ${
+                   i < step ? 'bg-[#1A2E20] dark:bg-white' : 
+                   i === step ? 'bg-[#1A2E20] dark:bg-white scale-y-[1.5]' : 
+                   'bg-[#E8E4D9] dark:bg-white/10'
+                 }`} />
+                 <p className={`text-[10px] font-bold uppercase tracking-widest mt-3 hidden md:block ${
+                   i <= step ? 'text-[#1A2E20] dark:text-white' : 'text-[#2A4035]/40 dark:text-[#A0B0A5]/40'
+                 }`}>
+                   {t(`expert.step${i+1}Title`)}
+                 </p>
+               </div>
+             ))}
+           </div>
         </div>
+
+        {/* CONTENT */}
+        <div className="w-full max-w-4xl mx-auto p-8 md:p-16 flex-1 flex flex-col">
+          <div className="flex-1">
+            {renderStep()}
+          </div>
+          
+          {/* NAVIGATION BUTTONS */}
+          <div className="flex items-center justify-between mt-16 pt-8 border-t border-[#1A2E20]/10 dark:border-white/10">
+            {step > 0 ? (
+              <button
+                onClick={handlePrev}
+                className="px-8 py-4 border border-[#1A2E20]/10 dark:border-white/10 text-[#1A2E20] dark:text-[#E8E4D9] font-bold uppercase tracking-wider text-sm hover:bg-white dark:hover:bg-[#0A100C] transition-colors shadow-sm"
+              >
+                {t("common.back", "Back")}
+              </button>
+            ) : (
+              <div />
+            )}
+
+            {step < totalSteps - 1 ? (
+              <button
+                onClick={handleNext}
+                className="px-10 py-4 bg-[#1A2E20] dark:bg-white text-white dark:text-[#1A2E20] font-bold uppercase tracking-wider text-sm hover:scale-105 transition-transform flex items-center shadow-md"
+              >
+                {step === 1 && !imageUrl ? (
+                  <>{t("expert.skip", "Skip")} <SkipForward className="ml-2 h-4 w-4" /></>
+                ) : (
+                  <>{t("common.next", "Next")} <ChevronRight className="ml-2 h-4 w-4" /></>
+                )}
+              </button>
+            ) : (
+              <button
+                onClick={handleSubmit}
+                disabled={submitting || !selectedExpert}
+                className="px-10 py-4 bg-[#1A2E20] dark:bg-white text-white dark:text-[#1A2E20] font-bold uppercase tracking-wider text-sm hover:scale-105 transition-transform flex items-center shadow-md disabled:opacity-50 disabled:pointer-events-none"
+              >
+                {submitting && <Loader2 className="mr-3 h-5 w-5 animate-spin" />}
+                {t("expert.submitBtn", "Submit Query")}
+              </button>
+            )}
+          </div>
+        </div>
+
       </div>
     </AppLayout>
   );

@@ -11,6 +11,7 @@ import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Dashboard from "./pages/Dashboard";
+import Atlas from "./pages/Atlas";
 import DiseaseDetection from "./pages/DiseaseDetection";
 import CropRecommendation from "./pages/CropRecommendation";
 import MarketPrices from "./pages/MarketPrices";
@@ -46,6 +47,7 @@ const App = () => (
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+              <Route path="/atlas" element={<ProtectedRoute><Atlas /></ProtectedRoute>} />
               <Route path="/state/:stateId" element={<ProtectedRoute><StateDetail /></ProtectedRoute>} />
               <Route path="/disease" element={<ProtectedRoute><DiseaseDetection /></ProtectedRoute>} />
               <Route path="/recommendation" element={<ProtectedRoute><CropRecommendation /></ProtectedRoute>} />

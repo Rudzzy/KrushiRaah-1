@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage, LANGUAGES } from "@/contexts/LanguageContext";
 import { ReactNode, useState } from "react";
-import { Leaf, LayoutDashboard, Bug, Sprout, TrendingUp, FlaskConical, LogOut, Menu, X, Globe, PanelLeftClose, PanelLeft, Bell, Headset, Store, ShoppingBag, BarChart3, User, Settings, ChevronRight } from "lucide-react";
+import { Leaf, LayoutDashboard, Bug, Sprout, TrendingUp, FlaskConical, LogOut, Menu, X, Globe, PanelLeftClose, PanelLeft, Bell, Headset, Store, ShoppingBag, BarChart3, User, Settings, ChevronRight, MapPin } from "lucide-react";
 import { ChatBot } from "@/components/ChatBot";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -12,17 +12,19 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 import { UserProfileModal } from "@/components/UserProfileModal";
 import { UserSettingsModal } from "@/components/UserSettingsModal";
 import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
 
 const serviceItems = [
+  { labelKey: "nav.atlas", path: "/atlas", icon: MapPin },
   { labelKey: "nav.disease", path: "/disease", icon: Bug },
   { labelKey: "nav.recommendation", path: "/recommendation", icon: Sprout },
   { labelKey: "nav.market", path: "/market", icon: TrendingUp },
   { labelKey: "nav.analysis", path: "/analysis", icon: FlaskConical },
   { labelKey: "nav.news", path: "/news", icon: Bell },
-  { labelKey: "nav.expert", path: "/consultation", icon: Headset },
   { labelKey: "nav.marketplace", path: "/marketplace", icon: Store },
   { labelKey: "nav.myListings", path: "/my-listings", icon: ShoppingBag },
   { labelKey: "nav.myFarm", path: "/my-farm", icon: BarChart3 },
+  { labelKey: "nav.expert", path: "/consultation", icon: Headset },
 ];
 
 const isServicePage = (pathname: string) =>
@@ -33,7 +35,7 @@ const SidebarNav = ({ collapsed, onCollapse }: { collapsed: boolean; onCollapse?
   const { t } = useLanguage();
 
   return (
-    <nav className="flex flex-col gap-1 p-3">
+    <nav className="flex flex-col gap-2 p-4 relative">
       {serviceItems.map((item) => {
         const active = location.pathname === item.path;
         return (
@@ -42,16 +44,22 @@ const SidebarNav = ({ collapsed, onCollapse }: { collapsed: boolean; onCollapse?
             to={item.path}
             onClick={onCollapse}
             className={cn(
-              "flex items-center gap-3 rounded-lg text-sm font-medium transition-colors",
-              collapsed ? "justify-center p-3" : "px-3 py-2.5",
-              active
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+              "relative flex items-center gap-4 rounded-xl text-sm font-medium transition-colors z-10",
+              collapsed ? "justify-center p-3" : "px-4 py-3",
+              active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
             )}
             title={collapsed ? t(item.labelKey) : undefined}
           >
-            <item.icon className="h-5 w-5 shrink-0" />
-            {!collapsed && <span>{t(item.labelKey)}</span>}
+            {active && (
+              <motion.div
+                layoutId="sidebar-active"
+                className="absolute inset-0 bg-primary rounded-xl z-[-1] glow-ai"
+                initial={false}
+                transition={{ type: "spring", stiffness: 350, damping: 30 }}
+              />
+            )}
+            <item.icon className="h-5 w-5 shrink-0 relative z-10" />
+            {!collapsed && <span className="relative z-10">{t(item.labelKey)}</span>}
           </Link>
         );
       })}
@@ -75,46 +83,87 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
 
   const handleLogout = () => {
     logout();
-    navigate("/login");
+    navigate("/");
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col selection:bg-primary/20 relative overflow-hidden">
+      
+      {/* --- Ambient Awwwards Background --- */}
+      <div className="fixed inset-0 z-[-2] bg-background pointer-events-none" />
+      
+      {/* Floating Orbs Removed */}
+
+      {/* Noise Texture */}
+      <div className="fixed inset-0 z-[9999] pointer-events-none opacity-[0.015] dark:opacity-[0.03] mix-blend-overlay" style={{ backgroundImage: "url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E')" }} />
+      {/* --------------------------------- */}
+
       {/* Top navbar */}
-      <header className="bg-card shadow-card border-b border-border sticky top-0 z-50">
-        <div className="max-w-full mx-auto flex items-center justify-between px-4 h-14">
-          <div className="flex items-center gap-3">
+      <header className="bg-background/70 backdrop-blur-xl border-b border-white/5 dark:border-white/5 sticky top-0 z-50">
+        <div className="max-w-full mx-auto flex items-center justify-between px-4 sm:px-6 h-16">
+          <div className="flex items-center gap-6 shrink-0">
             {showSidebar && isMobile && (
-              <button onClick={() => setMobileSheetOpen(true)} className="p-1.5 text-foreground">
+              <button onClick={() => setMobileSheetOpen(true)} className="p-2 -ml-2 text-foreground hover:bg-secondary rounded-full transition-colors">
                 <Menu className="h-5 w-5" />
               </button>
             )}
-            <Link to="/dashboard" className="flex items-center gap-2">
-              <div className="gradient-hero rounded-lg p-1.5">
+            <Link to="/" className="flex items-center gap-3 hover-lift">
+              <div className="gradient-forest rounded-xl p-2 shadow-sm">
                 <Leaf className="h-5 w-5 text-primary-foreground" />
               </div>
-              <span className="font-display font-bold text-xl text-foreground">{t("app.name")}</span>
+              <span className="font-display font-extrabold text-xl tracking-tight text-foreground hidden sm:block">{t("app.name")}</span>
             </Link>
           </div>
 
-          {/* Dashboard link always visible */}
-          <nav className="hidden md:flex items-center gap-1">
+          {/* Center: Feature Tabs (Desktop) */}
+          <div className="hidden lg:flex flex-1 min-w-0 mx-4 relative overflow-hidden">
+            <nav className="flex items-center justify-start gap-1 w-full overflow-x-auto no-scrollbar mask-horizontal px-4 pb-2 -mb-2">
             <Link
               to="/dashboard"
               className={cn(
-                "flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
-                location.pathname === "/dashboard"
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                "relative flex items-center gap-2 px-3 py-1.5 rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0",
+                location.pathname === "/dashboard" ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
               )}
             >
+              {location.pathname === "/dashboard" && (
+                <motion.div
+                  layoutId="navbar-active"
+                  className="absolute inset-0 bg-primary rounded-full z-[-1] glow-ai"
+                  transition={{ type: "spring", stiffness: 350, damping: 30 }}
+                />
+              )}
               <LayoutDashboard className="h-4 w-4" />
-              {t("nav.dashboard")}
+              <span>{t("nav.dashboard")}</span>
             </Link>
+            
+            {serviceItems.map((item) => {
+              const active = location.pathname === item.path;
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={cn(
+                    "relative flex items-center gap-2 px-3 py-1.5 rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0",
+                    active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+                  )}
+                  title={t(item.labelKey)}
+                >
+                  {active && (
+                    <motion.div
+                      layoutId="navbar-active"
+                      className="absolute inset-0 bg-primary rounded-full z-[-1] glow-ai"
+                      transition={{ type: "spring", stiffness: 350, damping: 30 }}
+                    />
+                  )}
+                  <item.icon className="h-4 w-4" />
+                  <span>{t(item.labelKey)}</span>
+                </Link>
+              );
+            })}
+            </nav>
+          </div>
 
-          </nav>
-
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               onClick={() => setShowLanguageModal(true)}
               className="flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
@@ -197,32 +246,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
       </header>
 
       <div className="flex-1 flex">
-        {/* Desktop sidebar for service pages */}
-        {showSidebar && !isMobile && (
-          <aside
-            className={cn(
-              "bg-card border-r border-border flex flex-col shrink-0 transition-all duration-200 sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto",
-              sidebarCollapsed ? "w-16" : "w-56"
-            )}
-          >
-            <div className="flex items-center justify-between p-3 border-b border-border">
-              {!sidebarCollapsed && (
-                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  {t("nav.services") || "Services"}
-                </span>
-              )}
-              <button
-                onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-                className="p-1 rounded-md text-muted-foreground hover:bg-secondary transition-colors ml-auto"
-              >
-                {sidebarCollapsed ? <PanelLeft className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
-              </button>
-            </div>
-            <SidebarNav collapsed={sidebarCollapsed} />
-          </aside>
-        )}
-
-        {/* Mobile sidebar sheet */}
+        {/* Mobile sidebar sheet only */}
         {showSidebar && isMobile && (
           <Sheet open={mobileSheetOpen} onOpenChange={setMobileSheetOpen}>
             <SheetContent side="left" className="w-64 p-0">
@@ -235,7 +259,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
         )}
 
         {/* Main content */}
-        <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-8 overflow-x-hidden">
+        <main className="flex-1 w-full flex flex-col relative">
           {children}
         </main>
       </div>

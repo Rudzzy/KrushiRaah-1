@@ -148,22 +148,27 @@ const NewsSchemes = () => {
 
           const mappedSchemes: NewsItem[] = schemesData.map((item: any) => ({
             id: `scheme-${item.id}`,
-            titleEn: item.name,
-            titleHi: item.name,
-            descEn: item.description || item.benefit || item.name,
-            descHi: item.description || item.benefit || item.name,
-            date: item.start_date || new Date().toISOString(),
-            source: item.department || "Govt Scheme",
-            url: item.official_source_url || item.application_url || "https://pib.gov.in/",
+            titleEn: item.title,
+            titleHi: item.title,
+            descEn: item.description || item.title,
+            descHi: item.description || item.title,
+            date: item.launch_date || new Date().toISOString(),
+            source: item.department || "Ministry of Agriculture",
+            url: item.reference_url || "https://agricoop.nic.in/",
             category: "scheme",
-            tag: item.department || "Scheme",
+            tag: item.beneficiary_target || "Farmers",
           }));
 
-          // Merge fetched data and remove static fallback
-          setData([...mappedNews, ...mappedSchemes]);
+          const combined = [...mappedNews, ...mappedSchemes].sort(
+            (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+          );
+
+          if (combined.length > 0) {
+            setData(combined);
+          }
         }
       } catch (error) {
-        console.error("Failed to fetch government data", error);
+        console.error("Failed to fetch news/schemes, falling back to static data:", error);
       } finally {
         setLoading(false);
       }
@@ -172,84 +177,107 @@ const NewsSchemes = () => {
     fetchData();
   }, [language]);
 
-  const filtered = tab === "all" ? data : data.filter((item) => item.category === tab);
+  const filteredData = data.filter((item) => {
+    if (tab === "all") return true;
+    return item.category === tab;
+  });
 
   return (
     <AppLayout>
-      <div className="animate-fade-in max-w-4xl mx-auto">
-        <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground mb-2">{t("news.title")}</h1>
-        <p className="text-sm sm:text-base text-muted-foreground mb-6">{t("news.subtitle")}</p>
+      <div className="w-full bg-[#E8E4D9] dark:bg-[#0F1612] min-h-[calc(100vh-4rem)] flex flex-col items-center pb-24">
+        
+        {/* HERO SECTION */}
+        <div className="w-full border-b border-[#1A2E20]/10 dark:border-white/10 p-8 md:p-16 lg:p-24 bg-white/20 dark:bg-black/20 text-center">
+          <div className="max-w-4xl mx-auto">
+             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-white/10 border border-[#1A2E20]/10 dark:border-white/10 text-emerald-700 dark:text-emerald-400 text-sm font-semibold uppercase tracking-wider mb-8 shadow-sm">
+              <Newspaper className="h-4 w-4" /> Policy & Updates
+            </div>
+            <h1 className="font-display text-5xl md:text-7xl font-bold text-[#1A2E20] dark:text-[#E8E4D9] mb-6 tracking-tight">
+              {t("nav.news", "News & Schemes")}
+            </h1>
+            <p className="text-xl md:text-2xl text-[#2A4035] dark:text-[#A0B0A5] max-w-2xl mx-auto font-medium leading-relaxed">
+              Stay updated with the latest government policies, agricultural news, and farmer welfare schemes.
+            </p>
+          </div>
+        </div>
 
-        <Tabs value={tab} onValueChange={setTab} className="mb-6">
-          <TabsList className="grid w-full max-w-md grid-cols-3">
-            <TabsTrigger value="all">{t("news.all")}</TabsTrigger>
-            <TabsTrigger value="news" className="flex items-center gap-1.5">
-              <Newspaper className="h-3.5 w-3.5" />
-              {t("news.news")}
-            </TabsTrigger>
-            <TabsTrigger value="scheme" className="flex items-center gap-1.5">
-              <Landmark className="h-3.5 w-3.5" />
-              {t("news.schemes")}
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+        {/* CONTENT */}
+        <div className="w-full max-w-7xl mx-auto p-8 md:p-16">
+          <Tabs value={tab} onValueChange={setTab} className="w-full">
+            <div className="flex justify-center mb-12">
+              <TabsList className="flex bg-[#E8E4D9]/50 dark:bg-white/5 h-auto p-1 border border-[#1A2E20]/10 dark:border-white/10">
+                {['all', 'news', 'scheme'].map(t => (
+                  <TabsTrigger 
+                    key={t}
+                    value={t} 
+                    className="px-8 py-3 text-sm font-bold uppercase tracking-wider rounded-none data-[state=active]:bg-white dark:data-[state=active]:bg-[#0A100C] data-[state=active]:text-[#1A2E20] dark:data-[state=active]:text-white text-[#2A4035]/60 dark:text-[#A0B0A5]/60 shadow-none data-[state=active]:shadow-sm transition-all"
+                  >
+                    {t === 'all' ? 'All Updates' : t === 'news' ? 'Agri News' : 'Govt Schemes'}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
 
-        <div className="space-y-4">
-          {filtered.map((item) => (
-            <a
-              key={item.id}
-              href={item.url !== "#" ? item.url : undefined}
-              target={item.url !== "#" ? "_blank" : undefined}
-              rel={item.url !== "#" ? "noopener noreferrer" : undefined}
-              className="block bg-card border border-border rounded-xl p-5 shadow-card hover:shadow-card-hover hover:border-primary/30 transition-all duration-200 cursor-pointer"
-            >
-              <article className="flex items-start justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-2 flex-wrap">
-                    <Badge variant={item.category === "scheme" ? "default" : "secondary"}>
-                      {item.category === "scheme" ? (
-                        <><Landmark className="h-3 w-3 mr-1" />{t("news.scheme")}</>
-                      ) : (
-                        <><Newspaper className="h-3 w-3 mr-1" />{t("news.newsTag")}</>
+            <TabsContent value={tab} className="mt-0 animate-fade-in">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {filteredData.map((item) => (
+                  <a
+                    key={item.id}
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex flex-col bg-white dark:bg-[#0A100C] border border-[#1A2E20]/10 dark:border-white/10 p-8 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-2 relative overflow-hidden"
+                  >
+                    <div className="absolute top-0 left-0 w-full h-1 bg-emerald-500/0 group-hover:bg-emerald-500 transition-colors duration-500" />
+                    
+                    <div className="flex items-center gap-3 mb-6">
+                      <span className={`px-3 py-1 text-[10px] font-bold uppercase tracking-widest ${
+                        item.category === "scheme" 
+                          ? "bg-amber-500/10 text-amber-700 dark:text-amber-500 border border-amber-500/20" 
+                          : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-500 border border-emerald-500/20"
+                      }`}>
+                        {item.category === "scheme" ? "Scheme" : "News"}
+                      </span>
+                      {item.tag && (
+                        <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-[#2A4035]/60 dark:text-[#A0B0A5]/60">
+                          <Tag className="h-3 w-3" /> {item.tag}
+                        </span>
                       )}
-                    </Badge>
-                    {item.tag && (
-                      <Badge variant="outline" className="text-xs">
-                        <Tag className="h-3 w-3 mr-1" />
-                        {item.tag}
-                      </Badge>
-                    )}
-                  </div>
-                  <h3 className="text-lg font-display font-semibold text-card-foreground mb-1.5">
-                    {language === "hi" ? item.titleHi : item.titleEn}
-                  </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed mb-3">
-                    {language === "hi" ? item.descHi : item.descEn}
-                  </p>
-                  <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <Calendar className="h-3 w-3" />
-                      {new Date(item.date).toLocaleDateString(language === "hi" ? "hi-IN" : "en-IN", {
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
-                      })}
-                    </span>
-                    <span>{item.source}</span>
-                  </div>
+                    </div>
+                    
+                    <h3 className="font-display font-bold text-2xl text-[#1A2E20] dark:text-[#E8E4D9] mb-4 group-hover:text-emerald-700 dark:group-hover:text-emerald-500 transition-colors line-clamp-2">
+                      {language === "hi" ? item.titleHi : item.titleEn}
+                    </h3>
+                    
+                    <p className="text-[#2A4035] dark:text-[#A0B0A5] line-clamp-3 mb-8 leading-relaxed">
+                      {language === "hi" ? item.descHi : item.descEn}
+                    </p>
+                    
+                    <div className="mt-auto pt-6 border-t border-[#1A2E20]/10 dark:border-white/10 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#2A4035]/70 dark:text-[#A0B0A5]/70">
+                      <span className="flex items-center gap-2">
+                        <Calendar className="h-4 w-4" />
+                        {new Date(item.date).toLocaleDateString()}
+                      </span>
+                      <span className="flex items-center gap-1 group-hover:text-emerald-700 dark:group-hover:text-emerald-500 transition-colors">
+                        Read <ExternalLink className="h-3 w-3" />
+                      </span>
+                    </div>
+                  </a>
+                ))}
+              </div>
+              
+              {filteredData.length === 0 && (
+                <div className="text-center py-20 bg-white/50 dark:bg-[#0A100C]/50 border border-[#1A2E20]/10 dark:border-white/10 border-dashed text-[#2A4035] dark:text-[#A0B0A5] text-xl font-medium">
+                  No updates found in this category.
                 </div>
-                <div
-                  className="shrink-0 p-2 rounded-lg text-muted-foreground hover:text-primary transition-colors"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                </div>
-              </article>
-            </a>
-          ))}
+              )}
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     </AppLayout>
   );
 };
+
 
 export default NewsSchemes;

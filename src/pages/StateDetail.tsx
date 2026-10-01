@@ -59,7 +59,7 @@ const StateDetail = () => {
               {t(`state.${stateId}.name`)}
             </h1>
             <p className="text-muted-foreground leading-relaxed">
-              {detail.stateId === "GJ" ? t("state.GJ.heroSubtitle") : t("state.placeholder.heroSubtitle").replace("{stateName}", t(`state.${stateId}.name`))}
+              {detail.heroSubtitle}
             </p>
           </div>
 
@@ -90,65 +90,55 @@ const StateDetail = () => {
           </div>
         </div>
 
-        {/* ---- Alternating content containers ---- */}
-        <div className="space-y-8 md:space-y-12 mb-16">
-          {detail.sections.map((section) => {
-            const isLeft = section.imagePosition === "left";
-
-            return (
-              <section key={section.id} id={section.id} className="scroll-mt-24">
-                <div
-                  className={`relative flex flex-col ${
-                    isLeft ? "md:flex-row" : "md:flex-row-reverse"
-                  } items-stretch gap-0`}
-                >
-                  {/* Image panel */}
-                  <div className="md:w-[55%] shrink-0 relative rounded-2xl overflow-hidden min-h-[200px]">
-                    {section.image ? (
-                      <img
-                        src={section.image}
-                        alt={section.imageCaption || section.title}
-                        className="absolute inset-0 w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-muted/40 to-secondary/30 flex items-center justify-center">
-                        <div className="text-center text-muted-foreground/60">
-                          <MapPin className="h-10 w-10 mx-auto mb-2 opacity-40" />
-                          <p className="text-sm font-medium">{t("state.imagePlaceholder")}</p>
-                        </div>
+        {/* ---- Grid of Cards ---- */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-16">
+          {detail.sections.map((section) => (
+            <section key={section.id} id={section.id} className="scroll-mt-24 h-full">
+              <div className="bg-card/80 backdrop-blur-md border border-border rounded-[2rem] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full group">
+                
+                {/* Square Image Area */}
+                <div className="w-full aspect-square relative overflow-hidden bg-muted shrink-0">
+                  {section.image ? (
+                    <img
+                      src={section.image}
+                      alt={section.imageCaption || section.title}
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-muted/40 to-secondary/30 flex items-center justify-center">
+                      <div className="text-center text-muted-foreground/60">
+                        <MapPin className="h-10 w-10 mx-auto mb-2 opacity-40" />
+                        <p className="text-sm font-medium">{t("state.imagePlaceholder")}</p>
                       </div>
-                    )}
-                    {section.imageCaption && (
-                      <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/60 to-transparent px-4 py-3">
-                        <p className="text-xs text-white/80">{detail.stateId === "GJ" ? t(`state.GJ.${section.id}.caption`) : section.imageCaption}</p>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Text panel — overlaps image */}
-                  <div
-                    className={`md:w-[55%] relative z-10 ${
-                      isLeft ? "md:-ml-[10%]" : "md:-mr-[10%]"
-                    } mt-[-2rem] md:mt-0 mx-4 md:mx-0`}
-                  >
-                    <div className="bg-card/95 backdrop-blur-md border border-border rounded-2xl p-6 md:p-10 shadow-lg h-full flex flex-col justify-center">
-                      <h3 className="text-xl md:text-2xl font-display font-bold text-card-foreground mb-4">
-                        {detail.stateId === "GJ" ? t(`state.GJ.${section.id}.title`) : t(`state.placeholder.topic${section.id === 'topic-1' ? 1 : 2}.title`)}
-                      </h3>
-                      {(detail.stateId === "GJ" ? t(`state.GJ.${section.id}.body`) : t(`state.placeholder.topic${section.id === 'topic-1' ? 1 : 2}.body`)).split("\n\n").map((para: string, i: number) => (
-                        <p
-                          key={i}
-                          className="text-sm md:text-base text-muted-foreground leading-relaxed mb-4 last:mb-0"
-                        >
-                          {para}
-                        </p>
-                      ))}
                     </div>
+                  )}
+                  {section.imageCaption && (
+                    <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent pt-12 pb-4 px-5">
+                      <p className="text-xs font-medium tracking-wide text-white/90">{section.imageCaption}</p>
+                    </div>
+                  )}
+                </div>
+                
+                {/* Text Content */}
+                <div className="p-6 md:p-8 flex flex-col flex-1">
+                  <h3 className="text-xl font-display font-bold text-card-foreground mb-4 leading-tight">
+                    {section.title}
+                  </h3>
+                  <div className="space-y-3 flex-1">
+                    {section.body.split("\n\n").map((para: string, i: number) => (
+                      <p
+                        key={i}
+                        className="text-sm text-muted-foreground leading-relaxed"
+                      >
+                        {para}
+                      </p>
+                    ))}
                   </div>
                 </div>
-              </section>
-            );
-          })}
+                
+              </div>
+            </section>
+          ))}
         </div>
       </div>
     </AppLayout>
