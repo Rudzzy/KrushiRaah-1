@@ -7,6 +7,7 @@ const assam: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
+      image: "/images/assam/1.jpg",
       title: "Tea — The Assam Gardens",
       body: "Tea plantations are one of Assam's most recognizable agricultural landscapes.",
       imagePosition: "left",
@@ -14,6 +15,7 @@ const assam: StateDetailContent = {
     },
     {
       id: "topic-2",
+      image: "/images/assam/2.jpg",
       title: "Rice — The Brahmaputra Valley",
       body: "Rice dominates field agriculture, with much of the state's rice production depending on rainfall.",
       imagePosition: "right",
@@ -21,6 +23,7 @@ const assam: StateDetailContent = {
     },
     {
       id: "topic-3",
+      image: "/images/assam/3.jpg",
       title: "Integrated Farming — Crop, Fish & Livestock",
       body: "Assam has strong potential for integrated systems combining crops with dairy, fishery, piggery, duckery and poultry.",
       imagePosition: "left",

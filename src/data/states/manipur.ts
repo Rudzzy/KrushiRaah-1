@@ -7,6 +7,7 @@ const manipur: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
+      image: "/images/manipur/1.jpg",
       title: "Rice — The Valley Fields",
       body: "Rice is the most important crop and occupies much of the agricultural land in the valley systems.",
       imagePosition: "left",
@@ -14,6 +15,7 @@ const manipur: StateDetailContent = {
     },
     {
       id: "topic-2",
+      image: "/images/manipur/2.jpg",
       title: "Horticulture — Fruits from the Hills",
       body: "Pineapple, citrus and other horticultural crops provide diversification beyond rice.",
       imagePosition: "right",
@@ -21,6 +23,7 @@ const manipur: StateDetailContent = {
     },
     {
       id: "topic-3",
+      image: "/images/manipur/3.jpg",
       title: "Integrated Farming — Rice, Fish & Livestock",
       body: "ICAR has documented integrated farming systems combining rice, piggery, fishery and poultry to diversify farm livelihoods.",
       imagePosition: "left",

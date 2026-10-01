@@ -7,6 +7,7 @@ const tripura: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
+      image: "/images/tripura/1.jpg",
       title: "Pineapple — The Northeast Fruit",
       body: "Pineapple is one of Tripura's important horticultural crops and a major part of its agricultural identity.",
       imagePosition: "left",
@@ -14,6 +15,7 @@ const tripura: StateDetailContent = {
     },
     {
       id: "topic-2",
+      image: "/images/tripura/2.jpg",
       title: "Rubber — Plantation Agriculture",
       body: "Rubber has become an important plantation crop alongside traditional rice farming.",
       imagePosition: "right",
@@ -21,6 +23,7 @@ const tripura: StateDetailContent = {
     },
     {
       id: "topic-3",
+      image: "/images/tripura/3.jpg",
       title: "Rice — Valley & Rainfed Fields",
       body: "Rice remains the principal field crop across Tripura, with both irrigated and rainfed cultivation.",
       imagePosition: "left",

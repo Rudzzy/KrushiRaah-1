@@ -7,6 +7,7 @@ const arunachal_pradesh: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
+      image: "/images/arunachal_pradesh/1.jpg",
       title: "Rice — Valley Agriculture",
       body: "Rice is the dominant field crop, especially in suitable valleys and lower-elevation areas.",
       imagePosition: "left",
@@ -14,6 +15,7 @@ const arunachal_pradesh: StateDetailContent = {
     },
     {
       id: "topic-2",
+      image: "/images/arunachal_pradesh/2.jpg",
       title: "Kiwi & Temperate Fruits — Himalayan Horticulture",
       body: "The state's elevation range creates opportunities for kiwi, orange and other horticultural crops.",
       imagePosition: "right",
@@ -21,6 +23,7 @@ const arunachal_pradesh: StateDetailContent = {
     },
     {
       id: "topic-3",
+      image: "/images/arunachal_pradesh/3.jpg",
       title: "Jhum & Integrated Mountain Farming",
       body: "Traditional shifting cultivation remains part of the agricultural landscape, while integrated systems combining rice, horticulture and livestock are being promoted.",
       imagePosition: "left",

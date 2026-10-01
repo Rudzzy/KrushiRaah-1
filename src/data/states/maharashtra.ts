@@ -7,6 +7,7 @@ const maharashtra: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
+      image: "/images/maharashtra/1.jpg",
       title: "Sugarcane — Irrigated Agriculture",
       body: "Sugarcane forms an important part of Maharashtra's irrigated agricultural economy, particularly in parts of western Maharashtra.",
       imagePosition: "left",
@@ -14,6 +15,7 @@ const maharashtra: StateDetailContent = {
     },
     {
       id: "topic-2",
+      image: "/images/maharashtra/2.jpg",
       title: "Cotton & Soybean — Vidarbha and Marathwada",
       body: "Rainfed cotton-soybean systems are prominent across parts of the state's interior plateau.",
       imagePosition: "right",
@@ -21,6 +23,7 @@ const maharashtra: StateDetailContent = {
     },
     {
       id: "topic-3",
+      image: "/images/maharashtra/3.jpg",
       title: "Horticulture — Grapes, Onions & More",
       body: "Maharashtra's varied climate supports major horticultural systems including grapes, onion and other fruits and vegetables. ICAR identifies sugarcane, cotton, sorghum, pearl millet, chickpea, soybean, sunflower and safflower among important crops.",
       imagePosition: "left",

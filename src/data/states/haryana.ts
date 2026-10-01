@@ -7,6 +7,7 @@ const haryana: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
+      image: "/images/haryana/1.jpg",
       title: "Wheat — The Winter Crop",
       body: "Wheat is central to Haryana's agricultural system, especially within rice-wheat rotations.",
       imagePosition: "left",
@@ -14,6 +15,7 @@ const haryana: StateDetailContent = {
     },
     {
       id: "topic-2",
+      image: "/images/haryana/2.jpg",
       title: "Basmati Rice — Aromatic Grain",
       body: "Haryana's irrigated northern and eastern agricultural areas support basmati cultivation alongside other rice systems.",
       imagePosition: "right",
@@ -21,6 +23,7 @@ const haryana: StateDetailContent = {
     },
     {
       id: "topic-3",
+      image: "/images/haryana/3.jpg",
       title: "Farm Mechanization — Modern Plains Agriculture",
       body: "Haryana has extensive irrigation and mechanized farming. Zero tillage, residue management and crop diversification are increasingly important responses to soil and water pressures.",
       imagePosition: "left",

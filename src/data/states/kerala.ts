@@ -7,6 +7,7 @@ const kerala: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
+      image: "/images/kerala/1.jpg",
       title: "Coconut — The Tree of the Coast",
       body: "Coconut is woven into Kerala's agricultural landscape and is frequently combined with other crops.",
       imagePosition: "left",
@@ -14,6 +15,7 @@ const kerala: StateDetailContent = {
     },
     {
       id: "topic-2",
+      image: "/images/kerala/2.jpg",
       title: "Spices — Pepper & Cardamom",
       body: "Kerala's humid hills and plantation zones support globally recognized spice-growing traditions, particularly black pepper and cardamom.",
       imagePosition: "right",
@@ -21,6 +23,7 @@ const kerala: StateDetailContent = {
     },
     {
       id: "topic-3",
+      image: "/images/kerala/3.jpg",
       title: "Integrated Farming — Rice, Fish, Coconut & Livestock",
       body: "Kerala's smallholder systems often combine several enterprises, including rice, coconut, fish and livestock.",
       imagePosition: "left",

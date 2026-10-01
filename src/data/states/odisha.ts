@@ -7,6 +7,7 @@ const odisha: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
+      image: "/images/odisha/1.jpg",
       title: "Rice — The Mainstay",
       body: "Rice is the dominant agricultural crop across much of Odisha, under both rainfed and irrigated conditions.",
       imagePosition: "left",
@@ -14,6 +15,7 @@ const odisha: StateDetailContent = {
     },
     {
       id: "topic-2",
+      image: "/images/odisha/2.jpg",
       title: "Pulses & Oilseeds — Diversifying Rice Landscapes",
       body: "Horsegram, pulses, mustard and groundnut provide important diversification opportunities.",
       imagePosition: "right",
@@ -21,6 +23,7 @@ const odisha: StateDetailContent = {
     },
     {
       id: "topic-3",
+      image: "/images/odisha/3.jpg",
       title: "Rice-Fish-Horticulture Systems",
       body: "Integrated farming combining rice, fish, vegetables, fruits, poultry and livestock is particularly relevant in waterlogged and lowland environments.",
       imagePosition: "left",

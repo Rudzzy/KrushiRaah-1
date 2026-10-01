@@ -7,6 +7,7 @@ const meghalaya: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
+      image: "/images/meghalaya/1.jpg",
       title: "Pineapple — Hillside Horticulture",
       body: "Pineapple is an important fruit crop in Meghalaya and fits the state's humid hill environment.",
       imagePosition: "left",
@@ -14,6 +15,7 @@ const meghalaya: StateDetailContent = {
     },
     {
       id: "topic-2",
+      image: "/images/meghalaya/2.jpg",
       title: "Rice & Maize — The Hill Staples",
       body: "Rice and maize remain important field crops, with maize also connected to livestock systems.",
       imagePosition: "right",
@@ -21,6 +23,7 @@ const meghalaya: StateDetailContent = {
     },
     {
       id: "topic-3",
+      image: "/images/meghalaya/3.jpg",
       title: "Traditional Hill Farming — Working with the Terrain",
       body: "Jhum cultivation has historically been important, while watershed management and improved farming systems are being promoted to reduce erosion and improve productivity.",
       imagePosition: "left",
