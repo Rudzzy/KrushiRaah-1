@@ -347,6 +347,8 @@ class Scheme(Base):
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     name = Column(String, nullable=False)
     description = Column(Text, nullable=True)
+    scheme_type = Column(String, nullable=True) # e.g., Financial Assistance, Insurance
+    central_or_state = Column(String, nullable=True) # e.g., Central, State
     department = Column(String, nullable=True)
     state = Column(String, nullable=True)
     benefit = Column(Text, nullable=True)
@@ -355,6 +357,7 @@ class Scheme(Base):
     start_date = Column(DateTime, nullable=True)
     end_date = Column(DateTime, nullable=True)
     status = Column(String, nullable=False, default="active")
+    verification_status = Column(String, nullable=False, default="NEEDS_REVIEW") # VERIFIED, NEEDS_REVIEW, OUTDATED
     last_verified = Column(DateTime, nullable=False, default=_utcnow)
     created_at = Column(DateTime, nullable=False, default=_utcnow)
     updated_at = Column(DateTime, nullable=False, default=_utcnow)
@@ -402,3 +405,20 @@ class SchemeVersion(Base):
     source_url = Column(String, nullable=True)
     
     scheme = relationship("Scheme", back_populates="versions")
+
+class TranslationCache(Base):
+    """Caches AI translations to avoid redundant Gemini API calls."""
+    __tablename__ = "translation_cache"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    entity_type = Column(String, nullable=False, index=True) # "news" or "scheme"
+    entity_id = Column(Integer, nullable=False, index=True)
+    language = Column(String, nullable=False, index=True)
+    translated_title = Column(String, nullable=True)
+    translated_description = Column(Text, nullable=True)
+    translated_at = Column(DateTime, nullable=False, default=_utcnow)
+    
+    # Composite unique index ensures we only have one translation per entity per language
+    __table_args__ = (
+        UniqueConstraint('entity_type', 'entity_id', 'language', name='uix_translation_cache'),
+    )

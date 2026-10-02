@@ -183,7 +183,7 @@ const ListingDetail = () => {
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center">
                     <Package className="h-16 w-16 text-[#2A4035]/20 dark:text-[#A0B0A5]/20 mb-4" />
-                    <span className="text-sm font-bold uppercase tracking-wider text-[#2A4035]/40 dark:text-[#A0B0A5]/40">No Image Available</span>
+                    <span className="text-sm font-bold uppercase tracking-wider text-[#2A4035]/40 dark:text-[#A0B0A5]/40">{t('marketplace.noImage')}</span>
                   </div>
                 )}
               </div>

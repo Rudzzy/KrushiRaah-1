@@ -179,15 +179,15 @@ export default function DiseaseDetection() {
                       <div className="w-20 h-20 rounded-full bg-[#E8E4D9] flex items-center justify-center mx-auto mb-6 shadow-inner">
                         <AlertCircle className="h-8 w-8 text-[#2A4035]" />
                       </div>
-                      <h3 className="text-2xl font-display font-bold text-[#1A2E20] mb-3">Awaiting Visual Input</h3>
-                      <p className="text-[#2A4035]/80 text-base leading-relaxed">Upload a clear photo of the affected crop area. Our diagnostic models will isolate the pathogen and cross-reference with our database.</p>
+                      <h3 className="text-2xl font-display font-bold text-[#1A2E20] mb-3">{t('disease.awaitingInput')}</h3>
+                      <p className="text-[#2A4035]/80 text-base leading-relaxed">{t('disease.uploadPrompt')}</p>
                     </div>
                   </div>
                 )}
 
                 {status === "uploading" && (
                   <div className="h-full min-h-[400px] border border-emerald-500/20 bg-emerald-50 rounded-3xl p-10 flex flex-col justify-center">
-                    <h3 className="text-emerald-800 font-bold mb-8 text-xl tracking-wider uppercase">Diagnostic Process Initiated</h3>
+                    <h3 className="text-emerald-800 font-bold mb-8 text-xl tracking-wider uppercase">{t('disease.diagnosticInitiated')}</h3>
                     <div className="space-y-6 text-[#2A4035] text-base font-medium">
                       <p className="flex items-center gap-4"><span className="text-emerald-500 animate-pulse">●</span> Normalizing image exposure...</p>
                       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} className="flex items-center gap-4"><span className="text-emerald-500 animate-pulse">●</span> Isolating leaf boundaries...</motion.p>
@@ -237,7 +237,7 @@ export default function DiseaseDetection() {
                         </span>
                       </div>
                       <h2 className="text-4xl font-display font-extrabold text-[#1A2E20] mb-2">{result.diagnosis}</h2>
-                      <p className="text-lg font-bold text-emerald-700">Subject: {result.crop}</p>
+                      <p className="text-lg font-bold text-emerald-700">{t('disease.subject')}{result.crop}</p>
                     </div>
 
                     {/* Readout Body */}
@@ -265,7 +265,7 @@ export default function DiseaseDetection() {
 
                       {result.recommended_action && (
                         <div>
-                          <p className="text-xs text-[#2A4035]/60 font-bold uppercase tracking-widest mb-3">Intervention Protocol</p>
+                          <p className="text-xs text-[#2A4035]/60 font-bold uppercase tracking-widest mb-3">{t('disease.interventionProtocol')}</p>
                           <div className="bg-emerald-50 border border-emerald-200 p-6 rounded-2xl">
                             <p className="text-emerald-900 text-base leading-relaxed font-medium">
                               {result.recommended_action}
@@ -276,7 +276,7 @@ export default function DiseaseDetection() {
 
                       {result.top_predictions && result.top_predictions.length > 0 && (
                         <div className="pt-8 border-t border-[#1A2E20]/10">
-                          <p className="text-xs text-[#2A4035]/60 font-bold uppercase tracking-widest mb-6">Confidence Breakdown</p>
+                          <p className="text-xs text-[#2A4035]/60 font-bold uppercase tracking-widest mb-6">{t('disease.confidenceBreakdown')}</p>
                           <div className="opacity-90">
                             <TopPredictionsChart predictions={result.top_predictions} />
                           </div>

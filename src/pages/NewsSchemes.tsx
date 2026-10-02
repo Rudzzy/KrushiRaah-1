@@ -16,6 +16,7 @@ interface NewsItem {
   url: string;
   category: "news" | "scheme";
   tag?: string;
+  verificationStatus?: string;
 }
 
 const staticData: NewsItem[] = [
@@ -157,6 +158,7 @@ const NewsSchemes = () => {
             url: item.official_source_url || item.application_url || "https://agricoop.nic.in/",
             category: "scheme",
             tag: item.department || "Farmers",
+            verificationStatus: item.verification_status || "NEEDS_REVIEW",
           }));
 
           const combined = [...mappedNews, ...mappedSchemes].sort(
@@ -244,6 +246,17 @@ const NewsSchemes = () => {
                         </span>
                       )}
                     </div>
+
+                    {item.verificationStatus === "VERIFIED" && (
+                      <div className="mb-4 inline-flex items-center gap-1 px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-[10px] font-bold uppercase tracking-wider border border-green-200 dark:border-green-800/50">
+                        <span className="h-1.5 w-1.5 rounded-full bg-green-500 mr-1 animate-pulse" /> Official Govt Source
+                      </div>
+                    )}
+                    {item.verificationStatus === "NEEDS_REVIEW" && (
+                      <div className="mb-4 inline-flex items-center gap-1 px-2 py-1 rounded bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 text-[10px] font-bold uppercase tracking-wider border border-yellow-200 dark:border-yellow-800/50">
+                        <span className="h-1.5 w-1.5 rounded-full bg-yellow-500 mr-1" /> Unverified Source
+                      </div>
+                    )}
                     
                     <h3 className="font-display font-bold text-2xl text-[#1A2E20] dark:text-[#E8E4D9] mb-4 group-hover:text-emerald-700 dark:group-hover:text-emerald-500 transition-colors line-clamp-2">
                       {language === "hi" ? item.titleHi : item.titleEn}

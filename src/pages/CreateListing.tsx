@@ -423,7 +423,7 @@ const CreateListing = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="space-y-4">
-                <label className="text-xs font-bold uppercase tracking-wider text-[#1A2E20] dark:text-[#E8E4D9] block">Price (₹) *</label>
+                <label className="text-xs font-bold uppercase tracking-wider text-[#1A2E20] dark:text-[#E8E4D9] block">{t('marketplace.priceLabel')}</label>
                 <div className="relative">
                   <IndianRupee className="absolute left-6 top-1/2 -translate-y-1/2 h-5 w-5 text-[#2A4035]/50 dark:text-[#A0B0A5]/50" />
                   <input

@@ -133,7 +133,7 @@ const ExpertConsultation = () => {
   const fetchExperts = async () => {
     setLoadingExperts(true);
     try {
-      const res = await expertService.getExperts();
+      const res = await expertService.list();
       const filtered = res.data.filter((e: ExpertInfo) => e.is_active);
       setExperts(filtered);
     } catch {
@@ -183,7 +183,7 @@ const ExpertConsultation = () => {
     setUploading(true);
     try {
       const res = await uploadService.uploadImage(file);
-      setImageUrl(res.data.url);
+      setImageUrl(res.data.image_url);
     } catch {
       toast({ title: t("expert.errorUpload"), variant: "destructive" });
       removeImage();
@@ -227,16 +227,28 @@ const ExpertConsultation = () => {
 
     setSubmitting(true);
     try {
-      await queryService.createQuery({
-        title: `${problemType} Issue`,
-        description,
-        image_url: imageUrl || undefined,
-        category: problemType,
+      await queryService.create({
+        farmer_id: user.id || 1, // Fallback if id is missing in older sessions
+        expert_id: selectedExpert.id,
+        problem_type: problemType,
+        description: description,
+        image_url: imageUrl || "",
       });
       toast({
         title: t("expert.success"),
         description: t("expert.successDesc"),
       });
+
+      // Construct WhatsApp message
+      const text = `Namaste ${selectedExpert.name},\n\nI need help regarding a farming issue.\n*Category*: ${problemType}\n*Description*: ${description}\n\n${imageUrl ? `*Image*: ${imageUrl}` : ""}`;
+      
+      // Clean phone number (remove any non-digits, ensure country code)
+      let phone = selectedExpert.phone.replace(/\D/g, "");
+      if (phone.length === 10) phone = `91${phone}`;
+      
+      const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, "_blank");
+
       navigate("/dashboard");
     } catch {
       toast({ title: t("expert.errorSubmit"), variant: "destructive" });
@@ -413,8 +425,8 @@ const ExpertConsultation = () => {
                     {isSelected && (
                       <div className="flex items-center justify-between mt-6 pt-4 border-t border-[#1A2E20]/10 dark:border-white/10 text-[#1A2E20] dark:text-[#E8E4D9]">
                         <span className="text-xs font-bold uppercase tracking-wider">{t("expert.contactMethod", "Contact via")}</span>
-                        <div className="flex items-center gap-1 text-sm font-bold">
-                          <Phone className="h-4 w-4" /> Call / SMS
+                        <div className="flex items-center gap-1 text-sm font-bold text-green-600 dark:text-green-400">
+                          <MessageSquareText className="h-4 w-4" /> WhatsApp
                         </div>
                       </div>
                     )}
@@ -493,11 +505,7 @@ const ExpertConsultation = () => {
                 onClick={handleNext}
                 className="px-10 py-4 bg-[#1A2E20] dark:bg-white text-white dark:text-[#1A2E20] font-bold uppercase tracking-wider text-sm hover:scale-105 transition-transform flex items-center shadow-md"
               >
-                {step === 1 && !imageUrl ? (
-                  <>{t("expert.skip", "Skip")} <SkipForward className="ml-2 h-4 w-4" /></>
-                ) : (
-                  <>{t("common.next", "Next")} <ChevronRight className="ml-2 h-4 w-4" /></>
-                )}
+                <>{t("common.next", "Next")} <ChevronRight className="ml-2 h-4 w-4" /></>
               </button>
             ) : (
               <button
@@ -506,7 +514,7 @@ const ExpertConsultation = () => {
                 className="px-10 py-4 bg-[#1A2E20] dark:bg-white text-white dark:text-[#1A2E20] font-bold uppercase tracking-wider text-sm hover:scale-105 transition-transform flex items-center shadow-md disabled:opacity-50 disabled:pointer-events-none"
               >
                 {submitting && <Loader2 className="mr-3 h-5 w-5 animate-spin" />}
-                {t("expert.submitBtn", "Submit Query")}
+                {t("expert.submitBtn", "Submit & WhatsApp")}
               </button>
             )}
           </div>

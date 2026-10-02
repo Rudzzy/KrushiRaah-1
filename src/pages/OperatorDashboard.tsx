@@ -368,14 +368,14 @@ const OperatorDashboard = () => {
             <div className="bg-gradient-to-br from-amber-500 to-orange-600 rounded-lg p-1.5">
               <Shield className="h-5 w-5 text-white" />
             </div>
-            <span className="font-display font-bold text-xl text-foreground">Operator Panel</span>
+            <span className="font-display font-bold text-xl text-foreground">{t('operator.panel')}</span>
           </div>
           <button
             onClick={handleLogout}
             className="flex items-center gap-1 text-sm text-muted-foreground hover:text-destructive transition-colors"
           >
             <LogOut className="h-4 w-4" />
-            <span className="hidden sm:inline">Logout</span>
+            <span className="hidden sm:inline">{t('operator.logout')}</span>
           </button>
         </div>
       </header>
@@ -457,7 +457,7 @@ const OperatorDashboard = () => {
             {!loadingExperts && filteredExperts.length === 0 && (
               <div className="text-center py-12 text-muted-foreground">
                 <Users className="h-12 w-12 mx-auto mb-3 opacity-40" />
-                <p>No experts found. Add your first expert to get started.</p>
+                <p>{t('operator.noExperts')}</p>
               </div>
             )}
 
@@ -562,9 +562,9 @@ const OperatorDashboard = () => {
                   <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Statuses</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="resolved">Resolved</SelectItem>
+                  <SelectItem value="all">{t('operator.allStatuses')}</SelectItem>
+                  <SelectItem value="pending">{t('operator.pending')}</SelectItem>
+                  <SelectItem value="resolved">{t('operator.resolved')}</SelectItem>
                 </SelectContent>
               </Select>
 
@@ -723,10 +723,10 @@ const OperatorDashboard = () => {
                 onChange={(e) => setMktStatusFilter(e.target.value)}
                 className="px-3 py-2 bg-card border border-border rounded-lg text-sm"
               >
-                <option value="">All Statuses</option>
-                <option value="active">Active</option>
+                <option value="">{t('operator.allStatuses')}</option>
+                <option value="active">{t('operator.active')}</option>
                 <option value="sold">{t("marketplace.sold")}</option>
-                <option value="expired">Expired</option>
+                <option value="expired">{t('operator.expired')}</option>
               </select>
               <span className="text-xs text-muted-foreground ml-auto">
                 {mktListings.length} listing{mktListings.length !== 1 ? "s" : ""}
@@ -742,7 +742,7 @@ const OperatorDashboard = () => {
             {!loadingMkt && mktListings.length === 0 && (
               <div className="text-center py-12 text-muted-foreground">
                 <Package className="h-12 w-12 mx-auto mb-3 opacity-40" />
-                <p>No marketplace listings found.</p>
+                <p>{t('operator.noListings')}</p>
               </div>
             )}
 

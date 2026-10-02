@@ -3,6 +3,7 @@ import axios from "axios";
 import { authService } from "@/services/api";
 
 interface User {
+  id?: number;
   email: string;
   name?: string;
   mobile_number?: string;

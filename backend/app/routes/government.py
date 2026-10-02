@@ -5,7 +5,7 @@ from datetime import datetime
 from pydantic import BaseModel
 
 from app.database import get_db
-from app.models import GovernmentNews, GovernmentSource, Scheme
+from app.models import GovernmentNews, GovernmentSource, Scheme, TranslationCache
 from app.routes.disease.gemini_assessor import gemini_assessor
 from app.routes.disease.__init__ import LANGUAGE_MAP
 
@@ -32,7 +32,10 @@ class SchemeResponse(BaseModel):
     benefit: Optional[str] = None
     application_url: Optional[str] = None
     official_source_url: Optional[str] = None
+    scheme_type: Optional[str] = None
+    central_or_state: Optional[str] = None
     status: str
+    verification_status: str
 
     class Config:
         from_attributes = True
@@ -68,14 +71,42 @@ def get_government_news(
         
     if language and language != "en":
         full_lang_name = LANGUAGE_MAP.get(language, language)
-        # To avoid passing huge lists to Gemini and hitting limits, let's limit translation to top 10
-        to_translate = response[:10]
-        try:
-            translated = gemini_assessor.translate_response(to_translate, full_lang_name)
-            if isinstance(translated, list) and len(translated) == len(to_translate):
-                response[:10] = translated
-        except:
-            pass
+        to_translate = []
+        indices_to_translate = []
+        
+        for i, item in enumerate(response):
+            cached = db.query(TranslationCache).filter(
+                TranslationCache.entity_type == "news",
+                TranslationCache.entity_id == item["id"],
+                TranslationCache.language == language
+            ).first()
+            
+            if cached:
+                item["title"] = cached.translated_title or item["title"]
+                item["summary"] = cached.translated_description or item["summary"]
+            else:
+                to_translate.append(item)
+                indices_to_translate.append(i)
+                
+        if to_translate:
+            try:
+                translated = gemini_assessor.translate_response(to_translate, full_lang_name)
+                if translated is not to_translate and isinstance(translated, list) and len(translated) == len(to_translate):
+                    for j, translated_item in enumerate(translated):
+                        original_idx = indices_to_translate[j]
+                        response[original_idx] = translated_item
+                        
+                        new_cache = TranslationCache(
+                            entity_type="news",
+                            entity_id=translated_item["id"],
+                            language=language,
+                            translated_title=translated_item.get("title", ""),
+                            translated_description=translated_item.get("summary", "")
+                        )
+                        db.add(new_cache)
+                    db.commit()
+            except Exception as e:
+                db.rollback()
 
     return response
 
@@ -105,17 +136,49 @@ def get_schemes(
             "benefit": s.benefit,
             "application_url": s.application_url,
             "official_source_url": s.official_source_url,
-            "status": s.status
+            "scheme_type": s.scheme_type,
+            "central_or_state": s.central_or_state,
+            "status": s.status,
+            "verification_status": s.verification_status
         })
 
     if language and language != "en":
         full_lang_name = LANGUAGE_MAP.get(language, language)
-        to_translate = schemes_dicts[:10]
-        try:
-            translated = gemini_assessor.translate_response(to_translate, full_lang_name)
-            if isinstance(translated, list) and len(translated) == len(to_translate):
-                schemes_dicts[:10] = translated
-        except:
-            pass
+        to_translate = []
+        indices_to_translate = []
+        
+        for i, item in enumerate(schemes_dicts):
+            cached = db.query(TranslationCache).filter(
+                TranslationCache.entity_type == "scheme",
+                TranslationCache.entity_id == item["id"],
+                TranslationCache.language == language
+            ).first()
+            
+            if cached:
+                item["name"] = cached.translated_title or item["name"]
+                item["description"] = cached.translated_description or item["description"]
+            else:
+                to_translate.append(item)
+                indices_to_translate.append(i)
+                
+        if to_translate:
+            try:
+                translated = gemini_assessor.translate_response(to_translate, full_lang_name)
+                if translated is not to_translate and isinstance(translated, list) and len(translated) == len(to_translate):
+                    for j, translated_item in enumerate(translated):
+                        original_idx = indices_to_translate[j]
+                        schemes_dicts[original_idx] = translated_item
+                        
+                        new_cache = TranslationCache(
+                            entity_type="scheme",
+                            entity_id=translated_item["id"],
+                            language=language,
+                            translated_title=translated_item.get("name", ""),
+                            translated_description=translated_item.get("description", "")
+                        )
+                        db.add(new_cache)
+                    db.commit()
+            except Exception as e:
+                db.rollback()
 
     return schemes_dicts

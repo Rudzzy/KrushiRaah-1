@@ -290,7 +290,7 @@ const MarketPrices = () => {
         
         {isBrowseTab && (
            <div className="flex items-center justify-between mt-6 bg-white dark:bg-[#0A100C] border border-[#1A2E20]/10 dark:border-white/10 px-6 py-4 shadow-sm">
-              <span className="text-sm font-bold uppercase tracking-wider text-[#2A4035] dark:text-[#A0B0A5]">Page {page}</span>
+              <span className="text-sm font-bold uppercase tracking-wider text-[#2A4035] dark:text-[#A0B0A5]">{t('marketPrices.page')}{page}</span>
               <div className="flex gap-4">
                  <button className="flex items-center text-sm font-bold uppercase tracking-wider text-[#1A2E20] dark:text-[#E8E4D9] disabled:opacity-50 transition-opacity" onClick={() => { setPage(Math.max(1, page - 1)); viewCache.hasLoadedBrowse = false; }} disabled={page === 1}>
                     <ChevronLeft className="h-5 w-5 mr-1" /> {t("market.prev", "Prev")}
@@ -456,7 +456,7 @@ const MarketPrices = () => {
                      <ArrowUpDown className="h-5 w-5 text-[#2A4035] dark:text-[#A0B0A5]" />
                    </div>
                    <div>
-                     <h2 className="font-display text-3xl font-bold text-[#1A2E20] dark:text-[#E8E4D9]">Market Comparison</h2>
+                     <h2 className="font-display text-3xl font-bold text-[#1A2E20] dark:text-[#E8E4D9]">{t('marketPrices.comparison')}</h2>
                      <p className="text-sm text-[#2A4035] dark:text-[#A0B0A5]">{t("market.compareInstructions", "Enter a commodity and 2-4 markets separated by commas to compare current prices.")}</p>
                    </div>
                  </div>

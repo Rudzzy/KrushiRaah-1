@@ -88,7 +88,7 @@ const CropRecommendation = () => {
                       <h2 className="font-display text-3xl font-bold text-[#1A2E20] dark:text-[#E8E4D9]">
                         {t("crop.soilConditions")}
                       </h2>
-                      <p className="text-[#2A4035] dark:text-[#A0B0A5] text-sm">Enter soil nutrient profile.</p>
+                      <p className="text-[#2A4035] dark:text-[#A0B0A5] text-sm">{t('cropRec.soilPrompt')}</p>
                     </div>
                   </div>
 
@@ -127,7 +127,7 @@ const CropRecommendation = () => {
                       <h2 className="font-display text-3xl font-bold text-[#1A2E20] dark:text-[#E8E4D9]">
                         {t("crop.climateConditions")}
                       </h2>
-                      <p className="text-[#2A4035] dark:text-[#A0B0A5] text-sm">Enter environmental metrics.</p>
+                      <p className="text-[#2A4035] dark:text-[#A0B0A5] text-sm">{t('cropRec.envPrompt')}</p>
                     </div>
                   </div>
 
@@ -211,7 +211,7 @@ const CropRecommendation = () => {
                   <h3 className="font-display text-4xl font-bold text-[#1A2E20] dark:text-[#E8E4D9] mb-4">
                     {t("crop.topRecommendations")}
                   </h3>
-                  <p className="text-lg text-[#2A4035] dark:text-[#A0B0A5]">Based on your specific microclimate</p>
+                  <p className="text-lg text-[#2A4035] dark:text-[#A0B0A5]">{t('cropRec.microclimate')}</p>
                 </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

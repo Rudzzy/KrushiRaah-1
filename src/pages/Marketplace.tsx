@@ -343,7 +343,7 @@ const Marketplace = () => {
               </div>
 
               <div className="flex-1 space-y-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-[#1A2E20]/70 dark:text-[#E8E4D9]/70">Sort By</label>
+                <label className="text-xs font-bold uppercase tracking-wider text-[#1A2E20]/70 dark:text-[#E8E4D9]/70">{t('marketplace.sortBy')}</label>
                 <div className="relative">
                   <select
                     value={sortBy}
@@ -351,8 +351,8 @@ const Marketplace = () => {
                     className="w-full appearance-none pl-4 pr-10 py-4 bg-[#E8E4D9]/30 dark:bg-white/5 border-none text-lg text-[#1A2E20] dark:text-[#E8E4D9] focus:outline-none cursor-pointer"
                   >
                     <option value="newest">{t("marketplace.newestFirst", "Newest First")}</option>
-                    <option value="price_asc">Price: Low → High</option>
-                    <option value="price_desc">Price: High → Low</option>
+                    <option value="price_asc">{t('marketplace.priceLowHigh')}</option>
+                    <option value="price_desc">{t('marketplace.priceHighLow')}</option>
                   </select>
                   <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#2A4035]/50 pointer-events-none" />
                 </div>
@@ -388,12 +388,12 @@ const Marketplace = () => {
             <div className="flex flex-col items-center justify-center py-32 text-center border border-dashed border-[#1A2E20]/20 dark:border-white/20 bg-white/30 dark:bg-[#0A100C]/30">
               <ShoppingBag className="h-16 w-16 text-[#2A4035]/40 dark:text-[#A0B0A5]/40 mb-6" />
               <h3 className="font-display font-bold text-3xl text-[#1A2E20] dark:text-[#E8E4D9] mb-2">
-                {hasFilters ? "No matches found" : "Marketplace is empty"}
+                {hasFilters ? t("marketplace.noMatches", "No matches found") : t("marketplace.empty", "Marketplace is empty")}
               </h3>
               <p className="text-lg text-[#2A4035] dark:text-[#A0B0A5] mb-8">
                 {hasFilters
-                  ? "Try adjusting your search criteria."
-                  : "Be the first to list an item."
+                  ? t("marketplace.adjustSearch", "Try adjusting your search criteria.")
+                  : t("marketplace.beFirst", "Be the first to list an item.")
                 }
               </p>
               {hasFilters ? (

@@ -10,6 +10,7 @@ import google.generativeai as genai
 from PIL import Image
 import io
 import numpy as np
+import requests
 
 logger = logging.getLogger(__name__)
 
@@ -18,6 +19,15 @@ load_dotenv(override=True)
 
 # Re-use the key from environment
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+CF_ACCOUNT_ID = os.getenv("CLOUDFLARE_ACCOUNT_ID")
+CF_API_TOKEN = os.getenv("CLOUDFLARE_API_TOKEN")
+
+# Map our internal language names to Cloudflare IndicTrans2 target codes
+CF_LANG_MAP = {
+    "Hindi": "hin_Deva",
+    "Gujarati": "guj_Gujr"
+}
+
 print(f"DEBUG [GeminiAssessor]: Loaded API Key starting with: {GEMINI_API_KEY[:5] if GEMINI_API_KEY else 'NONE'}")
 if GEMINI_API_KEY:
     genai.configure(api_key=GEMINI_API_KEY)
@@ -109,6 +119,11 @@ class GeminiAssessor:
                 elif isinstance(cached, list):
                     return cached
                 return cached
+
+            # Attempt Cloudflare IndicTrans2 if available and supported
+            cf_target = CF_LANG_MAP.get(language)
+            if CF_ACCOUNT_ID and CF_API_TOKEN and cf_target:
+                return self._translate_cf(response_data, cf_target, cache_key)
                 
             prompt = f"""
             You are a professional agricultural translator. 
@@ -150,5 +165,62 @@ class GeminiAssessor:
             logger.error(f"Gemini translation failed: {e}", exc_info=True)
             # Fallback to English if translation fails
             return response_data
+
+    def _translate_cf(self, data, target_language, cache_key):
+        """Translates data using Cloudflare IndicTrans2 API."""
+        strings = []
+        keys_to_translate = {"title", "summary", "name", "description", "benefit", "department"}
+
+        def extract(obj):
+            if isinstance(obj, dict):
+                for k, v in obj.items():
+                    if k in keys_to_translate and isinstance(v, str) and v.strip():
+                        strings.append(v)
+                    else:
+                        extract(v)
+            elif isinstance(obj, list):
+                for item in obj:
+                    extract(item)
+
+        extract(data)
+        if not strings:
+            return data
+
+        url = f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/@cf/ai4bharat/indictrans2-en-indic-1B"
+        headers = {"Authorization": f"Bearer {CF_API_TOKEN}"}
+        payload = {
+            "text": strings,
+            "source_language": "eng_Latn",
+            "target_language": target_language
+        }
+        
+        logger.info(f"Calling Cloudflare IndicTrans2 API for {len(strings)} strings to {target_language}...")
+        res = requests.post(url, headers=headers, json=payload)
+        res.raise_for_status()
+        cf_response = res.json()
+        
+        translations = cf_response.get("result", {}).get("translations", [])
+        if len(translations) != len(strings):
+            logger.error(f"Cloudflare returned {len(translations)} strings, expected {len(strings)}")
+            return data
+
+        t_iter = iter(translations)
+        def rebuild(obj):
+            if isinstance(obj, dict):
+                new_obj = {}
+                for k, v in obj.items():
+                    if k in keys_to_translate and isinstance(v, str) and v.strip():
+                        new_obj[k] = next(t_iter)
+                    else:
+                        new_obj[k] = rebuild(v)
+                return new_obj
+            elif isinstance(obj, list):
+                return [rebuild(item) for item in obj]
+            return obj
+
+        result = rebuild(data)
+        self.translation_cache[cache_key] = result
+        self._save_cache()
+        return result
 
 gemini_assessor = GeminiAssessor()

@@ -74,8 +74,8 @@ const localeMap: Record<string, Record<string, string>> = {
 };
 
 // Fallback chain: requested locale → en
-function translate(key: string, lang: string): string {
-  return localeMap[lang]?.[key] ?? localeMap.en?.[key] ?? key;
+function translate(key: string, lang: string, defaultText?: string): string {
+  return localeMap[lang]?.[key] ?? localeMap.en?.[key] ?? defaultText ?? key;
 }
 
 // ---------------------------------------------------------------------------
@@ -84,7 +84,7 @@ function translate(key: string, lang: string): string {
 interface LanguageContextType {
   language: string;
   setLanguage: (lang: string) => void;
-  t: (key: string) => string;
+  t: (key: string, defaultText?: string) => string;
   showLanguageModal: boolean;
   setShowLanguageModal: (show: boolean) => void;
 }
@@ -104,7 +104,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem(STORAGE_KEY, lang);
   };
 
-  const t = (key: string) => translate(key, language);
+  const t = (key: string, defaultText?: string) => translate(key, language, defaultText);
 
   return (
     <LanguageContext.Provider
