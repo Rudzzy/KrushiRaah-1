@@ -24,8 +24,12 @@ CF_API_TOKEN = os.getenv("CLOUDFLARE_API_TOKEN")
 
 # Map our internal language names to Cloudflare IndicTrans2 target codes
 CF_LANG_MAP = {
-    "Hindi": "hin_Deva",
-    "Gujarati": "guj_Gujr"
+    "Assamese": "asm_Beng", "Bengali": "ben_Beng", "Bodo": "brx_Deva", "Dogri": "doi_Deva",
+    "Gujarati": "guj_Gujr", "Hindi": "hin_Deva", "Kannada": "kan_Knda", "Konkani": "gom_Deva",
+    "Kashmiri": "kas_Arab", "Maithili": "mai_Deva", "Malayalam": "mal_Mlym", "Manipuri": "mni_Beng",
+    "Marathi": "mar_Deva", "Nepali": "npi_Deva", "Odia": "ory_Orya", "Punjabi": "pan_Guru",
+    "Sanskrit": "san_Deva", "Santali": "sat_Olck", "Sindhi": "snd_Deva", "Tamil": "tam_Taml",
+    "Telugu": "tel_Telu", "Urdu": "urd_Arab"
 }
 
 print(f"DEBUG [GeminiAssessor]: Loaded API Key starting with: {GEMINI_API_KEY[:5] if GEMINI_API_KEY else 'NONE'}")
@@ -123,7 +127,10 @@ class GeminiAssessor:
             # Attempt Cloudflare IndicTrans2 if available and supported
             cf_target = CF_LANG_MAP.get(language)
             if CF_ACCOUNT_ID and CF_API_TOKEN and cf_target:
-                return self._translate_cf(response_data, cf_target, cache_key)
+                try:
+                    return self._translate_cf(response_data, cf_target, cache_key)
+                except Exception as cf_err:
+                    logger.warning(f"Cloudflare translation failed (maybe rate limited?): {cf_err}. Falling back to Gemini.")
                 
             prompt = f"""
             You are a professional agricultural translator. 
@@ -169,13 +176,17 @@ class GeminiAssessor:
     def _translate_cf(self, data, target_language, cache_key):
         """Translates data using Cloudflare IndicTrans2 API."""
         strings = []
-        keys_to_translate = {"title", "summary", "name", "description", "benefit", "department"}
+        keys_to_translate = {"title", "summary", "name", "description", "benefit", "department", "diagnosis", "severity", "recommended_action", "visual_evidence"}
 
         def extract(obj):
             if isinstance(obj, dict):
                 for k, v in obj.items():
                     if k in keys_to_translate and isinstance(v, str) and v.strip():
                         strings.append(v)
+                    elif k in keys_to_translate and isinstance(v, list):
+                        for item in v:
+                            if isinstance(item, str) and item.strip():
+                                strings.append(item)
                     else:
                         extract(v)
             elif isinstance(obj, list):
@@ -211,6 +222,14 @@ class GeminiAssessor:
                 for k, v in obj.items():
                     if k in keys_to_translate and isinstance(v, str) and v.strip():
                         new_obj[k] = next(t_iter)
+                    elif k in keys_to_translate and isinstance(v, list):
+                        new_list = []
+                        for item in v:
+                            if isinstance(item, str) and item.strip():
+                                new_list.append(next(t_iter))
+                            else:
+                                new_list.append(item)
+                        new_obj[k] = new_list
                     else:
                         new_obj[k] = rebuild(v)
                 return new_obj
