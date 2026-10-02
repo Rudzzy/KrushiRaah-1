@@ -211,7 +211,7 @@ const IntelligenceGrid = () => {
 
         {/* ROW 7: News & Schemes */}
         <div className="w-full border-b border-[#1A2E20]/10 dark:border-white/10 group bg-[#FAF9F6] dark:bg-transparent hover:bg-white dark:hover:bg-white/5 transition-colors duration-700">
-          <Link to="/schemes" className="block w-full p-8 md:p-16 lg:p-24">
+          <Link to="/news" className="block w-full p-8 md:p-16 lg:p-24">
             <FadeIn delay={0.7} className="flex flex-col md:flex-row md:items-center justify-between gap-12">
               <div className="max-w-2xl">
                 <div className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400 mb-6">

@@ -148,15 +148,15 @@ const NewsSchemes = () => {
 
           const mappedSchemes: NewsItem[] = schemesData.map((item: any) => ({
             id: `scheme-${item.id}`,
-            titleEn: item.title,
-            titleHi: item.title,
-            descEn: item.description || item.title,
-            descHi: item.description || item.title,
-            date: item.launch_date || new Date().toISOString(),
+            titleEn: item.name,
+            titleHi: item.name,
+            descEn: item.description || item.name,
+            descHi: item.description || item.name,
+            date: item.created_at || new Date().toISOString(),
             source: item.department || "Ministry of Agriculture",
-            url: item.reference_url || "https://agricoop.nic.in/",
+            url: item.official_source_url || item.application_url || "https://agricoop.nic.in/",
             category: "scheme",
-            tag: item.beneficiary_target || "Farmers",
+            tag: item.department || "Farmers",
           }));
 
           const combined = [...mappedNews, ...mappedSchemes].sort(
@@ -193,7 +193,7 @@ const NewsSchemes = () => {
               <Newspaper className="h-4 w-4" /> Policy & Updates
             </div>
             <h1 className="font-display text-5xl md:text-7xl font-bold text-[#1A2E20] dark:text-[#E8E4D9] mb-6 tracking-tight">
-              {t("nav.news", "News & Schemes")}
+              {t("nav.news")}
             </h1>
             <p className="text-xl md:text-2xl text-[#2A4035] dark:text-[#A0B0A5] max-w-2xl mx-auto font-medium leading-relaxed">
               Stay updated with the latest government policies, agricultural news, and farmer welfare schemes.
