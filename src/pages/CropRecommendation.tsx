@@ -90,7 +90,7 @@ const CropRecommendation = () => {
                   <div className="flex gap-2">
                     <Input id="temperature" type="number" step="any" className="flex-1" placeholder={t("crop.placeholder.temperature")} value={form.temperature || ""} onChange={(e) => handleChange("temperature", e.target.value)} />
                     <Select value={form.temperature_unit} onValueChange={(val) => handleChange("temperature_unit", val)}>
-                      <SelectTrigger className="w-[80px]"><SelectValue placeholder="Unit" /></SelectTrigger>
+                      <SelectTrigger className="w-[80px]"><SelectValue placeholder={t("farm.placeholder.unit")} /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="C">°C</SelectItem>
                         <SelectItem value="F">°F</SelectItem>
@@ -111,11 +111,11 @@ const CropRecommendation = () => {
                   <div className="flex gap-2">
                     <Input id="rainfall" type="number" step="any" className="flex-1" placeholder={t("crop.placeholder.rainfall")} value={form.rainfall || ""} onChange={(e) => handleChange("rainfall", e.target.value)} />
                     <Select value={form.rainfall_unit} onValueChange={(val) => handleChange("rainfall_unit", val)}>
-                      <SelectTrigger className="w-[100px]"><SelectValue placeholder="Unit" /></SelectTrigger>
+                      <SelectTrigger className="w-[100px]"><SelectValue placeholder={t("farm.placeholder.unit")} /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="mm">mm</SelectItem>
                         <SelectItem value="cm">cm</SelectItem>
-                        <SelectItem value="inches">inches</SelectItem>
+                        <SelectItem value="inches">{t("crop.inches")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -146,9 +146,7 @@ const CropRecommendation = () => {
                 <div key={index} className={`bg-card border ${index === 0 ? 'border-primary shadow-card-hover scale-105' : 'border-border shadow-card'} rounded-xl p-6 transition-all`}>
                   
                   {index === 0 && (
-                    <div className="text-xs font-bold uppercase tracking-wider text-primary mb-2 text-center">
-                      Top Match
-                    </div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-primary mb-2 text-center">{t("crop.topMatch")}</div>
                   )}
 
                   <h4 className="font-display font-bold text-2xl text-center mb-4 text-foreground">

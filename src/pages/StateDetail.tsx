@@ -17,16 +17,16 @@ const StateDetail = () => {
       <AppLayout>
         <div className="flex flex-col items-center justify-center py-24 animate-fade-in">
           <h2 className="text-2xl font-display font-bold text-foreground mb-2">
-            State not found
+            {t("state.notFound")}
           </h2>
           <p className="text-muted-foreground mb-6">
-            We couldn't find information for this state.
+            {t("state.notFoundDesc")}
           </p>
           <Link
             to="/dashboard"
             className="text-primary hover:underline flex items-center gap-1"
           >
-            <ArrowLeft className="h-4 w-4" /> Back to Dashboard
+            <ArrowLeft className="h-4 w-4" /> {t("common.backToDashboard")}
           </Link>
         </div>
       </AppLayout>
@@ -52,14 +52,14 @@ const StateDetail = () => {
                 <MapPin className="h-5 w-5 text-primary" />
               </div>
               <span className="text-xs font-medium text-primary uppercase tracking-wider">
-                State Profile
+                {t("state.profile")}
               </span>
             </div>
             <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-3">
-              {detail.heroTitle}
+              {t(`state.${stateId}.name`)}
             </h1>
             <p className="text-muted-foreground leading-relaxed">
-              {detail.heroSubtitle}
+              {detail.stateId === "GJ" ? t("state.GJ.heroSubtitle") : t("state.placeholder.heroSubtitle").replace("{stateName}", t(`state.${stateId}.name`))}
             </p>
           </div>
 
@@ -69,10 +69,10 @@ const StateDetail = () => {
               <Layers className="h-4 w-4 text-primary mt-0.5 shrink-0" />
               <div>
                 <p className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">
-                  Soil Types
+                  {t("common.soilTypes")}
                 </p>
                 <p className="text-sm text-card-foreground">
-                  {stateInfo.soils.join(" · ")}
+                  {stateInfo.soils.map((s) => t(`soil.${s}`)).join(" · ")}
                 </p>
               </div>
             </div>
@@ -80,10 +80,10 @@ const StateDetail = () => {
               <Sprout className="h-4 w-4 text-primary mt-0.5 shrink-0" />
               <div>
                 <p className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">
-                  Major Crops
+                  {t("common.majorCrops")}
                 </p>
                 <p className="text-sm text-card-foreground">
-                  {stateInfo.crops.join(" · ")}
+                  {stateInfo.crops.map((c) => t(`crop.${c}`)).join(" · ")}
                 </p>
               </div>
             </div>
@@ -114,13 +114,13 @@ const StateDetail = () => {
                       <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-muted/40 to-secondary/30 flex items-center justify-center">
                         <div className="text-center text-muted-foreground/60">
                           <MapPin className="h-10 w-10 mx-auto mb-2 opacity-40" />
-                          <p className="text-sm font-medium">Image placeholder</p>
+                          <p className="text-sm font-medium">{t("state.imagePlaceholder")}</p>
                         </div>
                       </div>
                     )}
                     {section.imageCaption && (
                       <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/60 to-transparent px-4 py-3">
-                        <p className="text-xs text-white/80">{section.imageCaption}</p>
+                        <p className="text-xs text-white/80">{detail.stateId === "GJ" ? t(`state.GJ.${section.id}.caption`) : section.imageCaption}</p>
                       </div>
                     )}
                   </div>
@@ -133,9 +133,9 @@ const StateDetail = () => {
                   >
                     <div className="bg-card/95 backdrop-blur-md border border-border rounded-2xl p-6 md:p-10 shadow-lg h-full flex flex-col justify-center">
                       <h3 className="text-xl md:text-2xl font-display font-bold text-card-foreground mb-4">
-                        {section.title}
+                        {detail.stateId === "GJ" ? t(`state.GJ.${section.id}.title`) : t(`state.placeholder.topic${section.id === 'topic-1' ? 1 : 2}.title`)}
                       </h3>
-                      {section.body.split("\n\n").map((para, i) => (
+                      {(detail.stateId === "GJ" ? t(`state.GJ.${section.id}.body`) : t(`state.placeholder.topic${section.id === 'topic-1' ? 1 : 2}.body`)).split("\n\n").map((para: string, i: number) => (
                         <p
                           key={i}
                           className="text-sm md:text-base text-muted-foreground leading-relaxed mb-4 last:mb-0"

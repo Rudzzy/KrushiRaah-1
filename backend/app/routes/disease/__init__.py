@@ -35,6 +35,16 @@ from app.routes.disease.specialist_models import specialist_router
 from app.routes.disease.gemini_assessor import gemini_assessor
 from app.routes.disease.reconcile import compute_final_result
 from app.routes.disease.disease_info import get_disease_info
+from pydantic import BaseModel
+
+LANGUAGE_MAP = {
+    "hi": "Hindi", "en": "English", "as": "Assamese", "bn": "Bengali",
+    "brx": "Bodo", "doi": "Dogri", "gu": "Gujarati", "kn": "Kannada",
+    "ks": "Kashmiri", "kok": "Konkani", "mai": "Maithili", "ml": "Malayalam",
+    "mni": "Manipuri", "mr": "Marathi", "ne": "Nepali", "or": "Odia",
+    "pa": "Punjabi", "sa": "Sanskrit", "sat": "Santali", "sd": "Sindhi",
+    "ta": "Tamil", "te": "Telugu", "ur": "Urdu"
+}
 
 router = APIRouter()
 _bearer = HTTPBearer(auto_error=False)
@@ -55,6 +65,7 @@ def _resolve_user(creds, db: DBSession):
 async def predict_disease(
     file: UploadFile = File(...),
     selected_leaf_index: int = Form(None),
+    language: str = Form("en"),
     creds: HTTPAuthorizationCredentials | None = Depends(_bearer),
     db: DBSession = Depends(get_db),
 ):
@@ -160,7 +171,7 @@ async def predict_disease(
     top_preds = spec_result.get("top_predictions", []) if spec_result and spec_result.get("success") else []
     visual_ev = gem_result.get("assessment", {}).get("visual_evidence", []) if gem_result and gem_result.get("success") else []
     
-    return {
+    response_data = {
         "status": "complete",
         "detection_id": 123,
         "diagnosis": final_res["diagnosis"],
@@ -174,3 +185,40 @@ async def predict_disease(
         "expert_recommended": final_res.get("expert_recommended", True),
         "agreement_status": final_res.get("agreement_status", "unknown")
     }
+
+    if language and language != "en":
+        translatable = {
+            "diagnosis": response_data["diagnosis"],
+            "severity": response_data["severity"],
+            "recommended_action": response_data["recommended_action"],
+            "visual_evidence": response_data["visual_evidence"]
+        }
+        full_lang_name = LANGUAGE_MAP.get(language, language)
+        translated = gemini_assessor.translate_response(translatable, full_lang_name)
+        response_data.update(translated)
+
+    return response_data
+
+class TranslateRequest(BaseModel):
+    data: dict
+    target_language: str
+
+@router.post("/translate")
+async def translate_prediction(req: TranslateRequest):
+    if not req.target_language:
+        return req.data
+        
+    translatable = {
+        "diagnosis": req.data.get("diagnosis", ""),
+        "severity": req.data.get("severity", ""),
+        "recommended_action": req.data.get("recommended_action", ""),
+        "visual_evidence": req.data.get("visual_evidence", [])
+    }
+    
+    full_lang_name = LANGUAGE_MAP.get(req.target_language, req.target_language)
+    translated = gemini_assessor.translate_response(translatable, full_lang_name)
+    
+    result_data = dict(req.data)
+    result_data.update(translated)
+    
+    return result_data

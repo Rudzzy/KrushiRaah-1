@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ConfidenceBadgeProps {
   band: "green" | "yellow" | "gray" | string;
@@ -6,6 +7,8 @@ interface ConfidenceBadgeProps {
 }
 
 export function ConfidenceBadge({ band, className }: ConfidenceBadgeProps) {
+  const { t } = useLanguage();
+
   const getBandStyles = () => {
     switch (band) {
       case "green":
@@ -21,12 +24,12 @@ export function ConfidenceBadge({ band, className }: ConfidenceBadgeProps) {
   const getLabel = () => {
     switch (band) {
       case "green":
-        return "High Confidence";
+        return t("disease.confidence.green");
       case "yellow":
-        return "Probable / AI Verified";
+        return t("disease.confidence.yellow");
       case "gray":
       default:
-        return "Low Confidence / Ambiguous";
+        return t("disease.confidence.gray");
     }
   };
 

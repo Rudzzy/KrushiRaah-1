@@ -6,6 +6,8 @@ from pydantic import BaseModel
 
 from app.database import get_db
 from app.models import GovernmentNews, GovernmentSource, Scheme
+from app.routes.disease.gemini_assessor import gemini_assessor
+from app.routes.disease.__init__ import LANGUAGE_MAP
 
 router = APIRouter()
 
@@ -20,7 +22,7 @@ class NewsResponse(BaseModel):
     source_name: str
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 class SchemeResponse(BaseModel):
     id: int
@@ -33,11 +35,12 @@ class SchemeResponse(BaseModel):
     status: str
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 
 @router.get("/news", response_model=List[NewsResponse])
 def get_government_news(
+    language: str = Query("en"),
     limit: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db)
 ):
@@ -58,15 +61,27 @@ def get_government_news(
             "title": item.title,
             "summary": item.summary,
             "department": item.department,
-            "published_at": item.published_at,
+            "published_at": item.published_at.isoformat() if item.published_at else None,
             "document_url": item.document_url,
             "source_name": item.source.name if item.source else "Unknown"
         })
         
+    if language and language != "en":
+        full_lang_name = LANGUAGE_MAP.get(language, language)
+        # To avoid passing huge lists to Gemini and hitting limits, let's limit translation to top 10
+        to_translate = response[:10]
+        try:
+            translated = gemini_assessor.translate_response(to_translate, full_lang_name)
+            if isinstance(translated, list) and len(translated) == len(to_translate):
+                response[:10] = translated
+        except:
+            pass
+
     return response
 
 @router.get("/schemes", response_model=List[SchemeResponse])
 def get_schemes(
+    language: str = Query("en"),
     status: str = "active",
     limit: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db)
@@ -78,4 +93,29 @@ def get_schemes(
         .limit(limit)
         .all()
     )
-    return schemes
+    
+    # SQLAlchemy objects need to be converted to dicts for Gemini
+    schemes_dicts = []
+    for s in schemes:
+        schemes_dicts.append({
+            "id": s.id,
+            "name": s.name,
+            "description": s.description,
+            "department": s.department,
+            "benefit": s.benefit,
+            "application_url": s.application_url,
+            "official_source_url": s.official_source_url,
+            "status": s.status
+        })
+
+    if language and language != "en":
+        full_lang_name = LANGUAGE_MAP.get(language, language)
+        to_translate = schemes_dicts[:10]
+        try:
+            translated = gemini_assessor.translate_response(to_translate, full_lang_name)
+            if isinstance(translated, list) and len(translated) == len(to_translate):
+                schemes_dicts[:10] = translated
+        except:
+            pass
+
+    return schemes_dicts

@@ -1,5 +1,10 @@
 from contextlib import asynccontextmanager
 from dotenv import load_dotenv
+import warnings
+
+# Suppress deprecation warnings from google.generativeai and pydantic
+warnings.filterwarnings("ignore", category=FutureWarning)
+warnings.filterwarnings("ignore", category=UserWarning, module="pydantic")
 
 load_dotenv()
 

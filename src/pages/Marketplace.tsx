@@ -389,9 +389,9 @@ const Marketplace = () => {
                   focus:border-primary cursor-pointer min-w-[110px]"
               >
                 <option value="">{t("marketplace.allConditions")}</option>
-                <option value="New">New</option>
-                <option value="Used">Used</option>
-                <option value="Refurbished">Refurbished</option>
+                <option value="New">{t("marketplace.new")}</option>
+                <option value="Used">{t("marketplace.used")}</option>
+                <option value="Refurbished">{t("marketplace.refurbished")}</option>
               </select>
               <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground pointer-events-none" />
             </div>
@@ -405,7 +405,7 @@ const Marketplace = () => {
                   font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
                   focus:border-primary cursor-pointer min-w-[130px]"
               >
-                <option value="newest">Newest First</option>
+                <option value="newest">{t("marketplace.newestFirst")}</option>
                 <option value="price_asc">Price: Low → High</option>
                 <option value="price_desc">Price: High → Low</option>
               </select>
@@ -419,9 +419,7 @@ const Marketplace = () => {
               className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium
                 text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
             >
-              <X className="h-3 w-3" />
-              Clear filters
-            </button>
+              <X className="h-3 w-3" />{t("marketplace.clearFilters")}</button>
           )}
 
           {/* Results count */}
@@ -454,18 +452,14 @@ const Marketplace = () => {
                 onClick={clearFilters}
                 className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium
                   hover:bg-primary/90 transition-colors"
-              >
-                Clear all filters
-              </button>
+              >{t("marketplace.clearAllFilters")}</button>
             ) : (
               <Link
                 to="/marketplace/new"
                 className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium
                   hover:bg-primary/90 transition-colors inline-flex items-center gap-2"
               >
-                <Plus className="h-4 w-4" />
-                Create a listing
-              </Link>
+                <Plus className="h-4 w-4" />{t("marketplace.createListing")}</Link>
             )}
           </div>
         ) : (
@@ -486,9 +480,7 @@ const Marketplace = () => {
                   disabled={currentPage <= 1}
                   className="px-3 py-1.5 bg-card border border-border rounded-lg text-xs font-medium
                     disabled:opacity-40 disabled:cursor-not-allowed hover:bg-secondary transition-colors"
-                >
-                  Previous
-                </button>
+                >{t("common.previous")}</button>
                 {Array.from({ length: pagination.pages }, (_, i) => i + 1)
                   .filter((p) => Math.abs(p - currentPage) <= 2 || p === 1 || p === pagination.pages)
                   .map((p, idx, arr) => {
@@ -516,9 +508,7 @@ const Marketplace = () => {
                   disabled={currentPage >= pagination.pages}
                   className="px-3 py-1.5 bg-card border border-border rounded-lg text-xs font-medium
                     disabled:opacity-40 disabled:cursor-not-allowed hover:bg-secondary transition-colors"
-                >
-                  Next
-                </button>
+                >{t("common.next")}</button>
               </div>
             )}
           </>

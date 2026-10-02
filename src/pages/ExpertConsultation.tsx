@@ -386,7 +386,7 @@ const ExpertConsultation = () => {
                   <Upload className="h-8 w-8 text-primary" />
                 </div>
                 <p className="text-sm font-medium text-card-foreground">{t("expert.uploadImage")}</p>
-                <p className="text-xs text-muted-foreground">JPG, PNG up to 10MB</p>
+                <p className="text-xs text-muted-foreground">{t("common.imageLimit")}</p>
               </button>
             ) : (
               <div className="relative">
@@ -408,8 +408,7 @@ const ExpertConsultation = () => {
                 )}
                 {imageUrl && (
                   <div className="absolute bottom-2 left-2 bg-green-500 text-white rounded-full px-3 py-1 text-xs flex items-center gap-1">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Uploaded
-                  </div>
+                    <CheckCircle2 className="h-3.5 w-3.5" />{t("expert.uploaded")}</div>
                 )}
               </div>
             )}
@@ -523,8 +522,7 @@ const ExpertConsultation = () => {
 
                     {isSelected && (
                       <div className="mt-2 flex items-center gap-1 text-primary text-xs font-medium">
-                        <CheckCircle2 className="h-3.5 w-3.5" /> Selected
-                      </div>
+                        <CheckCircle2 className="h-3.5 w-3.5" />{t("expert.selected")}</div>
                     )}
                   </button>
                 );
@@ -567,9 +565,7 @@ const ExpertConsultation = () => {
             variant="outline"
             onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
             disabled={currentStep === 0}
-          >
-            Back
-          </Button>
+          >{t("common.back")}</Button>
 
           {currentStep < totalSteps - 1 ? (
             <Button onClick={handleNext} disabled={!canGoNext() || uploading}>
