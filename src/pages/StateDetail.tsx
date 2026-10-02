@@ -59,7 +59,7 @@ const StateDetail = () => {
               {t(`state.${stateId}.name`)}
             </h1>
             <p className="text-muted-foreground leading-relaxed">
-              {detail.heroSubtitle}
+              {t(`state.${stateId}.heroSubtitle`, detail.heroSubtitle)}
             </p>
           </div>
 
@@ -114,7 +114,7 @@ const StateDetail = () => {
                   )}
                   {section.imageCaption && (
                     <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent pt-12 pb-4 px-5">
-                      <p className="text-xs font-medium tracking-wide text-white/90">{section.imageCaption}</p>
+                      <p className="text-xs font-medium tracking-wide text-white/90">{t(`state.${stateId}.${section.id}.imageCaption`, section.imageCaption)}</p>
                     </div>
                   )}
                 </div>
@@ -122,10 +122,10 @@ const StateDetail = () => {
                 {/* Text Content */}
                 <div className="p-6 md:p-8 flex flex-col flex-1">
                   <h3 className="text-xl font-display font-bold text-card-foreground mb-4 leading-tight">
-                    {section.title}
+                    {t(`state.${stateId}.${section.id}.title`, section.title)}
                   </h3>
                   <div className="space-y-3 flex-1">
-                    {section.body.split("\n\n").map((para: string, i: number) => (
+                    {t(`state.${stateId}.${section.id}.body`, section.body).split("\n\n").map((para: string, i: number) => (
                       <p
                         key={i}
                         className="text-sm text-muted-foreground leading-relaxed"
