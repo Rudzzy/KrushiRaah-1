@@ -223,6 +223,7 @@ const ImageUploader = ({
 
 const CreateListing = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const { id } = useParams<{ id: string }>();
   const isEdit = Boolean(id);
 
@@ -351,8 +352,8 @@ const CreateListing = () => {
   if (profileLoading) {
     return (
       <AppLayout>
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="h-8 w-8 text-primary animate-spin" />
+        <div className="w-full min-h-[calc(100vh-4rem)] flex items-center justify-center bg-[#E8E4D9] dark:bg-[#0F1612]">
+          <Loader2 className="h-12 w-12 text-[#1A2E20] dark:text-[#E8E4D9] animate-spin" />
         </div>
       </AppLayout>
     );
@@ -360,156 +361,160 @@ const CreateListing = () => {
 
   return (
     <AppLayout>
-      <PageTransition>
-        <button
-          onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground
-            transition-colors mb-4"
-        >
-          <ArrowLeft className="h-4 w-4" />{t("common.back")}</button>
-
-        <h1 className="text-xl md:text-2xl font-display font-bold text-foreground mb-6">
-          {isEdit ? "Edit Listing" : "Create a New Listing"}
-        </h1>
-
-        {/* Vendor Profile — show if missing */}
-        {!vendorProfile && (
-          <VendorProfileForm states={states} onSave={handleSaveProfile} saving={profileSaving} />
-        )}
-
-        {/* Listing Form */}
-        <form onSubmit={handleSubmit} className="space-y-5 max-w-3xl">
-          {/* Title */}
-          <div>
-            <label className="text-xs font-medium text-foreground mb-1 block">{t("marketplace.titleReq")}</label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder={t("marketplace.placeholder.title")}
-              maxLength={200}
-              className="w-full px-4 py-2.5 bg-card border border-border rounded-xl text-sm
-                placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
-                focus:border-primary transition-all"
-            />
+      <div className="w-full bg-[#E8E4D9] dark:bg-[#0F1612] min-h-[calc(100vh-4rem)] flex flex-col items-center pb-24">
+        
+        {/* HERO SECTION */}
+        <div className="w-full border-b border-[#1A2E20]/10 dark:border-white/10 p-8 md:p-16 lg:p-24 bg-white/20 dark:bg-black/20">
+          <div className="max-w-4xl mx-auto flex flex-col items-start">
+            <button
+              onClick={() => navigate(-1)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-white/10 border border-[#1A2E20]/10 dark:border-white/10 text-[#2A4035] dark:text-[#A0B0A5] text-sm font-semibold uppercase tracking-wider mb-8 hover:bg-[#1A2E20] hover:text-white dark:hover:bg-white dark:hover:text-[#1A2E20] transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4" /> {t("common.back", "Back")}
+            </button>
+            <h1 className="font-display text-5xl md:text-7xl font-bold text-[#1A2E20] dark:text-[#E8E4D9] mb-4 tracking-tight">
+              {isEdit ? "Edit Listing" : "Create Listing"}
+            </h1>
+            <p className="text-xl md:text-2xl text-[#2A4035] dark:text-[#A0B0A5] font-medium leading-relaxed">
+              {isEdit ? "Update your product details below." : "Sell your agricultural products to buyers."}
+            </p>
           </div>
+        </div>
 
-          {/* Description */}
-          <div>
-            <label className="text-xs font-medium text-foreground mb-1 block">{t("marketplace.description")}</label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe your product — quality, quantity, brand, etc."
-              rows={4}
-              maxLength={2000}
-              className="w-full px-4 py-2.5 bg-card border border-border rounded-xl text-sm
-                placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
-                focus:border-primary transition-all resize-y"
-            />
-          </div>
+        {/* CONTENT */}
+        <div className="w-full max-w-4xl mx-auto p-8 md:p-16 space-y-12">
+          
+          {/* Vendor Profile Requirement */}
+          {!vendorProfile && (
+            <div className="bg-white dark:bg-[#0A100C] border border-[#1A2E20]/10 dark:border-white/10 p-8">
+              <h2 className="font-display font-bold text-2xl text-[#1A2E20] dark:text-[#E8E4D9] mb-6 border-b border-[#1A2E20]/10 dark:border-white/10 pb-4">
+                Vendor Profile Required
+              </h2>
+              <VendorProfileForm states={states} onSave={handleSaveProfile} saving={profileSaving} />
+            </div>
+          )}
 
-          {/* Price + Condition */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="text-xs font-medium text-foreground mb-1 block">Price (₹) *</label>
-              <div className="relative">
-                <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="bg-white dark:bg-[#0A100C] border border-[#1A2E20]/10 dark:border-white/10 p-8 md:p-12 space-y-10">
+            
+            <div className="space-y-4">
+              <label className="text-xs font-bold uppercase tracking-wider text-[#1A2E20] dark:text-[#E8E4D9] block">{t("marketplace.titleReq", "Title *")}</label>
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder={t("marketplace.placeholder.title", "e.g. 50kg Organic Wheat")}
+                maxLength={200}
+                className="w-full px-6 py-4 bg-[#E8E4D9]/30 dark:bg-white/5 border-none text-lg placeholder:text-[#2A4035]/50 dark:placeholder:text-[#A0B0A5]/50 focus:outline-none focus:ring-0 transition-all font-display"
+              />
+            </div>
+
+            <div className="space-y-4">
+              <label className="text-xs font-bold uppercase tracking-wider text-[#1A2E20] dark:text-[#E8E4D9] block">{t("marketplace.description", "Description")}</label>
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Describe your product details..."
+                rows={5}
+                maxLength={2000}
+                className="w-full px-6 py-4 bg-[#E8E4D9]/30 dark:bg-white/5 border-none text-lg placeholder:text-[#2A4035]/50 dark:placeholder:text-[#A0B0A5]/50 focus:outline-none focus:ring-0 transition-all font-display resize-y"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="space-y-4">
+                <label className="text-xs font-bold uppercase tracking-wider text-[#1A2E20] dark:text-[#E8E4D9] block">{t('marketplace.priceLabel')}</label>
+                <div className="relative">
+                  <IndianRupee className="absolute left-6 top-1/2 -translate-y-1/2 h-5 w-5 text-[#2A4035]/50 dark:text-[#A0B0A5]/50" />
+                  <input
+                    type="number"
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    placeholder="0"
+                    min={1}
+                    step="0.01"
+                    className="w-full pl-14 pr-6 py-4 bg-[#E8E4D9]/30 dark:bg-white/5 border-none text-lg font-bold placeholder:text-[#2A4035]/50 dark:placeholder:text-[#A0B0A5]/50 focus:outline-none focus:ring-0 transition-all font-display"
+                  />
+                </div>
+              </div>
+              <div className="space-y-4">
+                <label className="text-xs font-bold uppercase tracking-wider text-[#1A2E20] dark:text-[#E8E4D9] block">{t("marketplace.conditionReq", "Condition *")}</label>
+                <div className="flex bg-[#E8E4D9]/30 dark:bg-white/5 p-1 h-[60px]">
+                  {["New", "Used", "Refurbished"].map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setCondition(c)}
+                      className={`flex-1 flex items-center justify-center font-bold uppercase tracking-wider text-xs transition-all ${
+                        condition === c
+                          ? "bg-white dark:bg-[#1A2E20] text-[#1A2E20] dark:text-white shadow-sm"
+                          : "text-[#2A4035]/60 dark:text-[#A0B0A5]/60 hover:text-[#1A2E20] dark:hover:text-white"
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="space-y-4">
+                <label className="text-xs font-bold uppercase tracking-wider text-[#1A2E20] dark:text-[#E8E4D9] block">{t("marketplace.stateReq", "State *")}</label>
+                <select
+                  value={listingState}
+                  onChange={(e) => setListingState(e.target.value)}
+                  className="w-full px-6 py-4 bg-[#E8E4D9]/30 dark:bg-white/5 border-none text-lg text-[#1A2E20] dark:text-[#E8E4D9] focus:outline-none cursor-pointer"
+                >
+                  <option value="">{t("marketplace.selectState", "Select State")}</option>
+                  {states.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </div>
+              <div className="space-y-4">
+                <label className="text-xs font-bold uppercase tracking-wider text-[#1A2E20] dark:text-[#E8E4D9] block">{t("marketplace.districtCity", "District/City")}</label>
                 <input
-                  type="number"
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  placeholder="0"
-                  min={1}
-                  step="0.01"
-                  className="w-full pl-9 pr-3 py-2.5 bg-card border border-border rounded-xl text-sm
-                    placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
-                    focus:border-primary transition-all"
+                  type="text"
+                  value={district}
+                  onChange={(e) => setDistrict(e.target.value)}
+                  placeholder={t("marketplace.placeholder.city", "City")}
+                  className="w-full px-6 py-4 bg-[#E8E4D9]/30 dark:bg-white/5 border-none text-lg placeholder:text-[#2A4035]/50 dark:placeholder:text-[#A0B0A5]/50 focus:outline-none focus:ring-0 transition-all font-display"
                 />
               </div>
             </div>
-            <div>
-              <label className="text-xs font-medium text-foreground mb-1 block">{t("marketplace.conditionReq")}</label>
-              <div className="flex gap-2">
-                {["New", "Used", "Refurbished"].map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setCondition(c)}
-                    className={`flex-1 py-2.5 rounded-xl text-xs font-medium border transition-all
-                      ${condition === c
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-card text-muted-foreground border-border hover:border-primary/30"
-                      }`}
-                  >
-                    {c}
-                  </button>
-                ))}
+
+            <div className="space-y-4">
+              <label className="text-xs font-bold uppercase tracking-wider text-[#1A2E20] dark:text-[#E8E4D9] block">{t("marketplace.tags", "Tags")}</label>
+              <div className="p-4 bg-[#E8E4D9]/30 dark:bg-white/5">
+                <TagInput allTags={allTags} selectedTags={selectedTags} onChange={setSelectedTags} />
               </div>
             </div>
-          </div>
 
-          {/* Tags */}
-          <div>
-            <label className="text-xs font-medium text-foreground mb-1 block">{t("marketplace.tags")}</label>
-            <TagInput allTags={allTags} selectedTags={selectedTags} onChange={setSelectedTags} />
-          </div>
+            <div className="space-y-4">
+              <label className="text-xs font-bold uppercase tracking-wider text-[#1A2E20] dark:text-[#E8E4D9] block">{t("marketplace.productImages", "Images")}</label>
+              <div className="p-6 border-2 border-dashed border-[#1A2E20]/20 dark:border-white/20">
+                <ImageUploader images={images} onChange={setImages} />
+              </div>
+            </div>
 
-          {/* Location */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="text-xs font-medium text-foreground mb-1 block">{t("marketplace.stateReq")}</label>
-              <select
-                value={listingState}
-                onChange={(e) => setListingState(e.target.value)}
-                className="w-full px-3 py-2.5 bg-card border border-border rounded-xl text-sm
-                  focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+            <div className="pt-8 border-t border-[#1A2E20]/10 dark:border-white/10 flex flex-col md:flex-row items-center justify-end gap-4">
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                className="w-full md:w-auto px-8 py-4 border border-[#1A2E20]/20 dark:border-white/20 text-[#1A2E20] dark:text-[#E8E4D9] font-bold uppercase tracking-wider text-sm hover:bg-white dark:hover:bg-[#1A2E20] transition-colors"
+              >{t("common.cancel", "Cancel")}</button>
+              
+              <button
+                type="submit"
+                disabled={submitting || !vendorProfile || !title.trim() || !price || !listingState}
+                className="w-full md:w-auto px-10 py-4 bg-[#1A2E20] dark:bg-white text-white dark:text-[#1A2E20] font-bold uppercase tracking-wider text-sm hover:scale-105 transition-transform flex items-center justify-center gap-3 disabled:opacity-50 disabled:pointer-events-none shadow-md"
               >
-                <option value="">{t("marketplace.selectState")}</option>
-                {states.map((s) => <option key={s} value={s}>{s}</option>)}
-              </select>
+                {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Plus className="h-5 w-5" />}
+                {isEdit ? "Save Changes" : "Publish Listing"}
+              </button>
             </div>
-            <div>
-              <label className="text-xs font-medium text-foreground mb-1 block">{t("marketplace.districtCity")}</label>
-              <input
-                type="text"
-                value={district}
-                onChange={(e) => setDistrict(e.target.value)}
-                placeholder={t("marketplace.placeholder.city")}
-                className="w-full px-4 py-2.5 bg-card border border-border rounded-xl text-sm
-                  placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
-                  focus:border-primary transition-all"
-              />
-            </div>
-          </div>
-
-          {/* Images */}
-          <div>
-            <label className="text-xs font-medium text-foreground mb-1 block">{t("marketplace.productImages")}</label>
-            <ImageUploader images={images} onChange={setImages} />
-          </div>
-
-          {/* Submit */}
-          <div className="flex items-center gap-3 pt-4 border-t border-border">
-            <button
-              type="submit"
-              disabled={submitting || !vendorProfile || !title.trim() || !price || !listingState}
-              className="px-6 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold
-                hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed
-                inline-flex items-center gap-2"
-            >
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-              {isEdit ? "Save Changes" : "Publish Listing"}
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate(-1)}
-              className="px-4 py-2.5 bg-secondary text-secondary-foreground rounded-xl text-sm font-medium
-                hover:bg-secondary/80 transition-colors"
-            >{t("common.cancel")}</button>
-          </div>
-        </form>
-      </PageTransition>
+          </form>
+        </div>
+      </div>
     </AppLayout>
   );
 };

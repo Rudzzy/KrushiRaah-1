@@ -1,12 +1,23 @@
 import { useState } from "react";
 import { AppLayout } from "@/components/AppLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, FlaskConical, Droplets, Thermometer, Wind, Leaf } from "lucide-react";
-import analysisBg from "@/assets/analysis-bg.jpg";
+import { Loader2, FlaskConical, Droplets, Thermometer, Wind, Leaf, Activity, ChevronRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { PageTransition } from "@/components/ui/PageTransition";
+
+const FadeIn = ({ children, delay = 0, className = "" }: { children: React.ReactNode, delay?: number, className?: string }) => (
+  <motion.div
+    initial={{ opacity: 0, y: 15 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.7, delay, ease: "easeOut" }}
+    className={className}
+  >
+    {children}
+  </motion.div>
+);
 
 interface AnalysisResult {
   soilHealth: string;
@@ -73,97 +84,145 @@ const AnalysisService = () => {
       for (const f of fieldDefs) numericData[f.key] = parseFloat(form[f.key]);
       setResult(simulateAnalysis(numericData));
       setLoading(false);
-    }, 800);
+    }, 1500);
   };
-
-  const scoreColor = (score: number) =>
-    score > 70 ? "text-primary" : score > 40 ? "text-yellow-600" : "text-destructive";
 
   return (
     <AppLayout>
-      <div className="animate-fade-in">
-        {/* Hero */}
-        <div
-          className="relative rounded-2xl overflow-hidden mb-8 h-40 md:h-56 flex items-end"
-          style={{ backgroundImage: `url(${analysisBg})`, backgroundSize: "cover", backgroundPosition: "center" }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
-          <div className="relative z-10 p-6 md:p-8">
-            <h1 className="text-2xl md:text-3xl font-display font-bold text-white">{t("analysis.title")}</h1>
-            <p className="text-white/80 mt-1">{t("analysis.subtitle")}</p>
-          </div>
+      <PageTransition className="w-full bg-[#E8E4D9] dark:bg-[#0F1612] min-h-[calc(100vh-4rem)] flex flex-col items-center">
+        
+        {/* HERO SECTION */}
+        <div className="w-full border-b border-[#1A2E20]/10 dark:border-white/10 p-8 md:p-16 lg:p-24 bg-white/20 dark:bg-black/20">
+          <FadeIn className="max-w-4xl mx-auto flex flex-col items-center text-center">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-white/10 border border-[#1A2E20]/10 dark:border-white/10 text-blue-700 dark:text-blue-400 text-sm font-semibold uppercase tracking-wider mb-8 shadow-sm">
+              <Activity className="h-4 w-4" /> Analytics
+            </div>
+            <h1 className="font-display text-5xl md:text-7xl font-bold text-[#1A2E20] dark:text-[#E8E4D9] mb-6 tracking-tight">
+              {t("analysis.title")}
+            </h1>
+            <p className="text-xl md:text-2xl text-[#2A4035] dark:text-[#A0B0A5] max-w-2xl font-medium leading-relaxed">
+              {t("analysis.subtitle")}
+            </p>
+          </FadeIn>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Form */}
-          <div className="bg-card border border-border rounded-xl p-6 shadow-card">
-            <h2 className="text-lg font-display font-semibold text-card-foreground mb-4">{t("analysis.inputParams")}</h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {fieldDefs.map((f) => (
-                  <div key={f.key} className="space-y-1.5">
-                    <Label htmlFor={f.key} className="flex items-center gap-1.5">
-                      <f.icon className="h-3.5 w-3.5 text-muted-foreground" />
-                      {t(f.labelKey)}
-                    </Label>
-                    <Input
-                      id={f.key}
-                      type="number"
-                      step="any"
-                      placeholder={t(f.placeholderKey)}
-                      value={form[f.key] || ""}
-                      onChange={(e) => handleChange(f.key, e.target.value)}
-                    />
+        {/* CONTENT GRID */}
+        <div className="w-full flex-1 w-full bg-[#FAF9F6] dark:bg-[#131A15]">
+          <div className="max-w-7xl mx-auto p-8 md:p-16 flex flex-col lg:flex-row gap-16">
+            
+            {/* FORM COLUMN */}
+            <div className="flex-1 w-full">
+              <form onSubmit={handleSubmit} className="space-y-12">
+                <FadeIn delay={0.1}>
+                  <div className="flex items-center gap-4 mb-8">
+                    <div className="h-12 w-12 rounded-full bg-[#E8E4D9] dark:bg-[#0A100C] border border-[#1A2E20]/10 dark:border-white/10 flex items-center justify-center shrink-0">
+                      <FlaskConical className="h-5 w-5 text-[#2A4035] dark:text-[#A0B0A5]" />
+                    </div>
+                    <div>
+                      <h2 className="font-display text-3xl font-bold text-[#1A2E20] dark:text-[#E8E4D9]">
+                        {t("analysis.inputParams")}
+                      </h2>
+                    </div>
                   </div>
-                ))}
-              </div>
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <FlaskConical className="h-4 w-4 mr-2" />}
-                {loading ? t("crop.analyzing") : t("analysis.analyze")}
-              </Button>
-            </form>
-          </div>
 
-          {/* Results */}
-          <div className="bg-card border border-border rounded-xl p-6 shadow-card">
-            <h2 className="text-lg font-display font-semibold text-card-foreground mb-4">{t("analysis.report")}</h2>
-            {!result ? (
-              <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
-                <FlaskConical className="h-12 w-12 mb-3 opacity-30" />
-                <p className="text-sm">{t("analysis.fillForm")}</p>
-              </div>
-            ) : (
-              <div className="space-y-5 animate-fade-in">
-                <div className="text-center p-6 bg-secondary/50 rounded-xl">
-                  <p className="text-sm text-muted-foreground mb-1">{t("analysis.soilHealthScore")}</p>
-                  <p className={`text-5xl font-display font-bold ${scoreColor(result.soilScore)}`}>
-                    {result.soilScore}
-                  </p>
-                  <p className={`text-lg font-semibold mt-1 ${scoreColor(result.soilScore)}`}>
-                    {result.soilHealth}
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-secondary/30 rounded-lg p-4">
-                    <p className="text-xs text-muted-foreground">{t("analysis.waterRetention")}</p>
-                    <p className="font-semibold text-card-foreground">{result.waterRetention}</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    {fieldDefs.map((field) => (
+                      <div key={field.key} className="space-y-2">
+                        <Label htmlFor={field.key} className="text-xs font-bold uppercase tracking-wider text-[#1A2E20]/70 dark:text-[#E8E4D9]/70 flex items-center gap-2">
+                          <field.icon className="h-3 w-3" /> {t(field.labelKey)}
+                        </Label>
+                        <Input 
+                          id={field.key} 
+                          type="number" 
+                          step="any" 
+                          placeholder={t(field.placeholderKey) || ""} 
+                          value={form[field.key] || ""} 
+                          onChange={(e) => handleChange(field.key, e.target.value)}
+                          className="bg-white dark:bg-[#0A100C] border-[#1A2E20]/10 dark:border-white/10 h-12 text-lg shadow-sm focus:border-blue-500 focus:ring-blue-500 transition-colors"
+                        />
+                      </div>
+                    ))}
                   </div>
-                  <div className="bg-secondary/30 rounded-lg p-4">
-                    <p className="text-xs text-muted-foreground">{t("analysis.nutrientLevel")}</p>
-                    <p className="font-semibold text-card-foreground">{result.nutrientLevel}</p>
-                  </div>
-                </div>
+                </FadeIn>
 
-                <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
-                  <p className="text-xs font-medium text-primary mb-1">{t("analysis.recommendation")}</p>
-                  <p className="text-sm text-card-foreground leading-relaxed">{result.recommendation}</p>
+                <FadeIn delay={0.2} className="pt-4 border-t border-[#1A2E20]/10 dark:border-white/10">
+                  <button 
+                    type="submit" 
+                    disabled={loading}
+                    className="w-full flex items-center justify-center px-8 py-5 rounded-full border-2 border-[#1A2E20] dark:border-white text-[#1A2E20] dark:text-white text-lg font-bold hover:bg-[#1A2E20] dark:hover:bg-white hover:text-white dark:hover:text-[#1A2E20] transition-all duration-300 disabled:opacity-50 disabled:pointer-events-none shadow-sm"
+                  >
+                    {loading ? <Loader2 className="h-5 w-5 animate-spin mr-3" /> : null}
+                    {loading ? t("analysis.analyzing") : t("analysis.analyzeBtn")}
+                    {!loading && <ChevronRight className="h-5 w-5 ml-2" />}
+                  </button>
+                </FadeIn>
+              </form>
+            </div>
+
+            {/* RESULTS COLUMN */}
+            <div className="lg:w-[450px] xl:w-[500px] shrink-0">
+              <FadeIn delay={0.3} className="sticky top-24">
+                <div className="bg-white dark:bg-[#0A100C] border border-[#1A2E20]/10 dark:border-white/10 p-8 shadow-xl relative overflow-hidden min-h-[400px] flex flex-col">
+                  
+                  <h3 className="font-display text-2xl font-bold text-[#1A2E20] dark:text-[#E8E4D9] mb-8 relative z-10 border-b border-[#1A2E20]/10 dark:border-white/10 pb-4">
+                    {t("analysis.reportTitle")}
+                  </h3>
+
+                  {!result && !loading && (
+                    <div className="flex-1 flex flex-col items-center justify-center text-center relative z-10 opacity-50">
+                      <FlaskConical className="h-16 w-16 text-[#2A4035] dark:text-[#A0B0A5] mb-4 stroke-[1.5]" />
+                      <p className="text-[#2A4035] dark:text-[#A0B0A5] font-medium">{t("analysis.waiting")}</p>
+                    </div>
+                  )}
+
+                  {loading && (
+                    <div className="flex-1 flex flex-col items-center justify-center text-center relative z-10">
+                      <div className="w-16 h-16 border-4 border-[#E8E4D9] dark:border-white/10 border-t-blue-500 rounded-full animate-spin mb-4" />
+                      <p className="text-[#2A4035] dark:text-[#A0B0A5] font-medium animate-pulse">{t("analysis.analyzing")}</p>
+                    </div>
+                  )}
+
+                  {result && !loading && (
+                    <div className="flex-1 flex flex-col relative z-10 animate-fade-in space-y-8">
+                      {/* Score */}
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-wider text-[#2A4035] dark:text-[#A0B0A5] mb-1">{t("analysis.healthScore")}</p>
+                          <p className="font-display text-5xl font-bold text-[#1A2E20] dark:text-[#E8E4D9]">{result.soilScore}<span className="text-2xl text-[#2A4035] dark:text-[#A0B0A5]">/100</span></p>
+                        </div>
+                        <div className={`px-4 py-2 rounded-full border text-sm font-bold uppercase tracking-wider ${result.soilScore > 70 ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20' : result.soilScore > 40 ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20' : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20'}`}>
+                          {result.soilHealth}
+                        </div>
+                      </div>
+
+                      {/* Metrics */}
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="bg-[#E8E4D9]/50 dark:bg-white/5 p-4 rounded-lg">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#2A4035] dark:text-[#A0B0A5] mb-1">{t("analysis.waterRetention")}</p>
+                          <p className="font-semibold text-[#1A2E20] dark:text-[#E8E4D9]">{result.waterRetention}</p>
+                        </div>
+                        <div className="bg-[#E8E4D9]/50 dark:bg-white/5 p-4 rounded-lg">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#2A4035] dark:text-[#A0B0A5] mb-1">{t("analysis.nutrientLevel")}</p>
+                          <p className="font-semibold text-[#1A2E20] dark:text-[#E8E4D9]">{result.nutrientLevel}</p>
+                        </div>
+                      </div>
+
+                      {/* Recommendation */}
+                      <div className="bg-[#1A2E20] dark:bg-white text-[#E8E4D9] dark:text-[#1A2E20] p-6 rounded-lg mt-auto">
+                        <p className="text-xs font-bold uppercase tracking-wider mb-2 opacity-70 flex items-center gap-2">
+                          <Activity className="h-3 w-3" /> {t("analysis.actionPlan")}
+                        </p>
+                        <p className="font-medium leading-relaxed">{result.recommendation}</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </div>
-            )}
+              </FadeIn>
+            </div>
+
           </div>
         </div>
-      </div>
+      </PageTransition>
     </AppLayout>
   );
 };

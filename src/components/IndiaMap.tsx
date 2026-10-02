@@ -5,10 +5,12 @@ import { indiaMapPaths } from "@/data/indiaMapPaths";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface IndiaMapProps {
-  onStateClick: (stateId: string) => void;
+  onStateClick?: (stateId: string) => void;
+  onStateHover?: (stateId: string | null) => void;
+  selectedStateId?: string | null;
 }
 
-const IndiaMap = ({ onStateClick }: IndiaMapProps) => {
+const IndiaMap = ({ onStateClick, onStateHover, selectedStateId }: IndiaMapProps) => {
   const { t } = useLanguage();
   const [hoveredState, setHoveredState] = useState<string | null>(null);
   const [clickedState, setClickedState] = useState<string | null>(null);
@@ -45,19 +47,20 @@ const IndiaMap = ({ onStateClick }: IndiaMapProps) => {
       });
     }
     setHoveredState(stateId);
+    onStateHover?.(stateId);
   };
 
   const handleClick = (stateId: string) => {
     setClickedState(stateId);
     setTimeout(() => setClickedState(null), 1000);
-    onStateClick(stateId);
+    onStateClick?.(stateId);
   };
 
   const getStateName = (id: string) =>
     t(`state.${id}.name`) || (statesData.find((s) => s.id === id)?.name ?? id);
 
   const getFill = (id: string) => {
-    if (clickedState === id) return "hsl(var(--primary))";
+    if (selectedStateId === id || clickedState === id) return "hsl(var(--primary))";
     if (hoveredState === id) return "hsl(var(--primary) / 0.35)";
     return "hsl(var(--muted))";
   };
@@ -85,9 +88,15 @@ const IndiaMap = ({ onStateClick }: IndiaMapProps) => {
             style={{
               transition: "fill 0.3s ease",
             }}
-            onPointerEnter={() => setHoveredState(id)}
+            onPointerEnter={() => {
+              setHoveredState(id);
+              onStateHover?.(id);
+            }}
             onPointerMove={(e) => handlePointerMove(e, id)}
-            onPointerLeave={() => setHoveredState(null)}
+            onPointerLeave={() => {
+              setHoveredState(null);
+              onStateHover?.(null);
+            }}
             onClick={() => handleClick(id)}
           />
         ))}

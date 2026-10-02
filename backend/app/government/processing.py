@@ -2,7 +2,7 @@ import hashlib
 from datetime import datetime, timezone
 import logging
 from sqlalchemy.orm import Session
-from app.models import GovernmentSource, GovernmentNews
+from app.models import GovernmentSource, GovernmentNews, Scheme
 from .sources.base import BaseSourceFetcher
 
 logger = logging.getLogger(__name__)
@@ -60,7 +60,39 @@ async def process_source(db: Session, fetcher: BaseSourceFetcher):
                 new_items_count += 1
                 
         if new_items_count > 0:
-            logger.info(f"Found {new_items_count} new items from {source.name}")
+            logger.info(f"Found {new_items_count} new news items from {source.name}")
+            
+        # 3. Fetch Schemes
+        schemes = await fetcher.fetch_schemes()
+        new_schemes_count = 0
+        for s in schemes:
+            existing_scheme = db.query(Scheme).filter(Scheme.name == s.get("name")).first()
+            if not existing_scheme:
+                new_scheme = Scheme(
+                    name=s.get("name"),
+                    description=s.get("description", ""),
+                    scheme_type=s.get("scheme_type", ""),
+                    central_or_state=s.get("central_or_state", ""),
+                    department=s.get("department", ""),
+                    state=s.get("state", ""),
+                    benefit=s.get("benefit", ""),
+                    application_url=s.get("application_url", ""),
+                    official_source_url=s.get("official_source_url", ""),
+                    start_date=s.get("start_date"),
+                    status=s.get("status", "active"),
+                    verification_status=s.get("verification_status", "NEEDS_REVIEW")
+                )
+                db.add(new_scheme)
+                new_schemes_count += 1
+            else:
+                # Update existing scheme's verification status and fields if needed
+                existing_scheme.verification_status = s.get("verification_status", existing_scheme.verification_status)
+                existing_scheme.description = s.get("description", existing_scheme.description)
+                existing_scheme.scheme_type = s.get("scheme_type", existing_scheme.scheme_type)
+                existing_scheme.central_or_state = s.get("central_or_state", existing_scheme.central_or_state)
+                
+        if new_schemes_count > 0:
+            logger.info(f"Found {new_schemes_count} new schemes from {source.name}")
             
         source.last_successful_fetch = datetime.now(timezone.utc)
         source.status = "healthy"
