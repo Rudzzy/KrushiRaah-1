@@ -133,13 +133,13 @@ const ListingCard = ({ listing }: { listing: MarketplaceListing }) => {
 
         {/* Footer */}
         <div className="pt-4 border-t border-[#1A2E20]/10 dark:border-white/10 flex flex-col gap-2">
-           <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2A4035]/70 dark:text-[#A0B0A5]/70 truncate">
-             <MapPin className="h-3.5 w-3.5 shrink-0" />
-             {listing.district ? `${listing.district}, ${listing.state}` : listing.state}
-           </span>
-           <span className="text-xs font-bold uppercase tracking-wider text-[#2A4035]/50 dark:text-[#A0B0A5]/50">
-             Posted {timeAgo(listing.created_at)}
-           </span>
+          <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2A4035]/70 dark:text-[#A0B0A5]/70 truncate">
+            <MapPin className="h-3.5 w-3.5 shrink-0" />
+            {listing.district ? `${listing.district}, ${listing.state}` : listing.state}
+          </span>
+          <span className="text-xs font-bold uppercase tracking-wider text-[#2A4035]/50 dark:text-[#A0B0A5]/50">
+            Posted {timeAgo(listing.created_at)}
+          </span>
         </div>
       </div>
     </Link>
@@ -171,8 +171,8 @@ const Marketplace = () => {
 
   // Load tags & states on mount
   useEffect(() => {
-    marketplaceService.getTags().then((res) => setAllTags(res.data)).catch(() => {});
-    marketplaceService.getStates().then((res) => setStates(res.data)).catch(() => {});
+    marketplaceService.getTags().then((res) => setAllTags(res.data)).catch(() => { });
+    marketplaceService.getStates().then((res) => setStates(res.data)).catch(() => { });
   }, []);
 
 
@@ -245,7 +245,7 @@ const Marketplace = () => {
   return (
     <AppLayout>
       <PageTransition className="w-full bg-[#E8E4D9] dark:bg-[#0F1612] min-h-[calc(100vh-4rem)] flex flex-col items-center pb-24">
-        
+
         {/* HERO */}
         <div className="w-full border-b border-[#1A2E20]/10 dark:border-white/10 p-8 md:p-16 lg:p-24 bg-white/20 dark:bg-black/20 flex flex-col md:flex-row md:items-end justify-between gap-12">
           <div className="max-w-3xl">
@@ -256,7 +256,7 @@ const Marketplace = () => {
               {t("marketplace.title", "KrushiRaah Marketplace")}
             </h1>
             <p className="text-xl md:text-2xl text-[#2A4035] dark:text-[#A0B0A5] font-medium leading-relaxed">
-              {t("marketplace.subtitle", "Buy and sell agricultural products securely.")}
+              {t("marketplace.subtitle", "Buy and sell agricultural product securely.")}
             </p>
           </div>
           <Link
@@ -269,7 +269,7 @@ const Marketplace = () => {
 
         {/* CONTENT */}
         <div className="w-full max-w-7xl mx-auto p-8 md:p-16">
-          
+
           {/* SEARCH & FILTERS SECTION */}
           <div className="bg-white dark:bg-[#0A100C] border border-[#1A2E20]/10 dark:border-white/10 p-8 shadow-sm mb-12 space-y-8">
             <div className="relative">
@@ -428,7 +428,7 @@ const Marketplace = () => {
                     disabled={currentPage <= 1}
                     className="px-6 py-3 border border-[#1A2E20]/20 dark:border-white/20 bg-white dark:bg-[#0A100C] text-[#1A2E20] dark:text-[#E8E4D9] font-bold uppercase tracking-wider text-xs hover:bg-[#1A2E20] hover:text-white dark:hover:bg-white dark:hover:text-[#1A2E20] transition-colors disabled:opacity-30 disabled:pointer-events-none"
                   >{t("common.previous", "Prev")}</button>
-                  
+
                   <div className="flex gap-2">
                     {Array.from({ length: pagination.pages }, (_, i) => i + 1)
                       .filter((p) => Math.abs(p - currentPage) <= 2 || p === 1 || p === pagination.pages)
@@ -440,11 +440,10 @@ const Marketplace = () => {
                             {showEllipsis && <span className="text-[#2A4035] dark:text-[#A0B0A5] px-2 self-end">…</span>}
                             <button
                               onClick={() => setCurrentPage(p)}
-                              className={`w-12 h-12 flex items-center justify-center font-bold transition-colors ${
-                                p === currentPage
+                              className={`w-12 h-12 flex items-center justify-center font-bold transition-colors ${p === currentPage
                                   ? "bg-[#1A2E20] dark:bg-white text-white dark:text-[#1A2E20]"
                                   : "bg-white dark:bg-[#0A100C] border border-[#1A2E20]/20 dark:border-white/20 text-[#1A2E20] dark:text-[#E8E4D9] hover:border-[#1A2E20]"
-                              }`}
+                                }`}
                             >
                               {p}
                             </button>
