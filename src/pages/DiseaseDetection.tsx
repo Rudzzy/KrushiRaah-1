@@ -193,6 +193,16 @@ export default function DiseaseDetection() {
                       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} className="flex items-center gap-4"><span className="text-emerald-500 animate-pulse">●</span> Isolating leaf boundaries...</motion.p>
                       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }} className="flex items-center gap-4"><span className="text-emerald-500 animate-pulse">●</span> Cross-referencing pathogen signatures...</motion.p>
                     </div>
+                    
+                    {/* Animated Loading Bar */}
+                    <div className="mt-12 h-1.5 w-full bg-emerald-200/50 rounded-full overflow-hidden relative">
+                      <motion.div 
+                        className="absolute top-0 bottom-0 bg-emerald-600 rounded-full"
+                        initial={{ left: "-20%", width: "20%" }}
+                        animate={{ left: "100%", width: "20%" }}
+                        transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
+                      />
+                    </div>
                   </div>
                 )}
 

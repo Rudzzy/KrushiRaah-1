@@ -37,7 +37,6 @@ const TagInput = ({
   );
 
   const addTag = (name: string) => {
-  const { t } = useLanguage();
     const normalized = name.trim().toLowerCase();
     if (normalized && !selectedTags.includes(normalized)) {
       onChange([...selectedTags, normalized]);
@@ -144,6 +143,7 @@ const ImageUploader = ({
   images: string[];
   onChange: (imgs: string[]) => void;
 }) => {
+  const { t } = useLanguage();
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 

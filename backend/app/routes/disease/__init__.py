@@ -69,6 +69,9 @@ async def predict_disease(
     creds: HTTPAuthorizationCredentials | None = Depends(_bearer),
     db: DBSession = Depends(get_db),
 ):
+    logger.info("--- New Disease Prediction Request ---")
+    logger.info(f"Target language: {language}")
+
     # 1. Read Image
     contents = await file.read()
     nparr = np.frombuffer(contents, np.uint8)
@@ -101,6 +104,7 @@ async def predict_disease(
         yolo_path = model_manager.get_model_path(yolo_cfg["repo"])
         
     detect_res = foduu_detector.detect_leaves(img_array, yolo_path) if yolo_path else {"status": "no_detection", "candidates": []}
+    logger.info(f"Leaf detection finished. Status: {detect_res['status']}, Candidates: {len(detect_res['candidates'])}")
 
     # Needs selection?
     if detect_res["status"] == "needs_selection" and selected_leaf_index is None:
@@ -130,6 +134,8 @@ async def predict_disease(
             model_manager.get_model_path(spec_cfg["repo"])
             if spec_cfg.get("local_path"):
                 spec_result = specialist_router.predict(spec_cfg, img_array, bbox)
+                
+        logger.info(f"Specialist model check for '{species}'. Success: {bool(spec_result and spec_result.get('success'))}")
 
     # 5. Gemini (Stage 4)
     gem_result = None
@@ -144,6 +150,7 @@ async def predict_disease(
             x1, y1, x2, y2 = bbox
             target_img = img_array[y1:y2, x1:x2]
         gem_result = gemini_assessor.assess_disease(target_img)
+        logger.info(f"Gemini assessment finished. Success: {bool(gem_result and gem_result.get('success'))}")
 
     # 6. Reconcile
     final_res = compute_final_result(spec_result, gem_result, get_disease_info, high_conf_min)
@@ -196,7 +203,9 @@ async def predict_disease(
         full_lang_name = LANGUAGE_MAP.get(language, language)
         translated = gemini_assessor.translate_response(translatable, full_lang_name)
         response_data.update(translated)
+        logger.info(f"Response translated to {full_lang_name}.")
 
+    logger.info("--- Disease Prediction Complete ---\n")
     return response_data
 
 class TranslateRequest(BaseModel):
