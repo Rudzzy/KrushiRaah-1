@@ -3,7 +3,8 @@ import logging
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from app.database import SessionLocal
 from .sources.pib import PIBFetcher
-from .sources.agri_schemes import AgriSchemeFetcher
+from .sources.myscheme import MySchemeFetcher
+from .sources.ikhedut import IKhedutFetcher
 from .processing import process_source
 
 logger = logging.getLogger(__name__)
@@ -17,7 +18,8 @@ async def fetch_government_data_job():
     
     fetchers = [
         PIBFetcher(),
-        AgriSchemeFetcher()
+        MySchemeFetcher(),
+        IKhedutFetcher()
     ]
     
     db = SessionLocal()

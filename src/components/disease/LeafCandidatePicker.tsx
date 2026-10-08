@@ -20,9 +20,9 @@ export function LeafCandidatePicker({ candidates, onSelect, onCancel }: LeafCand
 
   return (
     <div className="space-y-4 p-4 border rounded-lg bg-card">
-      <h3 className="text-lg font-medium">{t("disease.multipleSpeciesDetected") || "Multiple plants detected"}</h3>
+      <h3 className="text-lg font-medium">{t("disease.multipleSpeciesDetected", "Multiple plants detected")}</h3>
       <p className="text-sm text-muted-foreground">
-        {t("disease.selectTargetPlant") || "We found multiple different plants in the image. Please select which one you want to analyze for diseases:"}
+        {t("disease.selectTargetPlant", "We found multiple different plants in the image. Please select which one you want to analyze for diseases:")}
       </p>
 
       <div className="grid gap-3 mt-4">
@@ -42,13 +42,13 @@ export function LeafCandidatePicker({ candidates, onSelect, onCancel }: LeafCand
 
       <div className="flex justify-end gap-2 mt-4">
         <Button variant="outline" onClick={onCancel}>
-          {t("common.cancel") || "Cancel"}
+          {t("common.cancel", "Cancel")}
         </Button>
         <Button 
           disabled={selected === null}
           onClick={() => selected !== null && onSelect(selected)}
         >
-          {t("common.analyze") || "Analyze"}
+          {t("common.analyze", "Analyze")}
         </Button>
       </div>
     </div>

@@ -6,85 +6,88 @@
 
 @layer base {
   :root {
-    --background: 40 33% 97%;
-    --foreground: 150 25% 12%;
+    /* Base */
+    --background: 40 33% 97%; /* Warm Cream */
+    --foreground: 145 63% 20%; /* Deep Forest */
 
+    /* Surfaces */
     --card: 0 0% 100%;
-    --card-foreground: 150 25% 12%;
-
+    --card-foreground: 145 63% 20%;
     --popover: 0 0% 100%;
-    --popover-foreground: 150 25% 12%;
+    --popover-foreground: 145 63% 20%;
 
-    --primary: 145 63% 32%;
+    /* Brand */
+    --primary: 145 63% 32%; /* Primary Green */
     --primary-foreground: 0 0% 100%;
+    
+    --secondary: 40 20% 90%;
+    --secondary-foreground: 145 63% 20%;
 
-    --secondary: 40 45% 92%;
-    --secondary-foreground: 150 25% 12%;
+    --muted: 40 20% 90%;
+    --muted-foreground: 145 25% 45%;
 
-    --muted: 40 20% 94%;
-    --muted-foreground: 150 10% 45%;
+    --accent: 38 92% 50%; /* Golden */
+    --accent-foreground: 145 63% 20%;
 
-    --accent: 38 92% 50%;
-    --accent-foreground: 150 25% 12%;
-
-    --destructive: 0 72% 51%;
+    --destructive: 0 65% 50%; /* Danger */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 40 20% 88%;
-    --input: 40 20% 88%;
+    /* Utilities */
+    --border: 145 25% 85%;
+    --input: 145 25% 85%;
     --ring: 145 63% 32%;
 
-    --radius: 0.75rem;
+    /* Radii system */
+    --radius: 14px;
 
-    --sidebar-background: 150 20% 15%;
-    --sidebar-foreground: 40 33% 95%;
-    --sidebar-primary: 145 63% 42%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 150 15% 22%;
-    --sidebar-accent-foreground: 40 33% 95%;
-    --sidebar-border: 150 15% 25%;
-    --sidebar-ring: 145 63% 42%;
+    /* Semantic Gradients */
+    --gradient-forest: linear-gradient(135deg, hsl(145 63% 20%), hsl(145 63% 32%));
+    --gradient-earth: linear-gradient(135deg, hsl(30 25% 25%), hsl(145 63% 20%));
+    --gradient-ai: linear-gradient(135deg, hsl(145 63% 20%), hsl(150 40% 40%));
 
-    /* Custom tokens */
-    --success: 145 63% 42%;
-    --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
-    --warning-foreground: 150 25% 12%;
-    --info: 200 80% 50%;
-    --info-foreground: 0 0% 100%;
-
-    --gradient-hero: linear-gradient(135deg, hsl(145 63% 32%), hsl(160 50% 25%));
-    --gradient-accent: linear-gradient(135deg, hsl(38 92% 50%), hsl(28 90% 55%));
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(40 33% 97%));
-    
-    --shadow-card: 0 1px 3px hsl(150 25% 12% / 0.06), 0 4px 12px hsl(150 25% 12% / 0.04);
-    --shadow-card-hover: 0 4px 12px hsl(150 25% 12% / 0.1), 0 8px 24px hsl(150 25% 12% / 0.06);
-    --shadow-hero: 0 8px 32px hsl(145 63% 32% / 0.25);
+    /* Semantic Shadows */
+    --shadow-normal: 0 8px 30px rgba(20,40,25,0.06);
+    --shadow-feature: 0 16px 45px rgba(20,40,25,0.08);
 
     --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
     --font-body: 'Inter', system-ui, sans-serif;
   }
 
   .dark {
-    --background: 150 20% 8%;
-    --foreground: 40 33% 95%;
-    --card: 150 18% 12%;
-    --card-foreground: 40 33% 95%;
-    --popover: 150 18% 12%;
-    --popover-foreground: 40 33% 95%;
-    --primary: 145 63% 42%;
+    /* Base */
+    --background: 145 63% 8%; /* Near black forest */
+    --foreground: 40 33% 97%; /* Warm off-white */
+
+    /* Neutral dark surfaces */
+    --card: 145 35% 12%; 
+    --card-foreground: 40 33% 97%;
+    --popover: 145 35% 12%;
+    --popover-foreground: 40 33% 97%;
+
+    /* Brand */
+    --primary: 145 63% 32%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 150 15% 18%;
-    --secondary-foreground: 40 33% 95%;
-    --muted: 150 12% 18%;
-    --muted-foreground: 40 15% 55%;
-    --accent: 38 85% 55%;
-    --accent-foreground: 150 25% 12%;
-    --destructive: 0 62% 40%;
+    
+    --secondary: 145 30% 18%;
+    --secondary-foreground: 40 33% 97%;
+
+    --muted: 145 30% 18%;
+    --muted-foreground: 145 25% 70%; /* Sage */
+
+    --accent: 38 92% 50%; /* Golden */
+    --accent-foreground: 145 63% 10%;
+
+    --destructive: 0 65% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 150 12% 20%;
-    --input: 150 12% 20%;
-    --ring: 145 63% 42%;
+
+    /* Utilities */
+    --border: 145 30% 25%;
+    --input: 145 30% 25%;
+    --ring: 145 63% 32%;
+
+    /* Shadows adapted for dark */
+    --shadow-normal: 0 8px 30px rgba(0,0,0,0.4);
+    --shadow-feature: 0 16px 45px rgba(0,0,0,0.6);
   }
 }
 
@@ -98,101 +101,75 @@
     font-family: var(--font-body);
   }
 
+  /* Stronger Editorial Typography */
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.025em;
   }
 
-  /* Dark mode glow effects */
-  .dark .bg-primary, .dark .focus\:bg-primary:focus {
-    box-shadow: 0 0 20px hsl(var(--primary) / 0.4);
+  /* Rare Glow Classes (Only use intentionally for AI/Active/Important) */
+  .glow-ai {
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.3);
   }
-  
-  .dark .bg-accent, .dark .focus\:bg-accent:focus {
-    box-shadow: 0 0 20px hsl(var(--accent) / 0.4);
-  }
-
-  .dark .bg-destructive, .dark .focus\:bg-destructive:focus {
-    box-shadow: 0 0 20px hsl(var(--destructive) / 0.4);
-  }
-  
-  .dark .text-primary {
-    text-shadow: 0 0 12px hsl(var(--primary) / 0.5);
-  }
-  
-  .dark .text-accent {
-    text-shadow: 0 0 12px hsl(var(--accent) / 0.5);
-  }
-
-  /* Make lucide icons glow if they have primary/accent colors */
-  .dark svg.text-primary {
-    filter: drop-shadow(0 0 8px hsl(var(--primary) / 0.6));
-  }
-  
-  .dark svg.text-accent {
-    filter: drop-shadow(0 0 8px hsl(var(--accent) / 0.6));
-  }
-
-  /* General interactive elements glow */
-  .dark button:hover, .dark a:hover {
-    text-shadow: 0 0 8px hsl(var(--foreground) / 0.3);
-  }
-
-  /* Universal Icon hover glow */
-  .dark svg:hover {
-    filter: drop-shadow(0 0 10px hsl(var(--primary) / 0.5));
-  }
-
-  /* Container, Dropdown, and Navigation Glow */
-  .dark .bg-card, 
-  .dark .bg-popover,
-  .dark header,
-  .dark aside {
-    box-shadow: 0 4px 24px hsl(var(--primary) / 0.15);
-    border-color: hsl(var(--primary) / 0.2);
-  }
-  
-  .dark .bg-card:hover {
-    box-shadow: 0 8px 32px hsl(var(--primary) / 0.25);
-  }
-
-  /* Selection / Highlight Glow */
-  .dark ::selection {
-    background: hsl(var(--primary) / 0.3);
-    text-shadow: 0 0 8px hsl(var(--foreground));
-  }
-
-  /* Dropdown items hover */
-  .dark [role="menuitem"]:focus,
-  .dark .hover\:bg-secondary:hover {
-    box-shadow: inset 0 0 12px hsl(var(--accent) / 0.2);
+  .glow-active {
+    box-shadow: 0 0 15px hsl(var(--accent) / 0.3);
   }
 }
 
 @layer components {
-  .gradient-hero {
-    background: var(--gradient-hero);
+  /* Semantic Gradients */
+  .gradient-forest { background: var(--gradient-forest); }
+  .gradient-earth { background: var(--gradient-earth); }
+  .gradient-ai { background: var(--gradient-ai); }
+
+  /* Surface Hierarchy */
+  .surface-flat {
+    @apply bg-card border border-border;
+    box-shadow: none;
+  }
+  
+  .surface-elevated {
+    @apply bg-card border border-border rounded-2xl;
+    box-shadow: var(--shadow-normal);
+  }
+  
+  .surface-feature {
+    @apply bg-card border border-border rounded-[20px];
+    box-shadow: var(--shadow-feature);
   }
 
-  .gradient-accent {
-    background: var(--gradient-accent);
+  /* Motion Primitives */
+  .hover-lift {
+    @apply transition-transform duration-300 hover:-translate-y-[2px];
+  }
+  
+  .active-press {
+    @apply transition-transform duration-150 active:scale-[0.98];
   }
 
-  .shadow-card {
-    box-shadow: var(--shadow-card);
+  /* Layout Utilities */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
-
-  .shadow-card-hover {
-    box-shadow: var(--shadow-card-hover);
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
-
-  .shadow-hero {
-    box-shadow: var(--shadow-hero);
+  .mask-horizontal {
+    mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
   }
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 
   /* Custom Scrollbar */

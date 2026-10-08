@@ -73,15 +73,13 @@ const TagCloud = ({
 // ---------------------------------------------------------------------------
 
 const conditionColors: Record<string, string> = {
-  New: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30",
-  Used: "bg-amber-500/15 text-amber-700 border-amber-500/30",
-  Refurbished: "bg-blue-500/15 text-blue-700 border-blue-500/30",
+  New: "bg-emerald-500 text-white",
+  Used: "bg-amber-500 text-white",
+  Refurbished: "bg-blue-500 text-white",
 };
 
 const ListingCard = ({ listing }: { listing: MarketplaceListing }) => {
-  const mainImage = listing.images.length > 0
-    ? listing.images[0]
-    : null;
+  const mainImage = listing.images.length > 0 ? listing.images[0] : null;
 
   const timeAgo = (dateStr: string) => {
     const diff = Date.now() - new Date(dateStr).getTime();
@@ -96,82 +94,57 @@ const ListingCard = ({ listing }: { listing: MarketplaceListing }) => {
   return (
     <Link
       to={`/marketplace/${listing.id}`}
-      className="group bg-card border border-border rounded-xl overflow-hidden shadow-card
-        hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 flex flex-col"
+      className="group block bg-white dark:bg-[#0A100C] border border-[#1A2E20]/10 dark:border-white/10 hover:border-[#1A2E20]/30 dark:hover:border-white/30 transition-all duration-500 hover:-translate-y-2 shadow-sm hover:shadow-xl flex flex-col h-full"
     >
       {/* Image */}
-      <div className="relative aspect-[4/3] bg-muted overflow-hidden">
+      <div className="relative aspect-[4/3] bg-[#E8E4D9] dark:bg-[#131A15] overflow-hidden">
         {mainImage ? (
           <img
             src={mainImage}
             alt={listing.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <Package className="h-12 w-12 text-muted-foreground/40" />
+            <Package className="h-12 w-12 text-[#1A2E20]/20 dark:text-white/20" />
           </div>
         )}
         {/* Condition badge */}
         <span
-          className={`absolute top-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-semibold border
-            ${conditionColors[listing.condition] || "bg-secondary text-secondary-foreground border-border"}`}
+          className={`absolute top-4 right-4 px-3 py-1 text-[10px] font-bold uppercase tracking-wider shadow-md
+            ${conditionColors[listing.condition] || "bg-[#1A2E20] text-white"}`}
         >
           {listing.condition}
         </span>
-        {/* Image count */}
-        {listing.images.length > 1 && (
-          <span className="absolute bottom-2 right-2 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded">
-            1/{listing.images.length}
-          </span>
-        )}
       </div>
 
       {/* Body */}
-      <div className="flex-1 p-4 flex flex-col gap-2">
-        <h3 className="font-display font-semibold text-card-foreground line-clamp-2 text-sm leading-snug group-hover:text-primary transition-colors">
+      <div className="flex-1 p-6 flex flex-col gap-4">
+        <h3 className="font-display font-bold text-xl text-[#1A2E20] dark:text-[#E8E4D9] line-clamp-2 leading-tight group-hover:text-amber-700 dark:group-hover:text-amber-500 transition-colors">
           {listing.title}
         </h3>
 
-        <p className="text-lg font-bold text-primary flex items-center gap-0.5">
-          <IndianRupee className="h-4 w-4" />
-          {listing.price.toLocaleString("en-IN")}
-        </p>
-
-        {/* Tags */}
-        {listing.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1">
-            {listing.tags.slice(0, 3).map((tag) => (
-              <span
-                key={tag.id}
-                className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium
-                  bg-primary/8 text-primary border border-primary/15"
-              >
-                {tag.name}
-              </span>
-            ))}
-            {listing.tags.length > 3 && (
-              <span className="text-[10px] text-muted-foreground">+{listing.tags.length - 3}</span>
-            )}
-          </div>
-        )}
+        <div className="flex items-baseline gap-1 mt-auto">
+          <span className="text-[#1A2E20] dark:text-[#E8E4D9] font-bold">₹</span>
+          <p className="font-display text-3xl font-bold text-[#1A2E20] dark:text-[#E8E4D9]">
+            {listing.price.toLocaleString("en-IN")}
+          </p>
+        </div>
 
         {/* Footer */}
-        <div className="mt-auto pt-2 flex items-center justify-between text-[11px] text-muted-foreground">
-          <span className="flex items-center gap-1 truncate">
-            <MapPin className="h-3 w-3 shrink-0" />
+        <div className="pt-4 border-t border-[#1A2E20]/10 dark:border-white/10 flex flex-col gap-2">
+          <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2A4035]/70 dark:text-[#A0B0A5]/70 truncate">
+            <MapPin className="h-3.5 w-3.5 shrink-0" />
             {listing.district ? `${listing.district}, ${listing.state}` : listing.state}
           </span>
-          <span>{timeAgo(listing.created_at)}</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-[#2A4035]/50 dark:text-[#A0B0A5]/50">
+            Posted {timeAgo(listing.created_at)}
+          </span>
         </div>
       </div>
     </Link>
   );
 };
-
-// ---------------------------------------------------------------------------
-// Main Marketplace Page
-// ---------------------------------------------------------------------------
 
 const Marketplace = () => {
   const { t } = useLanguage();
@@ -198,8 +171,8 @@ const Marketplace = () => {
 
   // Load tags & states on mount
   useEffect(() => {
-    marketplaceService.getTags().then((res) => setAllTags(res.data)).catch(() => {});
-    marketplaceService.getStates().then((res) => setStates(res.data)).catch(() => {});
+    marketplaceService.getTags().then((res) => setAllTags(res.data)).catch(() => { });
+    marketplaceService.getStates().then((res) => setStates(res.data)).catch(() => { });
   }, []);
 
 
@@ -271,248 +244,224 @@ const Marketplace = () => {
 
   return (
     <AppLayout>
-      <PageTransition>
-        {/* Hero / Header */}
-        <div className="relative rounded-2xl overflow-hidden mb-6 bg-gradient-to-br from-primary/90 via-primary to-emerald-700 p-6 md:p-8">
-          <div className="absolute inset-0 opacity-10">
-            <div className="absolute inset-0" style={{
-              backgroundImage: "radial-gradient(circle at 2px 2px, white 1px, transparent 0)",
-              backgroundSize: "32px 32px"
-            }} />
-          </div>
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl md:text-3xl font-display font-bold text-white flex items-center gap-3">
-                <Store className="h-7 w-7" />
-                {t("marketplace.title")}
-              </h1>
-              <p className="text-white/80 mt-1 text-sm md:text-base">
-                {t("marketplace.subtitle")}
-              </p>
+      <PageTransition className="w-full bg-[#E8E4D9] dark:bg-[#0F1612] min-h-[calc(100vh-4rem)] flex flex-col items-center pb-24">
+
+        {/* HERO */}
+        <div className="w-full border-b border-[#1A2E20]/10 dark:border-white/10 p-8 md:p-16 lg:p-24 bg-white/20 dark:bg-black/20 flex flex-col md:flex-row md:items-end justify-between gap-12">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-white/10 border border-[#1A2E20]/10 dark:border-white/10 text-amber-700 dark:text-amber-400 text-sm font-semibold uppercase tracking-wider mb-8 shadow-sm">
+              <Store className="h-4 w-4" /> B2B Marketplace
             </div>
-            <Link
-              to="/marketplace/new"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-primary font-semibold
-                rounded-xl hover:bg-white/90 transition-colors shadow-lg text-sm shrink-0"
-            >
-              <Plus className="h-4 w-4" />
-              {t("marketplace.sellSomething")}
-            </Link>
-          </div>
-        </div>
-
-        {/* Search Bar */}
-        <div className="mb-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder={t("marketplace.searchPlaceholder")}
-              value={searchText}
-              onChange={(e) => { setSearchText(e.target.value); setCurrentPage(1); }}
-              className="w-full pl-10 pr-4 py-3 bg-card border border-border rounded-xl text-sm
-                placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
-                focus:border-primary transition-all"
-            />
-            {searchText && (
-              <button
-                onClick={() => setSearchText("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Tag Cloud */}
-        {allTags.length > 0 && (
-          <div className="mb-4">
-            <TagCloud allTags={allTags} selectedTags={selectedTags} onToggle={toggleTag} />
-          </div>
-        )}
-
-        {/* Filter Row */}
-        <div className="flex flex-wrap items-center gap-2 mb-6">
-          <button
-            onClick={() => setFiltersOpen(!filtersOpen)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-card border border-border rounded-lg
-              text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/30
-              transition-all md:hidden"
-          >
-            <Filter className="h-3.5 w-3.5" />
-            {t("marketplace.filters")}
-            <ChevronDown className={`h-3 w-3 transition-transform ${filtersOpen ? "rotate-180" : ""}`} />
-          </button>
-
-          <div className={`flex flex-wrap gap-2 w-full md:w-auto ${filtersOpen ? "flex" : "hidden md:flex"}`}>
-            {/* State dropdown */}
-            <div className="relative">
-              <select
-                value={selectedState}
-                onChange={(e) => { setSelectedState(e.target.value); setCurrentPage(1); }}
-                className="appearance-none pl-3 pr-7 py-2 bg-card border border-border rounded-lg text-xs
-                  font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
-                  focus:border-primary cursor-pointer min-w-[140px]"
-              >
-                <option value="">{t("marketplace.allStates")}</option>
-                {states.map((s) => <option key={s} value={s}>{s}</option>)}
-              </select>
-              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground pointer-events-none" />
-            </div>
-
-            {/* Price dropdown */}
-            <div className="relative">
-              <select
-                value={priceRange}
-                onChange={(e) => { setPriceRange(e.target.value); setCurrentPage(1); }}
-                className="appearance-none pl-3 pr-7 py-2 bg-card border border-border rounded-lg text-xs
-                  font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
-                  focus:border-primary cursor-pointer min-w-[120px]"
-              >
-                <option value="">{t("marketplace.anyPrice")}</option>
-                <option value="0-500">₹0 – ₹500</option>
-                <option value="500-2000">₹500 – ₹2,000</option>
-                <option value="2000-5000">₹2,000 – ₹5,000</option>
-                <option value="5000+">₹5,000+</option>
-              </select>
-              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground pointer-events-none" />
-            </div>
-
-            {/* Condition dropdown */}
-            <div className="relative">
-              <select
-                value={selectedCondition}
-                onChange={(e) => { setSelectedCondition(e.target.value); setCurrentPage(1); }}
-                className="appearance-none pl-3 pr-7 py-2 bg-card border border-border rounded-lg text-xs
-                  font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
-                  focus:border-primary cursor-pointer min-w-[110px]"
-              >
-                <option value="">{t("marketplace.allConditions")}</option>
-                <option value="New">{t("marketplace.new")}</option>
-                <option value="Used">{t("marketplace.used")}</option>
-                <option value="Refurbished">{t("marketplace.refurbished")}</option>
-              </select>
-              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground pointer-events-none" />
-            </div>
-
-            {/* Sort dropdown */}
-            <div className="relative">
-              <select
-                value={sortBy}
-                onChange={(e) => { setSortBy(e.target.value); setCurrentPage(1); }}
-                className="appearance-none pl-3 pr-7 py-2 bg-card border border-border rounded-lg text-xs
-                  font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30
-                  focus:border-primary cursor-pointer min-w-[130px]"
-              >
-                <option value="newest">{t("marketplace.newestFirst")}</option>
-                <option value="price_asc">Price: Low → High</option>
-                <option value="price_desc">Price: High → Low</option>
-              </select>
-              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground pointer-events-none" />
-            </div>
-          </div>
-
-          {hasFilters && (
-            <button
-              onClick={clearFilters}
-              className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium
-                text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
-            >
-              <X className="h-3 w-3" />{t("marketplace.clearFilters")}</button>
-          )}
-
-          {/* Results count */}
-          <span className="ml-auto text-xs text-muted-foreground">
-            {pagination.total} {pagination.total === 1 ? "listing" : "listings"}
-          </span>
-        </div>
-
-        {/* Listings Grid */}
-        {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="h-8 w-8 text-primary animate-spin" />
-          </div>
-        ) : listings.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="bg-primary/10 rounded-2xl p-4 mb-4">
-              <ShoppingBag className="h-10 w-10 text-primary" />
-            </div>
-            <h3 className="font-display font-semibold text-lg text-foreground mb-1">
-              {hasFilters ? "No listings match your filters" : "No listings yet"}
-            </h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              {hasFilters
-                ? "Try adjusting your search or filters"
-                : "Be the first to list something on the marketplace!"
-              }
+            <h1 className="font-display text-5xl md:text-7xl font-bold text-[#1A2E20] dark:text-[#E8E4D9] mb-6 tracking-tight">
+              {t("marketplace.title", "KrushiRaah Marketplace")}
+            </h1>
+            <p className="text-xl md:text-2xl text-[#2A4035] dark:text-[#A0B0A5] font-medium leading-relaxed">
+              {t("marketplace.subtitle", "Buy and sell agricultural product securely.")}
             </p>
-            {hasFilters ? (
-              <button
-                onClick={clearFilters}
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium
-                  hover:bg-primary/90 transition-colors"
-              >{t("marketplace.clearAllFilters")}</button>
-            ) : (
-              <Link
-                to="/marketplace/new"
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium
-                  hover:bg-primary/90 transition-colors inline-flex items-center gap-2"
-              >
-                <Plus className="h-4 w-4" />{t("marketplace.createListing")}</Link>
-            )}
           </div>
-        ) : (
-          <>
-            <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-              {listings.map((listing) => (
-                <StaggerItem key={listing.id}>
-                  <ListingCard listing={listing} />
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
+          <Link
+            to="/marketplace/new"
+            className="shrink-0 flex items-center justify-center px-8 py-5 bg-[#1A2E20] dark:bg-white text-white dark:text-[#1A2E20] font-bold uppercase tracking-wider text-sm hover:scale-105 transition-transform shadow-md"
+          >
+            <Plus className="h-5 w-5 mr-3" /> {t("marketplace.sellSomething", "Create Listing")}
+          </Link>
+        </div>
 
-            {/* Pagination */}
-            {pagination.pages > 1 && (
-              <div className="flex items-center justify-center gap-2 mt-8">
+        {/* CONTENT */}
+        <div className="w-full max-w-7xl mx-auto p-8 md:p-16">
+
+          {/* SEARCH & FILTERS SECTION */}
+          <div className="bg-white dark:bg-[#0A100C] border border-[#1A2E20]/10 dark:border-white/10 p-8 shadow-sm mb-12 space-y-8">
+            <div className="relative">
+              <Search className="absolute left-6 top-1/2 -translate-y-1/2 h-6 w-6 text-[#2A4035]/50 dark:text-[#A0B0A5]/50" />
+              <input
+                type="text"
+                placeholder={t("marketplace.searchPlaceholder", "Search marketplace...")}
+                value={searchText}
+                onChange={(e) => { setSearchText(e.target.value); setCurrentPage(1); }}
+                className="w-full pl-16 pr-12 py-5 bg-[#E8E4D9]/30 dark:bg-white/5 border-none rounded-none text-xl placeholder:text-[#2A4035]/50 dark:placeholder:text-[#A0B0A5]/50 focus:outline-none focus:ring-0 transition-all font-display"
+              />
+              {searchText && (
                 <button
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  disabled={currentPage <= 1}
-                  className="px-3 py-1.5 bg-card border border-border rounded-lg text-xs font-medium
-                    disabled:opacity-40 disabled:cursor-not-allowed hover:bg-secondary transition-colors"
-                >{t("common.previous")}</button>
-                {Array.from({ length: pagination.pages }, (_, i) => i + 1)
-                  .filter((p) => Math.abs(p - currentPage) <= 2 || p === 1 || p === pagination.pages)
-                  .map((p, idx, arr) => {
-                    // Insert ellipsis
-                    const prev = arr[idx - 1];
-                    const showEllipsis = prev && p - prev > 1;
-                    return (
-                      <span key={p} className="contents">
-                        {showEllipsis && <span className="text-muted-foreground text-xs px-1">…</span>}
-                        <button
-                          onClick={() => setCurrentPage(p)}
-                          className={`w-8 h-8 rounded-lg text-xs font-medium transition-colors
-                            ${p === currentPage
-                              ? "bg-primary text-primary-foreground"
-                              : "bg-card border border-border hover:bg-secondary"
-                            }`}
-                        >
-                          {p}
-                        </button>
-                      </span>
-                    );
-                  })}
+                  onClick={() => setSearchText("")}
+                  className="absolute right-6 top-1/2 -translate-y-1/2 text-[#2A4035] dark:text-[#A0B0A5] hover:text-[#1A2E20] dark:hover:text-white"
+                >
+                  <X className="h-6 w-6" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-col md:flex-row gap-6">
+              <div className="flex-1 space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-[#1A2E20]/70 dark:text-[#E8E4D9]/70">{t("marketplace.allStates", "State")}</label>
+                <div className="relative">
+                  <select
+                    value={selectedState}
+                    onChange={(e) => { setSelectedState(e.target.value); setCurrentPage(1); }}
+                    className="w-full appearance-none pl-4 pr-10 py-4 bg-[#E8E4D9]/30 dark:bg-white/5 border-none text-lg text-[#1A2E20] dark:text-[#E8E4D9] focus:outline-none cursor-pointer"
+                  >
+                    <option value="">{t("marketplace.allStates", "All States")}</option>
+                    {states.map((s) => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#2A4035]/50 pointer-events-none" />
+                </div>
+              </div>
+
+              <div className="flex-1 space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-[#1A2E20]/70 dark:text-[#E8E4D9]/70">{t("marketplace.anyPrice", "Price Range")}</label>
+                <div className="relative">
+                  <select
+                    value={priceRange}
+                    onChange={(e) => { setPriceRange(e.target.value); setCurrentPage(1); }}
+                    className="w-full appearance-none pl-4 pr-10 py-4 bg-[#E8E4D9]/30 dark:bg-white/5 border-none text-lg text-[#1A2E20] dark:text-[#E8E4D9] focus:outline-none cursor-pointer"
+                  >
+                    <option value="">{t("marketplace.anyPrice", "Any Price")}</option>
+                    <option value="0-500">₹0 – ₹500</option>
+                    <option value="500-2000">₹500 – ₹2,000</option>
+                    <option value="2000-5000">₹2,000 – ₹5,000</option>
+                    <option value="5000+">₹5,000+</option>
+                  </select>
+                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#2A4035]/50 pointer-events-none" />
+                </div>
+              </div>
+
+              <div className="flex-1 space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-[#1A2E20]/70 dark:text-[#E8E4D9]/70">{t("marketplace.allConditions", "Condition")}</label>
+                <div className="relative">
+                  <select
+                    value={selectedCondition}
+                    onChange={(e) => { setSelectedCondition(e.target.value); setCurrentPage(1); }}
+                    className="w-full appearance-none pl-4 pr-10 py-4 bg-[#E8E4D9]/30 dark:bg-white/5 border-none text-lg text-[#1A2E20] dark:text-[#E8E4D9] focus:outline-none cursor-pointer"
+                  >
+                    <option value="">{t("marketplace.allConditions", "Any Condition")}</option>
+                    <option value="New">{t("marketplace.new", "New")}</option>
+                    <option value="Used">{t("marketplace.used", "Used")}</option>
+                    <option value="Refurbished">{t("marketplace.refurbished", "Refurbished")}</option>
+                  </select>
+                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#2A4035]/50 pointer-events-none" />
+                </div>
+              </div>
+
+              <div className="flex-1 space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-[#1A2E20]/70 dark:text-[#E8E4D9]/70">{t('marketplace.sortBy')}</label>
+                <div className="relative">
+                  <select
+                    value={sortBy}
+                    onChange={(e) => { setSortBy(e.target.value); setCurrentPage(1); }}
+                    className="w-full appearance-none pl-4 pr-10 py-4 bg-[#E8E4D9]/30 dark:bg-white/5 border-none text-lg text-[#1A2E20] dark:text-[#E8E4D9] focus:outline-none cursor-pointer"
+                  >
+                    <option value="newest">{t("marketplace.newestFirst", "Newest First")}</option>
+                    <option value="price_asc">{t('marketplace.priceLowHigh')}</option>
+                    <option value="price_desc">{t('marketplace.priceHighLow')}</option>
+                  </select>
+                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#2A4035]/50 pointer-events-none" />
+                </div>
+              </div>
+            </div>
+
+            {hasFilters && (
+              <div className="pt-4 flex justify-end">
                 <button
-                  onClick={() => setCurrentPage((p) => Math.min(pagination.pages, p + 1))}
-                  disabled={currentPage >= pagination.pages}
-                  className="px-3 py-1.5 bg-card border border-border rounded-lg text-xs font-medium
-                    disabled:opacity-40 disabled:cursor-not-allowed hover:bg-secondary transition-colors"
-                >{t("common.next")}</button>
+                  onClick={clearFilters}
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold uppercase tracking-wider text-sm hover:bg-rose-500/20 transition-colors"
+                >
+                  <X className="h-4 w-4" />{t("marketplace.clearFilters", "Clear Filters")}
+                </button>
               </div>
             )}
-          </>
-        )}
+          </div>
+
+          <div className="flex items-center gap-4 mb-8">
+            <div className="h-px bg-[#1A2E20]/10 dark:bg-white/10 flex-1" />
+            <span className="text-sm font-bold uppercase tracking-widest text-[#2A4035]/60 dark:text-[#A0B0A5]/60">
+              {pagination.total} {pagination.total === 1 ? "listing" : "listings"} found
+            </span>
+            <div className="h-px bg-[#1A2E20]/10 dark:bg-white/10 flex-1" />
+          </div>
+
+          {/* LISTINGS GRID */}
+          {loading ? (
+            <div className="flex items-center justify-center py-32">
+              <Loader2 className="h-12 w-12 text-[#1A2E20] dark:text-[#E8E4D9] animate-spin" />
+            </div>
+          ) : listings.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-32 text-center border border-dashed border-[#1A2E20]/20 dark:border-white/20 bg-white/30 dark:bg-[#0A100C]/30">
+              <ShoppingBag className="h-16 w-16 text-[#2A4035]/40 dark:text-[#A0B0A5]/40 mb-6" />
+              <h3 className="font-display font-bold text-3xl text-[#1A2E20] dark:text-[#E8E4D9] mb-2">
+                {hasFilters ? t("marketplace.noMatches", "No matches found") : t("marketplace.empty", "Marketplace is empty")}
+              </h3>
+              <p className="text-lg text-[#2A4035] dark:text-[#A0B0A5] mb-8">
+                {hasFilters
+                  ? t("marketplace.adjustSearch", "Try adjusting your search criteria.")
+                  : t("marketplace.beFirst", "Be the first to list an item.")
+                }
+              </p>
+              {hasFilters ? (
+                <button
+                  onClick={clearFilters}
+                  className="px-8 py-4 bg-[#1A2E20] text-white font-bold uppercase tracking-wider text-sm hover:scale-105 transition-transform"
+                >{t("marketplace.clearAllFilters", "Clear All Filters")}</button>
+              ) : (
+                <Link
+                  to="/marketplace/new"
+                  className="px-8 py-4 bg-[#1A2E20] text-white font-bold uppercase tracking-wider text-sm hover:scale-105 transition-transform inline-flex items-center gap-2"
+                >
+                  <Plus className="h-4 w-4" />{t("marketplace.createListing", "Create Listing")}
+                </Link>
+              )}
+            </div>
+          ) : (
+            <>
+              <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                {listings.map((listing) => (
+                  <StaggerItem key={listing.id}>
+                    <ListingCard listing={listing} />
+                  </StaggerItem>
+                ))}
+              </StaggerContainer>
+
+              {/* PAGINATION */}
+              {pagination.pages > 1 && (
+                <div className="flex items-center justify-center gap-4 mt-16 pt-8 border-t border-[#1A2E20]/10 dark:border-white/10">
+                  <button
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    disabled={currentPage <= 1}
+                    className="px-6 py-3 border border-[#1A2E20]/20 dark:border-white/20 bg-white dark:bg-[#0A100C] text-[#1A2E20] dark:text-[#E8E4D9] font-bold uppercase tracking-wider text-xs hover:bg-[#1A2E20] hover:text-white dark:hover:bg-white dark:hover:text-[#1A2E20] transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                  >{t("common.previous", "Prev")}</button>
+
+                  <div className="flex gap-2">
+                    {Array.from({ length: pagination.pages }, (_, i) => i + 1)
+                      .filter((p) => Math.abs(p - currentPage) <= 2 || p === 1 || p === pagination.pages)
+                      .map((p, idx, arr) => {
+                        const prev = arr[idx - 1];
+                        const showEllipsis = prev && p - prev > 1;
+                        return (
+                          <span key={p} className="contents">
+                            {showEllipsis && <span className="text-[#2A4035] dark:text-[#A0B0A5] px-2 self-end">…</span>}
+                            <button
+                              onClick={() => setCurrentPage(p)}
+                              className={`w-12 h-12 flex items-center justify-center font-bold transition-colors ${p === currentPage
+                                  ? "bg-[#1A2E20] dark:bg-white text-white dark:text-[#1A2E20]"
+                                  : "bg-white dark:bg-[#0A100C] border border-[#1A2E20]/20 dark:border-white/20 text-[#1A2E20] dark:text-[#E8E4D9] hover:border-[#1A2E20]"
+                                }`}
+                            >
+                              {p}
+                            </button>
+                          </span>
+                        );
+                      })}
+                  </div>
+
+                  <button
+                    onClick={() => setCurrentPage((p) => Math.min(pagination.pages, p + 1))}
+                    disabled={currentPage >= pagination.pages}
+                    className="px-6 py-3 border border-[#1A2E20]/20 dark:border-white/20 bg-white dark:bg-[#0A100C] text-[#1A2E20] dark:text-[#E8E4D9] font-bold uppercase tracking-wider text-xs hover:bg-[#1A2E20] hover:text-white dark:hover:bg-white dark:hover:text-[#1A2E20] transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                  >{t("common.next", "Next")}</button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </PageTransition>
     </AppLayout>
   );

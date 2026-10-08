@@ -27,35 +27,39 @@ import {
 } from "@/services/api";
 
 const CHART_COLORS = [
-  "hsl(145, 63%, 42%)", "hsl(38, 92%, 50%)", "hsl(200, 80%, 50%)",
-  "hsl(340, 75%, 55%)", "hsl(270, 60%, 55%)", "hsl(170, 60%, 40%)",
-  "hsl(20, 80%, 55%)", "hsl(55, 80%, 45%)",
+  "#10b981", // emerald-500
+  "#f59e0b", // amber-500
+  "#3b82f6", // blue-500
+  "#ec4899", // pink-500
+  "#8b5cf6", // violet-500
+  "#14b8a6", // teal-500
+  "#f43f5e", // rose-500
 ];
 
 // ---------------------------------------------------------------------------
 // KPI Card
 // ---------------------------------------------------------------------------
 const KpiCard = ({ icon: Icon, label, value, color }: {
-  icon: React.ElementType; label: string; value: string | number; color: string;
+  icon: React.ElementType; label: string; value: string | number; color?: string;
 }) => (
-  <div className="bg-card border border-border rounded-xl p-4 flex items-center gap-3 shadow-card hover:shadow-card-hover transition-shadow">
-    <div className={`rounded-lg p-2.5 ${color}`}>
-      <Icon className="h-5 w-5" />
+  <div className="bg-white dark:bg-[#0A100C] border border-[#1A2E20]/10 dark:border-white/10 p-6 flex flex-col items-start gap-4 shadow-sm hover:border-[#1A2E20]/30 transition-colors">
+    <div className="rounded-none bg-[#E8E4D9]/50 dark:bg-white/5 p-3">
+      <Icon className="h-6 w-6 text-[#1A2E20] dark:text-[#E8E4D9]" />
     </div>
     <div className="min-w-0">
-      <p className="text-xs text-muted-foreground truncate">{label}</p>
-      <p className="text-lg font-display font-bold text-card-foreground">{value}</p>
+      <p className="text-[10px] font-bold uppercase tracking-widest text-[#2A4035]/70 dark:text-[#A0B0A5]/70 truncate mb-1">{label}</p>
+      <p className="text-3xl font-display font-bold text-[#1A2E20] dark:text-[#E8E4D9]">{value}</p>
     </div>
   </div>
 );
 
 // ---------------------------------------------------------------------------
-// Empty state
+// Empty State
 // ---------------------------------------------------------------------------
 const EmptyState = ({ text }: { text: string }) => (
-  <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-    <Sprout className="h-12 w-12 mb-3 opacity-30" />
-    <p className="text-sm">{text}</p>
+  <div className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed border-[#1A2E20]/10 dark:border-white/10 bg-[#E8E4D9]/30 dark:bg-white/5">
+    <Sprout className="h-12 w-12 mb-4 text-[#1A2E20]/20 dark:text-white/20" />
+    <p className="text-sm font-bold uppercase tracking-widest text-[#2A4035]/60 dark:text-[#A0B0A5]/60">{text}</p>
   </div>
 );
 
@@ -100,68 +104,65 @@ const OverviewTab = ({ t }: { t: (k: string) => string }) => {
   const s = summary as FarmSummary | undefined;
 
   return (
-    <div className="space-y-6">
-      {/* Export button */}
+    <div className="space-y-12">
       <div className="flex justify-end">
-        <Button variant="outline" size="sm" onClick={handleExport}>
-          <Download className="h-4 w-4 mr-1.5" /> {t("farm.exportCsv")}
-        </Button>
+        <button onClick={handleExport} className="inline-flex items-center gap-2 px-6 py-3 border border-[#1A2E20] dark:border-white text-[#1A2E20] dark:text-white font-bold uppercase tracking-wider text-[10px] hover:bg-[#1A2E20] hover:text-white dark:hover:bg-white dark:hover:text-[#1A2E20] transition-colors">
+          <Download className="h-3 w-3" /> {t("farm.exportCsv")}
+        </button>
       </div>
 
-      {/* KPI Cards */}
       {sumLoading ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-          {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-20 rounded-xl" />)}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-32 bg-[#E8E4D9]/50 dark:bg-white/5 rounded-none" />)}
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-          <KpiCard icon={Wheat} label={t("farm.totalYield")} value={`${fmtNum(s?.total_yield_kg ?? 0)} kg`} color="bg-primary/10 text-primary" />
-          <KpiCard icon={IndianRupee} label={t("farm.totalRevenue")} value={`₹${fmtNum(s?.total_revenue ?? 0)}`} color="bg-accent/20 text-accent-foreground" />
-          <KpiCard icon={Sprout} label={t("farm.activeCrops")} value={s?.active_crops ?? 0} color="bg-green-500/10 text-green-600" />
-          <KpiCard icon={TrendingUp} label={t("farm.totalCrops")} value={s?.total_crops ?? 0} color="bg-secondary text-secondary-foreground" />
-          <KpiCard icon={Bug} label={t("farm.diseaseScans")} value={s?.total_diseases_detected ?? 0} color="bg-destructive/10 text-destructive" />
-          <KpiCard icon={ShoppingBag} label={t("farm.itemsSold")} value={s?.total_sold ?? 0} color="bg-orange-500/10 text-orange-600" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <KpiCard icon={Wheat} label={t("farm.totalYield")} value={`${fmtNum(s?.total_yield_kg ?? 0)} kg`} />
+          <KpiCard icon={IndianRupee} label={t("farm.totalRevenue")} value={`₹${fmtNum(s?.total_revenue ?? 0)}`} />
+          <KpiCard icon={Sprout} label={t("farm.activeCrops")} value={s?.active_crops ?? 0} />
+          <KpiCard icon={TrendingUp} label={t("farm.totalCrops")} value={s?.total_crops ?? 0} />
+          <KpiCard icon={Bug} label={t("farm.diseaseScans")} value={s?.total_diseases_detected ?? 0} />
+          <KpiCard icon={ShoppingBag} label={t("farm.itemsSold")} value={s?.total_sold ?? 0} />
         </div>
       )}
 
-      {/* Yield Timeline (Area Chart) */}
-      <div className="bg-card border border-border rounded-xl p-4 sm:p-6 shadow-card">
-        <h3 className="font-display font-semibold text-foreground mb-4">{t("farm.yieldTimeline")}</h3>
+      <div className="bg-white dark:bg-[#0A100C] border border-[#1A2E20]/10 dark:border-white/10 p-8 shadow-sm">
+        <h3 className="font-display font-bold text-2xl text-[#1A2E20] dark:text-[#E8E4D9] mb-8">{t("farm.yieldTimeline")}</h3>
         {tlLoading ? (
-          <Skeleton className="h-64 w-full rounded-lg" />
+          <Skeleton className="h-72 w-full bg-[#E8E4D9]/50 dark:bg-white/5 rounded-none" />
         ) : !timeline?.length ? (
           <EmptyState text={t("farm.noYieldData")} />
         ) : (
-          <ResponsiveContainer width="100%" height={280}>
+          <ResponsiveContainer width="100%" height={320}>
             <AreaChart data={timeline}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-              <XAxis dataKey="month" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
-              <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#1A2E2020" />
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#1A2E2080' }} stroke="#1A2E2040" />
+              <YAxis tick={{ fontSize: 11, fill: '#1A2E2080' }} stroke="#1A2E2040" />
               <Tooltip
                 contentStyle={{
-                  background: "hsl(var(--card))",
-                  border: "1px solid hsl(var(--border))",
-                  borderRadius: "0.5rem",
+                  background: "var(--tw-colors-white)",
+                  border: "1px solid #1A2E2020",
+                  borderRadius: "0",
                   fontSize: 12,
+                  fontWeight: "bold",
+                  color: "#1A2E20"
                 }}
               />
-              <Area type="monotone" dataKey="yield_kg" name={t("farm.yieldKg")} stroke="hsl(145, 63%, 42%)" fill="hsl(145, 63%, 42%)" fillOpacity={0.15} strokeWidth={2} />
-              <Area type="monotone" dataKey="revenue" name={t("farm.revenueInr")} stroke="hsl(38, 92%, 50%)" fill="hsl(38, 92%, 50%)" fillOpacity={0.1} strokeWidth={2} />
-              <Legend />
+              <Area type="monotone" dataKey="yield_kg" name={t("farm.yieldKg")} stroke="#10b981" fill="#10b981" fillOpacity={0.15} strokeWidth={3} />
+              <Area type="monotone" dataKey="revenue" name={t("farm.revenueInr")} stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.1} strokeWidth={3} />
+              <Legend wrapperStyle={{ paddingTop: "20px", fontSize: "12px", fontWeight: "bold" }} />
             </AreaChart>
           </ResponsiveContainer>
         )}
       </div>
 
-      {/* Bottom row: Crop Distribution + Revenue Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Crop Distribution (Donut) */}
-        <div className="bg-card border border-border rounded-xl p-4 sm:p-6 shadow-card">
-          <h3 className="font-display font-semibold text-foreground mb-4">{t("farm.cropDistribution")}</h3>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="bg-white dark:bg-[#0A100C] border border-[#1A2E20]/10 dark:border-white/10 p-8 shadow-sm">
+          <h3 className="font-display font-bold text-2xl text-[#1A2E20] dark:text-[#E8E4D9] mb-8">{t("farm.cropDistribution")}</h3>
           {!cropDist?.length ? (
             <EmptyState text={t("farm.noCropData")} />
           ) : (
-            <ResponsiveContainer width="100%" height={250}>
+            <ResponsiveContainer width="100%" height={280}>
               <PieChart>
                 <Pie
                   data={cropDist}
@@ -169,9 +170,9 @@ const OverviewTab = ({ t }: { t: (k: string) => string }) => {
                   nameKey="crop_name"
                   cx="50%"
                   cy="50%"
-                  innerRadius={55}
-                  outerRadius={90}
-                  paddingAngle={3}
+                  innerRadius={70}
+                  outerRadius={100}
+                  paddingAngle={5}
                   label={({ crop_name, percentage }) => `${crop_name} ${percentage}%`}
                 >
                   {cropDist.map((_, i) => (
@@ -180,10 +181,12 @@ const OverviewTab = ({ t }: { t: (k: string) => string }) => {
                 </Pie>
                 <Tooltip
                   contentStyle={{
-                    background: "hsl(var(--card))",
-                    border: "1px solid hsl(var(--border))",
-                    borderRadius: "0.5rem",
+                    background: "var(--tw-colors-white)",
+                    border: "1px solid #1A2E2020",
+                    borderRadius: "0",
                     fontSize: 12,
+                    fontWeight: "bold",
+                    color: "#1A2E20"
                   }}
                 />
               </PieChart>
@@ -191,27 +194,28 @@ const OverviewTab = ({ t }: { t: (k: string) => string }) => {
           )}
         </div>
 
-        {/* Revenue Breakdown (Bar Chart) */}
-        <div className="bg-card border border-border rounded-xl p-4 sm:p-6 shadow-card">
-          <h3 className="font-display font-semibold text-foreground mb-4">{t("farm.revenueVsExpenses")}</h3>
+        <div className="bg-white dark:bg-[#0A100C] border border-[#1A2E20]/10 dark:border-white/10 p-8 shadow-sm">
+          <h3 className="font-display font-bold text-2xl text-[#1A2E20] dark:text-[#E8E4D9] mb-8">{t("farm.revenueVsExpenses")}</h3>
           {!revBreakdown?.length ? (
             <EmptyState text={t("farm.noRevenueData")} />
           ) : (
-            <ResponsiveContainer width="100%" height={250}>
+            <ResponsiveContainer width="100%" height={280}>
               <BarChart data={revBreakdown}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="crop_name" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
-                <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#1A2E2020" />
+                <XAxis dataKey="crop_name" tick={{ fontSize: 11, fill: '#1A2E2080' }} stroke="#1A2E2040" />
+                <YAxis tick={{ fontSize: 11, fill: '#1A2E2080' }} stroke="#1A2E2040" />
                 <Tooltip
                   contentStyle={{
-                    background: "hsl(var(--card))",
-                    border: "1px solid hsl(var(--border))",
-                    borderRadius: "0.5rem",
+                    background: "var(--tw-colors-white)",
+                    border: "1px solid #1A2E2020",
+                    borderRadius: "0",
                     fontSize: 12,
+                    fontWeight: "bold",
+                    color: "#1A2E20"
                   }}
                 />
-                <Bar dataKey="revenue" name={t("farm.revenue")} fill="hsl(145, 63%, 42%)" radius={[4, 4, 0, 0]} />
-                <Legend />
+                <Bar dataKey="revenue" name={t("farm.revenue")} fill="#10b981" radius={[0, 0, 0, 0]} />
+                <Legend wrapperStyle={{ paddingTop: "20px", fontSize: "12px", fontWeight: "bold" }} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -274,103 +278,100 @@ const CropLogTab = ({ t }: { t: (k: string) => string }) => {
   };
 
   const statusColor = (s: string) => {
-    if (s === "active") return "bg-green-500/10 text-green-700 border-green-200";
-    if (s === "harvested") return "bg-blue-500/10 text-blue-700 border-blue-200";
-    return "bg-red-500/10 text-red-700 border-red-200";
+    if (s === "active") return "bg-emerald-500 text-white";
+    if (s === "harvested") return "bg-[#2A4035] text-white";
+    return "bg-rose-500 text-white";
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="font-display font-semibold text-foreground">{t("farm.yourCrops")}</h3>
-        <Button size="sm" onClick={() => setAddCropOpen(true)}>
-          <Plus className="h-4 w-4 mr-1" /> {t("farm.addCrop")}
-        </Button>
+    <div className="space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1A2E20]/10 dark:border-white/10 pb-6">
+        <h3 className="font-display font-bold text-3xl text-[#1A2E20] dark:text-[#E8E4D9]">{t("farm.yourCrops")}</h3>
+        <button onClick={() => setAddCropOpen(true)} className="inline-flex items-center gap-2 px-6 py-3 bg-[#1A2E20] dark:bg-white text-white dark:text-[#1A2E20] font-bold uppercase tracking-wider text-xs hover:scale-105 transition-transform shadow-md">
+          <Plus className="h-4 w-4" /> {t("farm.addCrop")}
+        </button>
       </div>
 
       {isLoading ? (
-        <div className="space-y-3">
-          {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-20 rounded-xl" />)}
+        <div className="space-y-4">
+          {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-24 bg-[#E8E4D9]/50 dark:bg-white/5 rounded-none" />)}
         </div>
       ) : !crops?.length ? (
         <EmptyState text={t("farm.noCropsYet")} />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {(crops as CropCycleData[]).map((crop) => (
-            <div key={crop.id} className="bg-card border border-border rounded-xl overflow-hidden shadow-card">
-              {/* Crop header row */}
+            <div key={crop.id} className="bg-white dark:bg-[#0A100C] border border-[#1A2E20]/10 dark:border-white/10 shadow-sm transition-all duration-300 hover:border-[#1A2E20]/30">
+              
               <div
-                className="flex items-center gap-3 p-4 cursor-pointer hover:bg-secondary/30 transition-colors"
+                className="flex flex-col sm:flex-row sm:items-center gap-4 p-6 cursor-pointer hover:bg-[#E8E4D9]/20 transition-colors"
                 onClick={() => toggleExpand(crop.id)}
               >
-                {expanded.has(crop.id)
-                  ? <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
-                  : <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
-                }
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-display font-semibold text-card-foreground">{crop.crop_name}</span>
-                    <Badge variant="outline" className={statusColor(crop.status)}>{crop.status}</Badge>
-                    <Badge variant="secondary">{crop.season}</Badge>
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="font-display font-bold text-2xl text-[#1A2E20] dark:text-[#E8E4D9]">{crop.crop_name}</span>
+                    <span className={`px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${statusColor(crop.status)}`}>{crop.status}</span>
+                    <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-[#E8E4D9] dark:bg-white/10 text-[#2A4035] dark:text-[#A0B0A5]">{crop.season}</span>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {crop.field_area_acres} acres · {t("farm.yieldKg")}: {crop.total_yield_kg.toLocaleString("en-IN")} kg · ₹{crop.total_revenue.toLocaleString("en-IN")}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-4 text-xs font-bold uppercase tracking-widest text-[#2A4035]/70 dark:text-[#A0B0A5]/70">
+                    <span>{crop.field_area_acres} Acres</span>
+                    <span>•</span>
+                    <span>{t("farm.yieldKg")}: {crop.total_yield_kg.toLocaleString("en-IN")} kg</span>
+                    <span>•</span>
+                    <span>₹{crop.total_revenue.toLocaleString("en-IN")}</span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
+                
+                <div className="flex items-center gap-2 mt-4 sm:mt-0">
+                  <button
+                    className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#1A2E20] dark:border-white text-[#1A2E20] dark:text-white font-bold uppercase tracking-wider text-[10px] hover:bg-[#1A2E20] hover:text-white dark:hover:bg-white dark:hover:text-[#1A2E20] transition-colors"
                     onClick={(e) => {
                       e.stopPropagation();
                       setHarvestModal({ open: true, cropId: crop.id, cropName: crop.crop_name });
                     }}
                   >
-                    <Plus className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-destructive hover:text-destructive"
+                    <Plus className="h-3 w-3" /> Add Harvest
+                  </button>
+                  <button
+                    className="p-2 text-rose-500 hover:bg-rose-500/10 transition-colors border border-transparent hover:border-rose-500/20"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleDeleteCrop(crop.id);
                     }}
                   >
                     <Trash2 className="h-4 w-4" />
-                  </Button>
+                  </button>
+                  <div className="ml-2 text-[#1A2E20]/40 dark:text-[#E8E4D9]/40">
+                    {expanded.has(crop.id) ? <ChevronDown className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
+                  </div>
                 </div>
               </div>
 
-              {/* Expanded: harvest entries */}
               {expanded.has(crop.id) && (
-                <div className="border-t border-border bg-secondary/20 px-4 py-3">
+                <div className="border-t border-[#1A2E20]/10 dark:border-white/10 bg-[#E8E4D9]/30 dark:bg-white/5 p-6">
                   {!crop.harvests?.length ? (
-                    <p className="text-xs text-muted-foreground italic">{t("farm.noHarvests")}</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-[#2A4035]/60 dark:text-[#A0B0A5]/60 text-center py-4">{t("farm.noHarvests")}</p>
                   ) : (
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{t("farm.harvests")}</p>
+                    <div className="space-y-3">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-[#1A2E20]/50 dark:text-[#E8E4D9]/50 mb-4">{t("farm.harvests")}</p>
                       {crop.harvests.map((h) => (
-                        <div key={h.id} className="flex items-center justify-between bg-card rounded-lg px-3 py-2 border border-border text-sm">
-                          <div>
-                            <span className="font-medium">{h.quantity_kg} kg</span>
-                            <span className="text-muted-foreground ml-2">@ ₹{h.price_per_kg}/kg</span>
-                            <span className="text-muted-foreground ml-2">= ₹{(h.quantity_kg * h.price_per_kg).toLocaleString("en-IN")}</span>
-                            {h.quality_grade && <Badge variant="outline" className="ml-2 text-xs">{h.quality_grade}</Badge>}
+                        <div key={h.id} className="flex flex-col sm:flex-row sm:items-center justify-between bg-white dark:bg-[#0A100C] border border-[#1A2E20]/5 p-4 shadow-sm gap-4">
+                          <div className="flex flex-wrap items-center gap-3">
+                            <span className="font-display font-bold text-lg text-[#1A2E20] dark:text-[#E8E4D9]">{h.quantity_kg} kg</span>
+                            <span className="text-[#2A4035]/70 dark:text-[#A0B0A5]/70 font-medium text-sm">@ ₹{h.price_per_kg}/kg</span>
+                            <span className="text-[#1A2E20] dark:text-[#E8E4D9] font-bold text-lg">= ₹{(h.quantity_kg * h.price_per_kg).toLocaleString("en-IN")}</span>
+                            {h.quality_grade && <span className="px-2 py-0.5 bg-[#E8E4D9] text-[#1A2E20] text-[10px] font-bold uppercase tracking-wider">{h.quality_grade}</span>}
                           </div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs text-muted-foreground">
+                          <div className="flex items-center gap-4">
+                            <span className="text-xs font-bold uppercase tracking-widest text-[#2A4035]/60 dark:text-[#A0B0A5]/60">
                               {h.harvest_date ? new Date(h.harvest_date).toLocaleDateString("en-IN") : ""}
                             </span>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-6 w-6 text-destructive"
+                            <button
+                              className="text-rose-500 hover:text-rose-700 transition-colors"
                               onClick={() => handleDeleteHarvest(h.id)}
                             >
-                              <Trash2 className="h-3 w-3" />
-                            </Button>
+                              <Trash2 className="h-4 w-4" />
+                            </button>
                           </div>
                         </div>
                       ))}
@@ -415,44 +416,47 @@ const HealthTab = ({ t }: { t: (k: string) => string }) => {
   const ms = mktStats as MarketplaceStatsOut | undefined;
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Disease Stats (Bar Chart) */}
-        <div className="bg-card border border-border rounded-xl p-4 sm:p-6 shadow-card">
-          <h3 className="font-display font-semibold text-foreground mb-4 flex items-center gap-2">
-            <Bug className="h-5 w-5 text-destructive" /> {t("farm.diseaseHistory")}
+    <div className="space-y-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        {/* Disease Stats */}
+        <div className="bg-white dark:bg-[#0A100C] border border-[#1A2E20]/10 dark:border-white/10 p-8 shadow-sm">
+          <h3 className="font-display font-bold text-2xl text-[#1A2E20] dark:text-[#E8E4D9] mb-8 flex items-center gap-3">
+            <Bug className="h-6 w-6 text-[#1A2E20]/50 dark:text-white/50" /> {t("farm.diseaseHistory")}
           </h3>
           {!diseaseStats?.length ? (
             <EmptyState text={t("farm.noDiseaseData")} />
           ) : (
-            <ResponsiveContainer width="100%" height={250}>
+            <ResponsiveContainer width="100%" height={280}>
               <BarChart data={diseaseStats} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis type="number" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
-                <YAxis dataKey="disease_name" type="category" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" width={100} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#1A2E2020" />
+                <XAxis type="number" tick={{ fontSize: 11, fill: '#1A2E2080' }} stroke="#1A2E2040" />
+                <YAxis dataKey="disease_name" type="category" tick={{ fontSize: 11, fill: '#1A2E2080' }} stroke="#1A2E2040" width={100} />
                 <Tooltip
                   contentStyle={{
-                    background: "hsl(var(--card))",
-                    border: "1px solid hsl(var(--border))",
-                    borderRadius: "0.5rem",
+                    background: "var(--tw-colors-white)",
+                    border: "1px solid #1A2E2020",
+                    borderRadius: "0",
                     fontSize: 12,
+                    fontWeight: "bold",
+                    color: "#1A2E20"
                   }}
                 />
-                <Bar dataKey="count" name={t("farm.detections")} fill="hsl(0, 72%, 51%)" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="count" name={t("farm.detections")} fill="#f43f5e" radius={[0, 0, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
         </div>
 
-        {/* Consultation Stats (Pie) */}
-        <div className="bg-card border border-border rounded-xl p-4 sm:p-6 shadow-card">
-          <h3 className="font-display font-semibold text-foreground mb-4 flex items-center gap-2">
-            <Headset className="h-5 w-5 text-primary" /> {t("farm.consultationHistory")}
+        {/* Consultation Stats */}
+        <div className="bg-white dark:bg-[#0A100C] border border-[#1A2E20]/10 dark:border-white/10 p-8 shadow-sm">
+          <h3 className="font-display font-bold text-2xl text-[#1A2E20] dark:text-[#E8E4D9] mb-8 flex items-center gap-3">
+            <Headset className="h-6 w-6 text-[#1A2E20]/50 dark:text-white/50" /> {t("farm.consultationHistory")}
           </h3>
           {!consultStats?.length ? (
             <EmptyState text={t("farm.noConsultationData")} />
           ) : (
-            <ResponsiveContainer width="100%" height={250}>
+            <ResponsiveContainer width="100%" height={280}>
               <PieChart>
                 <Pie
                   data={consultStats}
@@ -460,7 +464,7 @@ const HealthTab = ({ t }: { t: (k: string) => string }) => {
                   nameKey="problem_type"
                   cx="50%"
                   cy="50%"
-                  outerRadius={90}
+                  outerRadius={100}
                   label={({ problem_type, count }) => `${problem_type} (${count})`}
                 >
                   {consultStats.map((_, i) => (
@@ -469,10 +473,12 @@ const HealthTab = ({ t }: { t: (k: string) => string }) => {
                 </Pie>
                 <Tooltip
                   contentStyle={{
-                    background: "hsl(var(--card))",
-                    border: "1px solid hsl(var(--border))",
-                    borderRadius: "0.5rem",
+                    background: "var(--tw-colors-white)",
+                    border: "1px solid #1A2E2020",
+                    borderRadius: "0",
                     fontSize: 12,
+                    fontWeight: "bold",
+                    color: "#1A2E20"
                   }}
                 />
               </PieChart>
@@ -482,30 +488,30 @@ const HealthTab = ({ t }: { t: (k: string) => string }) => {
       </div>
 
       {/* Marketplace Activity */}
-      <div className="bg-card border border-border rounded-xl p-4 sm:p-6 shadow-card">
-        <h3 className="font-display font-semibold text-foreground mb-4 flex items-center gap-2">
-          <PackageCheck className="h-5 w-5 text-orange-500" /> {t("farm.marketplaceActivity")}
+      <div className="bg-white dark:bg-[#0A100C] border border-[#1A2E20]/10 dark:border-white/10 p-8 shadow-sm">
+        <h3 className="font-display font-bold text-2xl text-[#1A2E20] dark:text-[#E8E4D9] mb-8 flex items-center gap-3">
+          <PackageCheck className="h-6 w-6 text-[#1A2E20]/50 dark:text-white/50" /> {t("farm.marketplaceActivity")}
         </h3>
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <div className="text-center">
-            <p className="text-2xl font-display font-bold text-foreground">{ms?.total_listings ?? 0}</p>
-            <p className="text-xs text-muted-foreground">{t("farm.totalListings")}</p>
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-6">
+          <div className="border border-[#1A2E20]/10 p-6 text-center">
+            <p className="text-4xl font-display font-bold text-[#1A2E20] dark:text-[#E8E4D9] mb-2">{ms?.total_listings ?? 0}</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#2A4035]/70 dark:text-[#A0B0A5]/70">{t("farm.totalListings")}</p>
           </div>
-          <div className="text-center">
-            <p className="text-2xl font-display font-bold text-green-600">{ms?.active_listings ?? 0}</p>
-            <p className="text-xs text-muted-foreground">{t("farm.activeListings")}</p>
+          <div className="border border-[#1A2E20]/10 p-6 text-center bg-[#1A2E20] text-white">
+            <p className="text-4xl font-display font-bold text-white mb-2">{ms?.active_listings ?? 0}</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-white/70">{t("farm.activeListings")}</p>
           </div>
-          <div className="text-center">
-            <p className="text-2xl font-display font-bold text-blue-600">{ms?.sold_listings ?? 0}</p>
-            <p className="text-xs text-muted-foreground">{t("farm.soldListings")}</p>
+          <div className="border border-[#1A2E20]/10 p-6 text-center">
+            <p className="text-4xl font-display font-bold text-[#2A4035] dark:text-[#A0B0A5] mb-2">{ms?.sold_listings ?? 0}</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#2A4035]/70 dark:text-[#A0B0A5]/70">{t("farm.soldListings")}</p>
           </div>
-          <div className="text-center">
-            <p className="text-2xl font-display font-bold text-muted-foreground">{ms?.expired_listings ?? 0}</p>
-            <p className="text-xs text-muted-foreground">{t("farm.expiredListings")}</p>
+          <div className="border border-[#1A2E20]/10 p-6 text-center opacity-70">
+            <p className="text-4xl font-display font-bold text-[#1A2E20] dark:text-[#E8E4D9] mb-2">{ms?.expired_listings ?? 0}</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#2A4035]/70 dark:text-[#A0B0A5]/70">{t("farm.expiredListings")}</p>
           </div>
-          <div className="text-center">
-            <p className="text-2xl font-display font-bold text-accent-foreground">₹{(ms?.total_revenue ?? 0).toLocaleString("en-IN")}</p>
-            <p className="text-xs text-muted-foreground">{t("farm.salesRevenue")}</p>
+          <div className="border border-[#1A2E20]/10 p-6 text-center bg-[#E8E4D9] dark:bg-white/10">
+            <p className="text-3xl font-display font-bold text-[#1A2E20] dark:text-[#E8E4D9] mb-2">₹{(ms?.total_revenue ?? 0).toLocaleString("en-IN")}</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#2A4035]/70 dark:text-[#A0B0A5]/70">{t("farm.salesRevenue")}</p>
           </div>
         </div>
       </div>
@@ -518,35 +524,55 @@ const HealthTab = ({ t }: { t: (k: string) => string }) => {
 // ---------------------------------------------------------------------------
 const MyFarm = () => {
   const { t } = useLanguage();
+  const [activeTab, setActiveTab] = useState("overview");
 
   return (
     <AppLayout>
-      <PageTransition>
-        <div className="mb-6">
-          <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">{t("farm.title")}</h1>
-          <p className="text-sm text-muted-foreground mt-1">{t("farm.subtitle")}</p>
+      <div className="w-full bg-[#E8E4D9] dark:bg-[#0F1612] min-h-[calc(100vh-4rem)] flex flex-col items-center pb-24">
+        
+        {/* HERO */}
+        <div className="w-full border-b border-[#1A2E20]/10 dark:border-white/10 p-8 md:p-16 lg:p-24 bg-white/20 dark:bg-black/20 text-center">
+          <div className="max-w-4xl mx-auto">
+            <h1 className="font-display text-5xl md:text-7xl font-bold text-[#1A2E20] dark:text-[#E8E4D9] mb-6 tracking-tight">
+              {t("farm.title")}
+            </h1>
+            <p className="text-xl md:text-2xl text-[#2A4035] dark:text-[#A0B0A5] font-medium leading-relaxed max-w-2xl mx-auto">
+              {t("farm.subtitle")}
+            </p>
+          </div>
         </div>
 
-        <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="bg-secondary">
-            <TabsTrigger value="overview">{t("farm.overview")}</TabsTrigger>
-            <TabsTrigger value="crops">{t("farm.cropLog")}</TabsTrigger>
-            <TabsTrigger value="health">{t("farm.healthActivity")}</TabsTrigger>
-          </TabsList>
+        {/* TABS & CONTENT */}
+        <div className="w-full max-w-7xl mx-auto p-8 md:p-12 lg:p-16">
+          <div className="flex flex-wrap items-center justify-center gap-4 mb-16 border-b border-[#1A2E20]/10 dark:border-white/10 pb-4">
+            <button
+              onClick={() => setActiveTab("overview")}
+              className={`pb-4 px-6 font-display font-bold text-xl uppercase tracking-wider transition-all border-b-4 ${activeTab === 'overview' ? 'border-[#1A2E20] dark:border-white text-[#1A2E20] dark:text-white' : 'border-transparent text-[#2A4035]/60 dark:text-[#A0B0A5]/60 hover:text-[#1A2E20] dark:hover:text-white'}`}
+            >
+              {t("farm.overview")}
+            </button>
+            <button
+              onClick={() => setActiveTab("crops")}
+              className={`pb-4 px-6 font-display font-bold text-xl uppercase tracking-wider transition-all border-b-4 ${activeTab === 'crops' ? 'border-[#1A2E20] dark:border-white text-[#1A2E20] dark:text-white' : 'border-transparent text-[#2A4035]/60 dark:text-[#A0B0A5]/60 hover:text-[#1A2E20] dark:hover:text-white'}`}
+            >
+              {t("farm.cropLog")}
+            </button>
+            <button
+              onClick={() => setActiveTab("health")}
+              className={`pb-4 px-6 font-display font-bold text-xl uppercase tracking-wider transition-all border-b-4 ${activeTab === 'health' ? 'border-[#1A2E20] dark:border-white text-[#1A2E20] dark:text-white' : 'border-transparent text-[#2A4035]/60 dark:text-[#A0B0A5]/60 hover:text-[#1A2E20] dark:hover:text-white'}`}
+            >
+              {t("farm.healthActivity")}
+            </button>
+          </div>
 
-          <TabsContent value="overview">
-            <OverviewTab t={t} />
-          </TabsContent>
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
+            {activeTab === "overview" && <OverviewTab t={t} />}
+            {activeTab === "crops" && <CropLogTab t={t} />}
+            {activeTab === "health" && <HealthTab t={t} />}
+          </div>
+        </div>
 
-          <TabsContent value="crops">
-            <CropLogTab t={t} />
-          </TabsContent>
-
-          <TabsContent value="health">
-            <HealthTab t={t} />
-          </TabsContent>
-        </Tabs>
-      </PageTransition>
+      </div>
     </AppLayout>
   );
 };

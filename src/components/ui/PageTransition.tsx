@@ -9,10 +9,10 @@ interface PageTransitionProps {
 export const PageTransition = ({ children, className = "" }: PageTransitionProps) => {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 15 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -15 }}
-      transition={{ duration: 0.3, ease: "easeInOut" }}
+      exit={{ opacity: 0, y: -16 }}
+      transition={{ duration: 0.45, ease: "easeOut" }}
       className={className}
     >
       {children}

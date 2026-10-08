@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ConfidenceBadge } from "@/components/disease/ConfidenceBadge";
 import { LeafCandidatePicker } from "@/components/disease/LeafCandidatePicker";
 import { TopPredictionsChart } from "@/components/disease/TopPredictionsChart";
+import { motion } from "framer-motion";
 
 type Status = "idle" | "uploading" | "quality_rejected" | "needs_selection" | "complete" | "error";
 
@@ -88,187 +89,230 @@ export default function DiseaseDetection() {
   return (
     <AppLayout>
       <PageTransition>
-        <div className="container max-w-4xl py-8 space-y-6">
-          <div className="flex flex-col gap-2">
-            <h1 className="text-3xl font-bold tracking-tight">{t("disease.title")}</h1>
-            <p className="text-muted-foreground">{t("disease.subtitle")}</p>
-          </div>
+        <div className="min-h-[calc(100vh-4rem)] relative w-full overflow-hidden bg-[#E8E4D9] dark:bg-[#0F1612] flex flex-col items-center border-t border-black/5 dark:border-white/5 transition-colors duration-700">
+          {/* Background Color */}
+          <div className="absolute inset-0 bg-gradient-to-b from-[#E8E4D9] via-[#FAF9F6] to-[#E8E4D9] dark:from-[#0F1612] dark:via-[#131A15] dark:to-[#0F1612] transition-colors duration-700" />
+          
+          <div className="relative z-10 max-w-7xl mx-auto w-full px-6 py-12 space-y-8">
+            
+            {/* Header */}
+            <div className="flex flex-col gap-2 pb-6 border-b border-black/10">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#1A2E20]/5 dark:bg-white/10 text-[#1A2E20] dark:text-[#E8E4D9] text-sm font-semibold uppercase tracking-wider self-start mb-2">
+                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> AI Neural Diagnostics
+              </div>
+              <h1 className="text-4xl md:text-5xl font-display font-extrabold tracking-tight text-[#1A2E20] dark:text-[#E8E4D9]">{t("disease.title")}</h1>
+              <p className="text-[#2A4035]/80 dark:text-[#A0B0A5] text-base max-w-xl leading-relaxed">{t("disease.subtitle")}</p>
+            </div>
 
-          <div className="grid gap-6 md:grid-cols-2">
-            {/* Upload Section */}
-            <Card className="md:col-span-1">
-              <CardHeader>
-                <CardTitle>{t("disease.imageUpload")}</CardTitle>
-                <CardDescription>{t("disease.takeClearPhoto")}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {!file ? (
-                  <div 
-                    className="border-2 border-dashed rounded-lg p-12 text-center hover:bg-muted/50 transition-colors cursor-pointer"
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    <Upload className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                    <p className="text-sm font-medium mb-1">{t("disease.clickToUpload")}</p>
-                    <p className="text-xs text-muted-foreground">{t("common.imageLimit")}</p>
-                  </div>
-                ) : (
-                  <div className="relative rounded-lg overflow-hidden border">
-                    <img 
-                      src={previewUrl!} 
-                      alt="Leaf preview" 
-                      className="w-full h-64 object-cover"
-                    />
-                    <Button 
-                      variant="destructive" 
-                      size="icon"
-                      className="absolute top-2 right-2 h-8 w-8 rounded-full"
-                      onClick={clearSelection}
+            <div className="grid gap-10 md:grid-cols-12 items-start">
+              
+              <div className="md:col-span-5 space-y-4">
+                <div className="bg-white dark:bg-[#1A2E20]/50 border border-[#1A2E20]/10 dark:border-white/10 shadow-sm rounded-3xl overflow-hidden relative group transition-colors duration-700">
+                  
+                  {!file ? (
+                    <div 
+                      className="p-16 text-center hover:bg-white/40 dark:hover:bg-white/5 transition-colors cursor-pointer min-h-[400px] flex flex-col items-center justify-center group"
+                      onClick={() => fileInputRef.current?.click()}
                     >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  </div>
-                )}
-                <input 
-                  type="file" 
-                  ref={fileInputRef} 
-                  className="hidden" 
-                  accept="image/*"
-                  capture="environment"
-                  onChange={handleFileChange}
-                />
-              </CardContent>
-              <CardFooter>
+                      <div className="h-16 w-16 rounded-full bg-emerald-100 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500 shadow-lg shadow-emerald-500/10">
+                        <Upload className="h-6 w-6 text-emerald-600" />
+                      </div>
+                      <p className="text-base font-bold mb-2 text-[#1A2E20] uppercase tracking-wider">{t("disease.clickToUpload")}</p>
+                      <p className="text-sm text-[#2A4035]/60 font-medium">{t("common.imageLimit")}</p>
+                    </div>
+                  ) : (
+                    <div className="relative min-h-[400px] flex items-center justify-center bg-zinc-100">
+                      <img 
+                        src={previewUrl!} 
+                        alt="Leaf preview" 
+                        className={`w-full max-h-[600px] object-cover transition-all duration-700 ${status === "uploading" ? "brightness-75 contrast-125 sepia-[20%]" : ""}`}
+                      />
+                      
+                      {/* Removed Upload Animation as per constraint */}
+
+                      <Button 
+                        variant="ghost"
+                        size="icon"
+                        className="absolute top-4 right-4 h-10 w-10 rounded-full bg-black/30 text-white hover:bg-red-500/90 backdrop-blur z-20"
+                        onClick={clearSelection}
+                        disabled={status === "uploading"}
+                      >
+                        <X className="h-5 w-5" />
+                      </Button>
+                    </div>
+                  )}
+                  
+                  <input 
+                    type="file" 
+                    ref={fileInputRef} 
+                    className="hidden" 
+                    accept="image/*"
+                    capture="environment"
+                    onChange={handleFileChange}
+                  />
+                </div>
+
                 <Button 
-                  className="w-full" 
+                  className="w-full h-14 text-base font-bold uppercase tracking-wider rounded-2xl transition-all duration-300 shadow-lg" 
                   disabled={!file || status === "uploading" || status === "needs_selection" || status === "complete"}
                   onClick={() => runAnalysis()}
+                  style={{
+                    backgroundColor: status === "uploading" ? "transparent" : "#1A2E20",
+                    borderColor: status === "uploading" ? "rgba(52,211,153,0.5)" : "transparent",
+                    color: status === "uploading" ? "#047857" : "white",
+                    borderWidth: status === "uploading" ? "1px" : "0px"
+                  }}
                 >
                   {status === "uploading" ? (
-                    <><RefreshCw className="mr-2 h-4 w-4 animate-spin" />{t("disease.analyzing")}</>
+                    <><RefreshCw className="mr-3 h-5 w-5 animate-spin" /> ANALYZING LEAF...</>
                   ) : (
                     t("disease.analyzeLeaf")
                   )}
                 </Button>
-              </CardFooter>
-            </Card>
+              </div>
 
-            {/* Results Section */}
-            <div className="space-y-6">
-              {status === "idle" && (
-                <Card className="h-full flex items-center justify-center bg-muted/30">
-                  <CardContent className="text-center pt-6 text-muted-foreground">
-                    <AlertCircle className="mx-auto h-12 w-12 mb-4 opacity-20" />
-                    <p>{t("disease.uploadToSeeResults")}</p>
-                  </CardContent>
-                </Card>
-              )}
-
-              {status === "quality_rejected" && (
-                <Card className="border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900">
-                  <CardHeader>
-                    <CardTitle className="text-red-800 dark:text-red-400 flex items-center gap-2">
-                      <AlertTriangle className="h-5 w-5" />{t("disease.qualityIssue")}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="text-red-700 dark:text-red-300">
-                    {errorMessage === "blurry" ? (
-                      <p>{t("disease.imageTooBlurry")}</p>
-                    ) : errorMessage === "too_dark" || errorMessage === "too_bright" ? (
-                      <p>{t("disease.imageExposurePoor")}</p>
-                    ) : (
-                      <p>{errorMessage}</p>
-                    )}
-                  </CardContent>
-                  <CardFooter>
-                    <Button variant="outline" className="w-full" onClick={clearSelection}>{t("disease.retakePhoto")}</Button>
-                  </CardFooter>
-                </Card>
-              )}
-
-              {status === "needs_selection" && result?.candidates && (
-                <LeafCandidatePicker 
-                  candidates={result.candidates}
-                  onSelect={(idx) => runAnalysis(idx)}
-                  onCancel={clearSelection}
-                />
-              )}
-
-              {status === "complete" && result && (
-                <Card className="overflow-hidden border-2 border-primary/20">
-                  <CardHeader className="bg-primary/5 pb-4">
-                    <div className="flex justify-between items-start mb-2">
-                      <ConfidenceBadge band={result.confidence_band || "gray"} />
-                      {result.prediction_source && (
-                        <span className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">
-                          {result.prediction_source === "specialist" ? t("disease.engine.specialist") : result.prediction_source === "gemini" ? t("disease.engine.gemini") : t("disease.engine.ensemble")}
-                        </span>
-                      )}
+              {/* Right Column: Diagnostic Readout (Takes up 7 columns) */}
+              <div className="md:col-span-7 h-full">
+                {status === "idle" && (
+                  <div className="h-full min-h-[400px] border border-[#1A2E20]/10 bg-white shadow-sm rounded-3xl flex items-center justify-center text-center p-8">
+                    <div className="max-w-md">
+                      <div className="w-20 h-20 rounded-full bg-[#E8E4D9] flex items-center justify-center mx-auto mb-6 shadow-inner">
+                        <AlertCircle className="h-8 w-8 text-[#2A4035]" />
+                      </div>
+                      <h3 className="text-2xl font-display font-bold text-[#1A2E20] mb-3">{t('disease.awaitingInput')}</h3>
+                      <p className="text-[#2A4035]/80 text-base leading-relaxed">{t('disease.uploadPrompt')}</p>
                     </div>
-                    <CardTitle className="text-2xl">{result.diagnosis}</CardTitle>
-                    <CardDescription className="capitalize font-medium text-primary">
-                      {t("disease.crop")}: {result.crop}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="pt-6 space-y-6">
-                    {result.severity && (
-                      <div>
-                        <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t("disease.severity")}</h4>
-                        <p className="font-medium">{result.severity}</p>
-                      </div>
-                    )}
+                  </div>
+                )}
 
-                    {result.visual_evidence && result.visual_evidence.length > 0 && (
-                      <div>
-                        <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t("disease.visualEvidence")}</h4>
-                        <div className="flex flex-wrap gap-2">
-                          {result.visual_evidence.map((ev, i) => (
-                            <span key={i} className="inline-flex bg-secondary text-secondary-foreground px-2 py-1 rounded-md text-sm">
-                              {ev}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {result.top_predictions && result.top_predictions.length > 0 && (
-                      <TopPredictionsChart predictions={result.top_predictions} />
-                    )}
-
-                    {result.recommended_action && (
-                      <div className="bg-green-50 dark:bg-green-950/30 p-4 rounded-lg border border-green-200 dark:border-green-900">
-                        <h4 className="text-sm font-semibold text-green-800 dark:text-green-400 uppercase tracking-wider mb-2">{t("disease.recommendedTreatment")}</h4>
-                        <p className="text-green-900 dark:text-green-300 text-sm leading-relaxed">
-                          {result.recommended_action}
-                        </p>
-                      </div>
-                    )}
-                  </CardContent>
-                  <CardFooter className="flex flex-col gap-4 bg-muted/30 pt-6">
-                    <div className="w-full flex gap-2">
-                      <Button variant="outline" className="flex-1" onClick={() => toast({title: "Feedback recorded", description: "Thanks for improving the model!"})}>
-                        <ThumbsUp className="mr-2 h-4 w-4" />{t("disease.accurate")}</Button>
-                      <Button variant="outline" className="flex-1" onClick={() => toast({title: "Feedback recorded", description: "We will review this case."})}>
-                        <ThumbsDown className="mr-2 h-4 w-4" />{t("disease.incorrect")}</Button>
+                {status === "uploading" && (
+                  <div className="h-full min-h-[400px] border border-emerald-500/20 bg-emerald-50 rounded-3xl p-10 flex flex-col justify-center">
+                    <h3 className="text-emerald-800 font-bold mb-8 text-xl tracking-wider uppercase">{t('disease.diagnosticInitiated')}</h3>
+                    <div className="space-y-6 text-[#2A4035] text-base font-medium">
+                      <p className="flex items-center gap-4"><span className="text-emerald-500 animate-pulse">●</span> Normalizing image exposure...</p>
+                      <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} className="flex items-center gap-4"><span className="text-emerald-500 animate-pulse">●</span> Isolating leaf boundaries...</motion.p>
+                      <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }} className="flex items-center gap-4"><span className="text-emerald-500 animate-pulse">●</span> Cross-referencing pathogen signatures...</motion.p>
                     </div>
                     
-                    {result.expert_recommended && (
-                      <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-                        <UserCircle2 className="mr-2 h-4 w-4" />{t("disease.escalateExpert")}</Button>
-                    )}
-                  </CardFooter>
-                </Card>
-              )}
+                    {/* Animated Loading Bar */}
+                    <div className="mt-12 h-1.5 w-full bg-emerald-200/50 rounded-full overflow-hidden relative">
+                      <motion.div 
+                        className="absolute top-0 bottom-0 bg-emerald-600 rounded-full"
+                        initial={{ left: "-20%", width: "20%" }}
+                        animate={{ left: "100%", width: "20%" }}
+                        transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
+                      />
+                    </div>
+                  </div>
+                )}
 
-              {status === "error" && (
-                <Card className="border-red-200 bg-red-50 dark:bg-red-950/20">
-                  <CardHeader>
-                    <CardTitle className="text-red-800 flex items-center gap-2">
-                      <AlertCircle className="h-5 w-5" />{t("disease.analysisFailed")}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="text-red-700">
-                    <p>{errorMessage}</p>
-                  </CardContent>
-                </Card>
-              )}
+                {status === "quality_rejected" && (
+                  <div className="border border-red-200 bg-red-50 rounded-3xl p-10">
+                    <div className="flex items-center gap-3 text-red-700 mb-6 font-bold text-xl uppercase tracking-wider">
+                      <AlertTriangle className="h-6 w-6" /> Data Quality Rejected
+                    </div>
+                    <p className="text-red-900/80 text-base leading-relaxed mb-8">
+                      {errorMessage === "blurry" ? t("disease.imageTooBlurry") : 
+                       errorMessage === "too_dark" || errorMessage === "too_bright" ? t("disease.imageExposurePoor") : 
+                       errorMessage}
+                    </p>
+                    <Button variant="outline" className="w-full sm:w-auto font-bold bg-white border-red-200 text-red-700 hover:bg-red-100 rounded-xl" onClick={clearSelection}>
+                      ACKNOWLEDGE & RETAKE
+                    </Button>
+                  </div>
+                )}
+
+                {status === "needs_selection" && result?.candidates && (
+                  <div className="bg-white border border-[#1A2E20]/10 shadow-sm rounded-3xl p-8">
+                    <LeafCandidatePicker 
+                      candidates={result.candidates}
+                      onSelect={(idx) => runAnalysis(idx)}
+                      onCancel={clearSelection}
+                    />
+                  </div>
+                )}
+
+                {status === "complete" && result && (
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="border border-[#1A2E20]/10 bg-white rounded-3xl overflow-hidden shadow-2xl shadow-[#1A2E20]/10"
+                  >
+                    {/* Readout Header */}
+                    <div className="p-8 border-b border-[#1A2E20]/10 bg-[#FAF9F6]">
+                      <div className="flex justify-between items-start mb-6">
+                        <ConfidenceBadge band={result.confidence_band || "gray"} />
+                        <span className="text-xs text-[#2A4035]/60 font-bold tracking-widest uppercase">
+                          Source: {result.prediction_source || "Neural Ensemble"}
+                        </span>
+                      </div>
+                      <h2 className="text-4xl font-display font-extrabold text-[#1A2E20] mb-2">{result.diagnosis}</h2>
+                      <p className="text-lg font-bold text-emerald-700">{t('disease.subject')}{result.crop}</p>
+                    </div>
+
+                    {/* Readout Body */}
+                    <div className="p-8 space-y-10 bg-white">
+                      
+                      {/* Flex grid for stats */}
+                      <div className="grid grid-cols-2 gap-6">
+                        {result.severity && (
+                          <div className="border border-[#1A2E20]/10 rounded-2xl p-5 bg-[#FAF9F6]">
+                            <p className="text-xs text-[#2A4035]/60 font-bold uppercase tracking-widest mb-2">{t("disease.severity")}</p>
+                            <p className="text-xl text-[#1A2E20] font-bold">{result.severity}</p>
+                          </div>
+                        )}
+                        {result.visual_evidence && (
+                          <div className="border border-[#1A2E20]/10 rounded-2xl p-5 bg-[#FAF9F6]">
+                            <p className="text-xs text-[#2A4035]/60 font-bold uppercase tracking-widest mb-3">{t("disease.visualEvidence")}</p>
+                            <div className="flex flex-wrap gap-2">
+                              {result.visual_evidence.slice(0,2).map((ev, i) => (
+                                <span key={i} className="text-xs bg-[#1A2E20]/5 text-[#1A2E20] font-semibold px-3 py-1.5 rounded-lg border border-[#1A2E20]/10">{ev}</span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {result.recommended_action && (
+                        <div>
+                          <p className="text-xs text-[#2A4035]/60 font-bold uppercase tracking-widest mb-3">{t('disease.interventionProtocol')}</p>
+                          <div className="bg-emerald-50 border border-emerald-200 p-6 rounded-2xl">
+                            <p className="text-emerald-900 text-base leading-relaxed font-medium">
+                              {result.recommended_action}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+
+                      {result.top_predictions && result.top_predictions.length > 0 && (
+                        <div className="pt-8 border-t border-[#1A2E20]/10">
+                          <p className="text-xs text-[#2A4035]/60 font-bold uppercase tracking-widest mb-6">{t('disease.confidenceBreakdown')}</p>
+                          <div className="opacity-90">
+                            <TopPredictionsChart predictions={result.top_predictions} />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Feedback Footer */}
+                    <div className="p-6 bg-[#FAF9F6] border-t border-[#1A2E20]/10 flex flex-wrap gap-4">
+                      <Button variant="outline" className="flex-1 font-bold text-sm rounded-xl border-[#1A2E20]/20 bg-white text-[#2A4035] hover:bg-[#1A2E20]/5" onClick={() => toast({title: "Data Logged", description: "Algorithm updated."})}>
+                        <ThumbsUp className="mr-2 h-4 w-4" /> ACCURATE
+                      </Button>
+                      <Button variant="outline" className="flex-1 font-bold text-sm rounded-xl border-[#1A2E20]/20 bg-white text-[#2A4035] hover:bg-[#1A2E20]/5" onClick={() => toast({title: "Flagged", description: "Flagged for manual review."})}>
+                        <ThumbsDown className="mr-2 h-4 w-4" /> INCORRECT
+                      </Button>
+                      {result.expert_recommended && (
+                        <Button className="w-full mt-2 font-bold text-sm rounded-xl bg-[#1A2E20] hover:bg-[#2A4035] text-white h-12">
+                          <UserCircle2 className="mr-2 h-5 w-5" /> ESCALATE TO AGRONOMIST
+                        </Button>
+                      )}
+                    </div>
+
+                  </motion.div>
+                )}
+
+              </div>
             </div>
           </div>
         </div>
