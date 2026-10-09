@@ -23,7 +23,7 @@ const gujarat: StateDetailContent = {
     },
     {
       id: "topic-3",
-      image: "/images/gujarat/3.jpg",
+      image: "/images/gujarat/3.png",
       title: "Dairy — The Cooperative Model",
       body: "Gujarat's agricultural identity extends beyond field crops into dairy and cooperative farming, with the Amul movement originating in the state.",
       imagePosition: "left",

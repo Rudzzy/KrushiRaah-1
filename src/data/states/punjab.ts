@@ -23,7 +23,7 @@ const punjab: StateDetailContent = {
     },
     {
       id: "topic-3",
-      image: "/images/punjab/3.jpg",
+      image: "/images/punjab/3.png",
       title: "Conservation Agriculture — Beyond the Rice-Wheat Cycle",
       body: "Punjab faces groundwater and soil-health pressures associated with intensive agriculture. Zero tillage, direct-seeded rice and crop diversification are important agricultural themes in the state.",
       imagePosition: "left",

@@ -7,7 +7,7 @@ const andhra_pradesh: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
-      image: "/images/andhra_pradesh/1.jpg",
+      image: "/images/andhra_pradesh/1.png",
       title: "Rice — The Delta Fields",
       body: "The irrigated delta regions support extensive rice cultivation, while rainfed rice is also grown elsewhere.",
       imagePosition: "left",
@@ -23,7 +23,7 @@ const andhra_pradesh: StateDetailContent = {
     },
     {
       id: "topic-3",
-      image: "/images/andhra_pradesh/3.jpg",
+      image: "/images/andhra_pradesh/3.png",
       title: "Coastal Agriculture & Aquaculture",
       body: "Andhra Pradesh's long coastline and delta systems support agriculture alongside fisheries and aquaculture. ICAR identifies rice, cotton, groundnut, pigeonpea, sunflower, blackgram and sorghum among important crops.",
       imagePosition: "left",

@@ -7,7 +7,7 @@ const maharashtra: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
-      image: "/images/maharashtra/1.jpg",
+      image: "/images/maharashtra/1.png",
       title: "Sugarcane — Irrigated Agriculture",
       body: "Sugarcane forms an important part of Maharashtra's irrigated agricultural economy, particularly in parts of western Maharashtra.",
       imagePosition: "left",

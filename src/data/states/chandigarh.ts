@@ -7,7 +7,7 @@ const chandigarh: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
-      image: "/images/chandigarh/1.jpg",
+      image: "/images/chandigarh/1.png",
       title: "Peri-Urban Farming — Agriculture Beside the City",
       body: "Chandigarh's agricultural activity is small relative to its urban footprint, with farming concentrated around the city's peripheral areas.",
       imagePosition: "left",
@@ -15,19 +15,19 @@ const chandigarh: StateDetailContent = {
     },
     {
       id: "topic-2",
-      image: "/images/chandigarh/2.jpg",
-      title: "Vegetable Cultivation — Fresh Produce Near Markets",
-      body: "The proximity to a large urban market creates opportunities for vegetables and other short-duration crops.",
+      image: "/images/chandigarh/2.png",
+      title: "Floriculture & Botanical Gardens",
+      body: "Chandigarh is famous for its extensive green spaces and gardens, such as the Zakir Hussain Rose Garden, making floriculture a prominent urban agricultural activity.",
       imagePosition: "right",
-      imageCaption: "Vegetable Cultivation"
+      imageCaption: "Urban Botanical Gardens"
     },
     {
       id: "topic-3",
-      image: "/images/chandigarh/3.jpg",
-      title: "Urban-Edge Agriculture — Efficient Land Use",
-      body: "The agricultural story of Chandigarh is less about large commodity production and more about peri-urban farming, horticulture and efficient use of limited land.",
+      image: "/images/chandigarh/3.png",
+      title: "Rooftop & Modern Urban Farming",
+      body: "Due to limited land availability, many residents and urban farmers in Chandigarh are adopting rooftop gardening, hydroponics, and modern vertical farming techniques.",
       imagePosition: "left",
-      imageCaption: "Urban-Edge Agriculture"
+      imageCaption: "Rooftop Urban Farming"
     }
   ],
 };

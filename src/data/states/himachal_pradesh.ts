@@ -7,7 +7,7 @@ const himachal_pradesh: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
-      image: "/images/himachal_pradesh/1.jpg",
+      image: "/images/himachal_pradesh/1.png",
       title: "Apple — Orchards of the Himalayas",
       body: "Apple cultivation is central to Himachal's horticultural economy and landscape. Temperate conditions at higher elevations support extensive orchard systems.",
       imagePosition: "left",
@@ -15,7 +15,7 @@ const himachal_pradesh: StateDetailContent = {
     },
     {
       id: "topic-2",
-      image: "/images/himachal_pradesh/2.jpg",
+      image: "/images/himachal_pradesh/2.png",
       title: "Off-Season Vegetables — Farming the Hills",
       body: "The state's varied elevations create opportunities for vegetables outside the conventional plains growing season. Solan, Shimla, Kinnaur, Spiti and other areas have developed horticultural and vegetable systems.",
       imagePosition: "right",

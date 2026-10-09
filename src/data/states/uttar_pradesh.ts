@@ -7,7 +7,7 @@ const uttar_pradesh: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
-      image: "/images/uttar_pradesh/1.jpg",
+      image: "/images/uttar_pradesh/1.png",
       title: "Sugarcane — The Sugar Belt",
       body: "Sugarcane is a major agricultural and processing crop across western and central Uttar Pradesh.",
       imagePosition: "left",
@@ -15,7 +15,7 @@ const uttar_pradesh: StateDetailContent = {
     },
     {
       id: "topic-2",
-      image: "/images/uttar_pradesh/2.jpg",
+      image: "/images/uttar_pradesh/2.png",
       title: "Wheat & Rice — The Gangetic Grain Belt",
       body: "The fertile plains support extensive wheat and rice cultivation alongside pulses and oilseeds.",
       imagePosition: "right",
@@ -23,7 +23,7 @@ const uttar_pradesh: StateDetailContent = {
     },
     {
       id: "topic-3",
-      image: "/images/uttar_pradesh/3.jpg",
+      image: "/images/uttar_pradesh/3.png",
       title: "Potato — From Field to Processing",
       body: "Potato is an important crop in Uttar Pradesh, particularly across the central and western agricultural belt.",
       imagePosition: "left",

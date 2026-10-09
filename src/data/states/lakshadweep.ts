@@ -7,7 +7,7 @@ const lakshadweep: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
-      image: "/images/lakshadweep/1.jpg",
+      image: "/images/lakshadweep/1.png",
       title: "Coconut — The Island's Core Crop",
       body: "Coconut dominates Lakshadweep's agricultural landscape, with plantations surrounding settlements.",
       imagePosition: "left",
@@ -15,7 +15,7 @@ const lakshadweep: StateDetailContent = {
     },
     {
       id: "topic-2",
-      image: "/images/lakshadweep/2.jpg",
+      image: "/images/lakshadweep/2.png",
       title: "Organic Island Agriculture — Low-Input Farming",
       body: "Lakshadweep has a distinctive community-based agricultural tradition centered on coconut, backyard vegetables and biomass recycling. ICAR describes the islands' long-standing low-input organic practices.",
       imagePosition: "right",
@@ -23,7 +23,7 @@ const lakshadweep: StateDetailContent = {
     },
     {
       id: "topic-3",
-      image: "/images/lakshadweep/3.jpg",
+      image: "/images/lakshadweep/3.png",
       title: "Marine Farming — Beyond the Land",
       body: "Agriculture in Lakshadweep exists alongside fishing and emerging seaweed cultivation. ICAR has documented seaweed farming demonstrations across inhabited islands.",
       imagePosition: "left",

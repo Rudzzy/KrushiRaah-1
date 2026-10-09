@@ -15,7 +15,7 @@ const jharkhand: StateDetailContent = {
     },
     {
       id: "topic-2",
-      image: "/images/jharkhand/2.jpg",
+      image: "/images/jharkhand/2.png",
       title: "Lac — Agriculture Meets the Forest",
       body: "Lac cultivation is an important distinctive livelihood activity linked to host trees and rural communities.",
       imagePosition: "right",
@@ -23,7 +23,7 @@ const jharkhand: StateDetailContent = {
     },
     {
       id: "topic-3",
-      image: "/images/jharkhand/3.jpg",
+      image: "/images/jharkhand/3.png",
       title: "Rice-Fallow Pulses — Expanding the Season",
       body: "Chickpea and other crops can use rice fallows where water and soil conditions permit.",
       imagePosition: "left",

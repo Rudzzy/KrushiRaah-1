@@ -7,7 +7,7 @@ const andaman_nicobar_islands: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
-      image: "/images/andaman_nicobar_islands/1.jpg",
+      image: "/images/andaman_nicobar_islands/1.png",
       title: "Coconut — The Island Plantation",
       body: "Coconut is one of the dominant plantation crops across the islands.",
       imagePosition: "left",
@@ -23,7 +23,7 @@ const andaman_nicobar_islands: StateDetailContent = {
     },
     {
       id: "topic-3",
-      image: "/images/andaman_nicobar_islands/3.jpg",
+      image: "/images/andaman_nicobar_islands/3.png",
       title: "Integrated Island Farming — Crops + Livestock + Fisheries",
       body: "The islands support integrated farming models combining rice, coconut, pigs, fish, poultry and goats. Traditional community farming systems also exist in the Nicobar Islands.",
       imagePosition: "left",

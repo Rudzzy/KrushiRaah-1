@@ -7,7 +7,7 @@ const tamil_nadu: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
-      image: "/images/tamil_nadu/1.jpg",
+      image: "/images/tamil_nadu/1.png",
       title: "Rice — The Delta Fields",
       body: "Rice is central to Tamil Nadu's agriculture, particularly in irrigated delta regions.",
       imagePosition: "left",
@@ -23,7 +23,7 @@ const tamil_nadu: StateDetailContent = {
     },
     {
       id: "topic-3",
-      image: "/images/tamil_nadu/3.jpg",
+      image: "/images/tamil_nadu/3.png",
       title: "Tank Irrigation — Water-Shaped Agriculture",
       body: "Village tanks, reservoirs, irrigation systems and water harvesting have historically played a major role in supporting cultivation in Tamil Nadu.",
       imagePosition: "left",

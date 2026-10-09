@@ -7,7 +7,7 @@ const karnataka: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
-      image: "/images/karnataka/1.jpg",
+      image: "/images/karnataka/1.png",
       title: "Ragi — A Dryland Staple",
       body: "Finger millet is strongly associated with Karnataka's dryland agriculture and food traditions.",
       imagePosition: "left",
@@ -23,7 +23,7 @@ const karnataka: StateDetailContent = {
     },
     {
       id: "topic-3",
-      image: "/images/karnataka/3.jpg",
+      image: "/images/karnataka/3.png",
       title: "Rice + Dairy + Sericulture — Integrated Farming",
       body: "Karnataka supports combinations of crop cultivation, dairy and sericulture, creating diversified farm systems.",
       imagePosition: "left",
