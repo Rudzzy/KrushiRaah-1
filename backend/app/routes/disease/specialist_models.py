@@ -2,6 +2,9 @@ import logging
 import numpy as np
 from PIL import Image
 from transformers import pipeline
+import requests
+import io
+import os
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +45,11 @@ class SpecialistRouter:
                 
             pil_img = Image.fromarray(cropped)
             
-            repo_id = model_cfg["repo"]
+            repo_id = model_cfg.get("repo", "unknown")
+            
+            if model_cfg.get("loader_type") == "plantnet_api":
+                return self._predict_plantnet_api(model_cfg, pil_img)
+                
             local_path = model_cfg.get("local_path")
             
             if not local_path:
@@ -76,7 +83,58 @@ class SpecialistRouter:
             }
             
         except Exception as e:
-            logger.error(f"Specialist inference failed for {model_cfg['repo']}: {e}")
+            logger.error(f"Specialist inference failed for {model_cfg.get('repo')}: {e}")
+            return {"success": False, "error": str(e)}
+
+    def _predict_plantnet_api(self, model_cfg: dict, pil_img: Image.Image) -> dict:
+        api_key = os.getenv("PLANTNET_API_KEY")
+        if not api_key:
+            return {"success": False, "error": "PLANTNET_API_KEY not found in environment variables."}
+            
+        url = f"https://my-api.plantnet.org/v2/identify/all?api-key={api_key}"
+        
+        # Convert PIL image to bytes
+        img_byte_arr = io.BytesIO()
+        pil_img.save(img_byte_arr, format='JPEG')
+        img_byte_arr = img_byte_arr.getvalue()
+        
+        files = [
+            ('images', ('image.jpg', img_byte_arr, 'image/jpeg'))
+        ]
+        
+        try:
+            logger.info("Sending image to PlantNet API...")
+            response = requests.post(url, files=files)
+            response.raise_for_status()
+            data = response.json()
+            
+            if not data.get('results'):
+                 return {"success": False, "error": "No results from PlantNet API"}
+                 
+            top_predictions = []
+            for res in data['results'][:3]:
+                # We format the label so it mimics our local models
+                name = res['species']['scientificNameWithoutAuthor']
+                if res['species'].get('commonNames'):
+                     name = res['species']['commonNames'][0]
+                
+                # Prepend the species family so Gemini and Reconciliation can understand it 
+                # (e.g., "Apple___" if possible, but PlantNet returns generic names. 
+                # We will just pass the name directly, Reconciliation handles loose names well!)
+                top_predictions.append({
+                    "label": name,
+                    "confidence": res['score']
+                })
+                
+            return {
+                "success": True,
+                "top_predictions": top_predictions,
+                "primary_diagnosis": top_predictions[0]["label"],
+                "confidence": top_predictions[0]["confidence"],
+                "model_key": "plantnet_api"
+            }
+        except Exception as e:
+            logger.error(f"PlantNet API failed: {e}")
             return {"success": False, "error": str(e)}
 
 specialist_router = SpecialistRouter()
