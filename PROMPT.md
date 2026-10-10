@@ -138,6 +138,11 @@ KrushiRaah/
 │   │   │       ├── disease_info.py    # Static severity & treatment lookup table
 │   │   │       ├── pipeline.py        # Orchestrator tying all stages together
 │   │   │       └── model_cache/       # Auto-downloaded HF model weights (gitignored)
+│   │   ├── government/
+│   │   │   └── sources/               # Government schemes/news fetchers
+│   │   │       ├── pib.py             # Press Information Bureau feed
+│   │   │       ├── ikhedut.py         # iKhedut portal integration
+│   │   │       └── myscheme.py        # MyScheme portal integration
 │   │   └── routes/
 │   │       ├── __init__.py
 │   │       ├── auth.py               # POST /auth/login, POST /auth/signup, PUT /auth/profile
@@ -166,11 +171,12 @@ KrushiRaah/
 │   ├── index.css                     # Global CSS: Tailwind + CSS custom properties (design tokens)
 │   ├── vite-env.d.ts                 # Vite type declarations
 │   │
-│   ├── pages/                        # Route-level page components (18 files)
+│   ├── pages/                        # Route-level page components (19 files)
 │   │   ├── Index.tsx                 # Landing redirect
 │   │   ├── Login.tsx                 # Login form
 │   │   ├── Signup.tsx                # Signup form
 │   │   ├── Dashboard.tsx             # Main dashboard with weather, map, state info cards
+│   │   ├── Atlas.tsx                 # Interactive State Info Map
 │   │   ├── DiseaseDetection.tsx      # Image upload + AI disease analysis
 │   │   ├── CropRecommendation.tsx    # Soil parameter form + crop suggestion
 │   │   ├── MarketPrices.tsx          # Market price table
@@ -222,9 +228,11 @@ KrushiRaah/
 │   │   └── utils.ts                  # cn() utility (clsx + tailwind-merge)
 │   │
 │   ├── data/
-│   │   ├── statesData.ts             # StateInfo[] — soils, crops, briefs for each Indian state
 │   │   ├── indiaMapPaths.ts          # SVG path data for the interactive India map (~193KB)
-│   │   └── states/                   # Additional per-state data (if any)
+│   │   └── states/                   # Per-state data modules
+│   │       ├── index.ts              # Exports aggregated statesData array
+│   │       ├── types.ts              # TypeScript definitions for state data
+│   │       └── *.ts                  # 36 individual state/UT data files (gujarat.ts, maharashtra.ts, etc.)
 │   │
 │   ├── locales/                      # i18n translation JSON files (23 languages)
 │   │   ├── en.json                   # English (source/reference — ~179 translation keys)
@@ -538,6 +546,7 @@ VITE_API_BASE_URL=http://localhost:8000     # Optional — backend URL (defaults
 /login               → Login                    [Public]
 /signup              → Signup                   [Public]
 /dashboard           → Dashboard                [Protected]
+/atlas               → Atlas                    [Protected]
 /state/:stateId      → StateDetail              [Protected]
 /disease             → DiseaseDetection         [Protected]
 /recommendation      → CropRecommendation       [Protected]
