@@ -7,7 +7,7 @@ const jammu_kashmir: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
-      image: "/images/jammu_kashmir/1.jpg",
+      image: "/images/jammu_kashmir/1.png",
       title: "Apple — Orchards of the Kashmir Valley",
       body: "Jammu & Kashmir has a strong horticultural identity, with apple, walnut and apricot among its important fruit crops. Orchard agriculture is especially important in the Kashmir Valley, where temperate conditions support high-altitude fruit production.",
       imagePosition: "left",

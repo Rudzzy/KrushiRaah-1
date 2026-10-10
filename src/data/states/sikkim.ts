@@ -7,7 +7,7 @@ const sikkim: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
-      image: "/images/sikkim/1.jpg",
+      image: "/images/sikkim/1.png",
       title: "Large Cardamom — The Mountain Spice",
       body: "Large cardamom is one of Sikkim's distinctive agricultural products and thrives in its mountain environment.",
       imagePosition: "left",
@@ -15,7 +15,7 @@ const sikkim: StateDetailContent = {
     },
     {
       id: "topic-2",
-      image: "/images/sikkim/2.jpg",
+      image: "/images/sikkim/2.png",
       title: "Organic Agriculture — Farming with the Hills",
       body: "Sikkim has built a strong identity around organic agriculture and ecological farming practices.",
       imagePosition: "right",
@@ -23,7 +23,7 @@ const sikkim: StateDetailContent = {
     },
     {
       id: "topic-3",
-      image: "/images/sikkim/3.jpg",
+      image: "/images/sikkim/3.png",
       title: "Ginger & Off-Season Vegetables",
       body: "Ginger, vegetables and other horticultural crops provide important diversification opportunities for mountain farmers.",
       imagePosition: "left",

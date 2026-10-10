@@ -7,27 +7,27 @@ const dadra_nagar_haveli_and_daman_diu: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
-      image: "/images/dadra_nagar_haveli_and_daman_diu/1.jpg",
-      title: "Rice — The Monsoon Crop",
-      body: "Rice is an important crop in the agricultural areas of Dadra & Nagar Haveli, particularly in its monsoon-fed farming systems.",
+      image: "/images/dadra_nagar_haveli_and_daman_diu/1.png",
+      title: "Rice Cultivation — The Primary Monsoon Crop",
+      body: "Rice forms the backbone of the monsoon-fed farming systems across Dadra and Nagar Haveli, particularly in the tribal and inland belts.",
       imagePosition: "left",
-      imageCaption: "Rice"
+      imageCaption: "Rice Cultivation"
     },
     {
       id: "topic-2",
-      image: "/images/dadra_nagar_haveli_and_daman_diu/2.jpg",
-      title: "Tribal Agriculture — Forest-Linked Farming",
-      body: "Agricultural traditions in the inland territory are closely connected with tribal communities, rainfed cultivation and forest landscapes.",
+      image: "/images/dadra_nagar_haveli_and_daman_diu/2.png",
+      title: "Ragi & Finger Millets — Nutritious Dryland Staples",
+      body: "Ragi (finger millet) is a highly nutritious, drought-resistant crop cultivated extensively by the tribal communities, providing a vital source of local food security.",
       imagePosition: "right",
-      imageCaption: "Tribal Agriculture"
+      imageCaption: "Ragi Fields"
     },
     {
       id: "topic-3",
-      image: "/images/dadra_nagar_haveli_and_daman_diu/3.jpg",
-      title: "Coastal Horticulture — Daman & Diu",
-      body: "The coastal districts support horticultural and plantation crops alongside their smaller agricultural areas.",
+      image: "/images/dadra_nagar_haveli_and_daman_diu/3.png",
+      title: "Mango & Coconut Orchards — Coastal Horticulture",
+      body: "The coastal districts of Daman and Diu, alongside the inland regions, are known for their rich horticulture, including mango orchards and coconut plantations.",
       imagePosition: "left",
-      imageCaption: "Coastal Horticulture"
+      imageCaption: "Coastal Orchards"
     }
   ],
 };

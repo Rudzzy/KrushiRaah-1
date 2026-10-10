@@ -15,7 +15,7 @@ const odisha: StateDetailContent = {
     },
     {
       id: "topic-2",
-      image: "/images/odisha/2.jpg",
+      image: "/images/odisha/2.png",
       title: "Pulses & Oilseeds — Diversifying Rice Landscapes",
       body: "Horsegram, pulses, mustard and groundnut provide important diversification opportunities.",
       imagePosition: "right",
@@ -23,7 +23,7 @@ const odisha: StateDetailContent = {
     },
     {
       id: "topic-3",
-      image: "/images/odisha/3.jpg",
+      image: "/images/odisha/3.png",
       title: "Rice-Fish-Horticulture Systems",
       body: "Integrated farming combining rice, fish, vegetables, fruits, poultry and livestock is particularly relevant in waterlogged and lowland environments.",
       imagePosition: "left",

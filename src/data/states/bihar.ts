@@ -7,7 +7,7 @@ const bihar: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
-      image: "/images/bihar/1.jpg",
+      image: "/images/bihar/1.png",
       title: "Rice — Monsoon Agriculture",
       body: "Rice is widely cultivated across Bihar, including flood-prone and rainfed areas.",
       imagePosition: "left",
@@ -23,7 +23,7 @@ const bihar: StateDetailContent = {
     },
     {
       id: "topic-3",
-      image: "/images/bihar/3.jpg",
+      image: "/images/bihar/3.png",
       title: "Litchi & Horticulture — Fruit from the Plains",
       body: "Bihar's horticultural identity includes litchi alongside vegetables, fruits and other diversified crops.",
       imagePosition: "left",

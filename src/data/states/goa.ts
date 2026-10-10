@@ -7,7 +7,7 @@ const goa: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
-      image: "/images/goa/1.jpg",
+      image: "/images/goa/1.png",
       title: "Rice — The Monsoon Fields",
       body: "Rice is Goa's principal crop, with both lowland and rainfed cultivation.",
       imagePosition: "left",
@@ -15,7 +15,7 @@ const goa: StateDetailContent = {
     },
     {
       id: "topic-2",
-      image: "/images/goa/2.jpg",
+      image: "/images/goa/2.png",
       title: "Cashew — Coastal Plantation Agriculture",
       body: "Cashew is an important plantation crop, with established cultivation and processing traditions.",
       imagePosition: "right",
@@ -23,7 +23,7 @@ const goa: StateDetailContent = {
     },
     {
       id: "topic-3",
-      image: "/images/goa/3.jpg",
+      image: "/images/goa/3.png",
       title: "Coconut — The Coastal Farm",
       body: "Coconut is deeply integrated into Goa's agricultural landscape and can be combined with banana, ginger, pineapple and vegetables in multispecies systems.",
       imagePosition: "left",

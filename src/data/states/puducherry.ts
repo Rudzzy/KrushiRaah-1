@@ -7,7 +7,7 @@ const puducherry: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
-      image: "/images/puducherry/1.jpg",
+      image: "/images/puducherry/1.png",
       title: "Rice — Coastal Delta Agriculture",
       body: "Rice is one of Puducherry's principal crops, supported by its coastal and deltaic agricultural soils.",
       imagePosition: "left",
@@ -15,7 +15,7 @@ const puducherry: StateDetailContent = {
     },
     {
       id: "topic-2",
-      image: "/images/puducherry/2.jpg",
+      image: "/images/puducherry/2.png",
       title: "Banana — Diversified Horticulture",
       body: "Banana is cultivated for fresh consumption, culinary use and leaves, alongside other horticultural crops.",
       imagePosition: "right",
@@ -23,7 +23,7 @@ const puducherry: StateDetailContent = {
     },
     {
       id: "topic-3",
-      image: "/images/puducherry/3.jpg",
+      image: "/images/puducherry/3.png",
       title: "Coconut & Mixed Cropping — Small-Farm Diversification",
       body: "Coconut can be combined with banana, turmeric, ginger, vegetables and fodder crops in high-density multispecies systems.",
       imagePosition: "left",

@@ -281,7 +281,7 @@ export const statesData: StateInfo[] = [
   },
   {
     id: "DN",
-    name: "Dadra & Nagar Haveli and Daman & Diu",
+    name: "Dadra & Nagar Haveli",
     soils: ["Alluvial Soil", "Black Soil", "Red/Forest Soil", "Coastal Soil"],
     crops: ["Rice", "Ragi", "Pulses", "Vegetables", "Mango", "Coconut", "Fruits"],
     brief:

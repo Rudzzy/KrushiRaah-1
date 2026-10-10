@@ -15,7 +15,7 @@ const nagaland: StateDetailContent = {
     },
     {
       id: "topic-2",
-      image: "/images/nagaland/2.jpg",
+      image: "/images/nagaland/2.png",
       title: "Rice — Mountain Valley Farming",
       body: "Rice remains the important field crop, grown through both valley cultivation and traditional hill systems.",
       imagePosition: "right",
@@ -23,7 +23,7 @@ const nagaland: StateDetailContent = {
     },
     {
       id: "topic-3",
-      image: "/images/nagaland/3.jpg",
+      image: "/images/nagaland/3.png",
       title: "Diversified Farming — More Than One Crop",
       body: "Integrated farms can combine tea, rice, banana, king chilli, maize, ginger, turmeric, vegetables, livestock and fisheries.",
       imagePosition: "left",

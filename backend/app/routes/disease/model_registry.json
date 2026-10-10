@@ -34,22 +34,41 @@
     "role": "specialist"
   },
   {
-    "repo": "prof-freakenstein/plantnet-disease-detection",
+    "repo": "plantnet_api",
     "revision": "main",
-    "loader_type": "plantnet_ensemble",
-    "input_size": 384,
+    "loader_type": "plantnet_api",
+    "input_size": 1024,
     "handles_species": [
-      "apple", "corn", "grape", "peach", "pepper", "potato", 
-      "strawberry", "tomato", "cherry", "blueberry", "raspberry", 
-      "soybean", "squash"
+      "apple", "blueberry", "cherry", "corn", "grape", "orange", 
+      "peach", "pepper", "potato", "raspberry", "soybean", "squash", 
+      "strawberry", "tomato"
     ],
-    "high_confidence_min": 0.9,
-    "low_confidence_max": 0.5,
+    "high_confidence_min": 0.85,
+    "low_confidence_max": 0.4,
+    "load_policy": "lazy",
+    "priority": 120,
+    "enabled": true,
+    "status": "active",
+    "requires_hf_auth": false,
+    "role": "specialist"
+  },
+  {
+    "repo": "kimcomehome/plantvillage-vit-leaf-disease",
+    "revision": "main",
+    "loader_type": "vit",
+    "input_size": 224,
+    "handles_species": [
+      "apple", "blueberry", "cherry", "corn", "grape", "orange", 
+      "peach", "pepper", "potato", "raspberry", "soybean", "squash", 
+      "strawberry", "tomato"
+    ],
+    "high_confidence_min": 0.85,
+    "low_confidence_max": 0.4,
     "load_policy": "lazy",
     "priority": 110,
     "enabled": true,
     "status": "active",
-    "requires_hf_auth": true,
+    "requires_hf_auth": false,
     "role": "specialist"
   },
   {

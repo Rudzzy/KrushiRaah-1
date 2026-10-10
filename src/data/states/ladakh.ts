@@ -7,7 +7,7 @@ const ladakh: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
-      image: "/images/ladakh/1.jpg",
+      image: "/images/ladakh/1.png",
       title: "Barley — A Crop Built for the Mountains",
       body: "Barley is closely associated with Ladakh's short growing season and high-altitude farming systems. Traditional varieties and local food systems remain important to the region.",
       imagePosition: "left",

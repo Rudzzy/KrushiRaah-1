@@ -7,7 +7,7 @@ const madhya_pradesh: StateDetailContent = {
   sections: [
     {
       id: "topic-1",
-      image: "/images/madhya_pradesh/1.jpg",
+      image: "/images/madhya_pradesh/1.png",
       title: "Soybean — The Soya Landscape",
       body: "Soybean is a defining kharif crop of Madhya Pradesh and is commonly integrated with wheat in central Indian cropping systems.",
       imagePosition: "left",
@@ -23,7 +23,7 @@ const madhya_pradesh: StateDetailContent = {
     },
     {
       id: "topic-3",
-      image: "/images/madhya_pradesh/3.jpg",
+      image: "/images/madhya_pradesh/3.png",
       title: "Chickpea — Pulse Agriculture",
       body: "Chickpea is an important rabi pulse, particularly within central India's soybean-wheat and pulse-based farming systems.",
       imagePosition: "left",
